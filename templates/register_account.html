@@ -671,7 +671,7 @@
       <script>
         {% for category, message in messages %}
           Swal.fire({
-            icon: "{{ 'success' if category == 'success' else 'error' if category == 'danger' else 'warning' }}",
+            icon: "{{ 'success' if category == 'success' else 'error' if category == 'error' else 'warning' if category == 'warning' else 'info' }}",
             title: "{{ message }}",
             showConfirmButton: true,
             confirmButtonColor: '#3498db'

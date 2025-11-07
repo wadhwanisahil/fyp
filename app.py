@@ -123,6 +123,10 @@ def admin_login():
 @app.route('/register_account', methods=['GET', 'POST'])
 def register_account():
     """User account registration (for login credentials)"""
+    # Clear any lingering flash messages when accessing registration page via GET
+    if request.method == 'GET':
+        session.pop('_flashes', None)
+    
     if request.method == 'POST':
         email = request.form['email']
         phone = request.form['phone']
@@ -205,6 +209,10 @@ def admin_dashboard():
         cur.execute("SELECT COUNT(*) FROM accounts")
         total_accounts = cur.fetchone()[0]
         
+        # Get all users for display in table
+        cur.execute("SELECT id, name, lastname, nic, email, program, contact FROM users ORDER BY id DESC")
+        users = cur.fetchall()
+        
         # Get recent registrations
         cur.execute("SELECT name, lastname, email, program FROM users ORDER BY id DESC LIMIT 5")
         recent_registrations = cur.fetchall()
@@ -216,6 +224,7 @@ def admin_dashboard():
     return render_template('admin_dashboard.html',
                           total_registrations=total_registrations,
                           total_accounts=total_accounts,
+                          users=users,
                           recent_registrations=recent_registrations,
                           recent_accounts=recent_accounts)
 @app.route('/admin_logout')
@@ -231,10 +240,11 @@ def logout():
     """User logout"""
     session.clear()
     flash('You have been logged out.', 'info')
-    return redirect(url_for('index'))
+    return redirect(url_for('login'))
 
 # ------------------- Main Execution -------------------
 if __name__ == '__main__':
+    init_db()  # Initialize database tables on startup
     app.run(debug=True, host='0.0.0.0', port=5000)
 
 

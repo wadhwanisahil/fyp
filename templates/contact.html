@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Support - RegFace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      --gradient-light: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+      overflow-x: hidden;
+      background: #f8f9fa;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      padding: 10px 0;
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--primary) !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+      font-size: 1.8rem;
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--primary) !important;
+      font-weight: 500;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--secondary);
+      transition: width 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
+      width: 100%;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--secondary) !important;
+    }
+
+    .btn-login {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: var(--gradient);
+      color: white;
+      padding: 150px 0 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .hero-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Contact Section */
+    .contact-section {
+      padding: 100px 0;
+      background: white;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .section-title p {
+      font-size: 1.1rem;
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .contact-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      margin-top: 40px;
+    }
+
+    .contact-form {
+      background: white;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      border: 1px solid #f0f0f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-form::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient-light);
+    }
+
+    .contact-info {
+      background: white;
+      border-radius: 15px;
+      padding: 40px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      border: 1px solid #f0f0f0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .contact-info::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient-light);
+    }
+
+    .form-group {
+      margin-bottom: 25px;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+    }
+
+    .form-control {
+      border: 2px solid #e9ecef;
+      border-radius: 10px;
+      padding: 12px 15px;
+      font-size: 15px;
+      transition: all 0.3s;
+      background: #f8f9fa;
+    }
+
+    .form-control:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+      background: white;
+    }
+
+    .btn-submit {
+      background: var(--secondary);
+      border: 2px solid var(--secondary);
+      color: white;
+      padding: 15px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.3s;
+      font-size: 1.1rem;
+    }
+
+    .btn-submit:hover {
+      background: transparent;
+      color: var(--secondary);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+    }
+
+    .contact-method {
+      display: flex;
+      align-items: center;
+      margin-bottom: 25px;
+      padding: 20px;
+      background: #f8f9fa;
+      border-radius: 10px;
+      transition: all 0.3s;
+      border-left: 4px solid var(--secondary);
+    }
+
+    .contact-method:hover {
+      background: #e9ecef;
+      transform: translateX(5px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .contact-icon {
+      width: 60px;
+      height: 60px;
+      background: rgba(52, 152, 219, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+      font-size: 1.5rem;
+      margin-right: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .contact-method:hover .contact-icon {
+      background: var(--secondary);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .contact-details h4 {
+      margin: 0 0 5px 0;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .contact-details p {
+      margin: 0;
+      color: #666;
+    }
+
+    .contact-details small {
+      color: #888;
+    }
+
+    .support-hours {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 10px;
+      padding: 25px;
+      margin-top: 30px;
+      border-left: 4px solid var(--warning);
+    }
+
+    .support-hours h5 {
+      color: #856404;
+      margin-bottom: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+
+    .support-hours h5 i {
+      margin-right: 10px;
+    }
+
+    .support-hours p {
+      margin-bottom: 8px;
+      color: #856404;
+    }
+
+    /* Map Section */
+    .map-section {
+      padding: 80px 0;
+      background: #f8f9fa;
+    }
+
+    .map-container {
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      height: 400px;
+    }
+
+    /* FAQ Preview */
+    .faq-preview {
+      padding: 80px 0;
+      background: white;
+    }
+
+    .faq-item {
+      border: 1px solid #e9ecef;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+
+    .faq-item:hover {
+      border-color: var(--secondary);
+    }
+
+    .faq-question {
+      background: #f8f9fa;
+      padding: 20px 25px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      color: var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .faq-question:hover {
+      background: #e9ecef;
+    }
+
+    .faq-answer {
+      padding: 0 25px;
+      background: white;
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+    }
+
+    .faq-answer-content {
+      padding: 25px 0;
+    }
+
+    .icon {
+      font-size: 1.2em;
+      transition: transform 0.3s ease;
+      color: var(--secondary);
+    }
+
+    .faq-item.active .icon {
+      transform: rotate(180deg);
+    }
+    
+    .faq-item.active .faq-answer {
+      max-height: 500px;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--gradient);
+      color: white;
+      padding: 100px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .cta-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .cta-text {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+
+    .btn-primary-custom {
+      background: var(--secondary);
+      border: 2px solid var(--secondary);
+      color: white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-primary-custom:hover {
+      background: transparent;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-secondary-custom {
+      background: transparent;
+      border: 2px solid white;
+      color: white;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-secondary-custom:hover {
+      background: white;
+      color: var(--primary);
+      transform: translateY(-3px);
+    }
+
+    .cta-buttons {
+      display: flex;
+      gap: 15px;
+      margin-top: 30px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--primary);
+      color: white;
+      padding: 70px 0 30px;
+    }
+
+    .footer-brand {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .footer-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+    }
+
+    .footer-about {
+      margin-bottom: 30px;
+    }
+
+    .footer-about p {
+      opacity: 0.8;
+      line-height: 1.7;
+    }
+
+    .footer-links h5 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .footer-links h5::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--secondary);
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: white;
+      padding-left: 5px;
+    }
+
+    .footer-contact li {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .footer-contact i {
+      margin-right: 10px;
+      color: var(--secondary);
+      margin-top: 5px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 30px;
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .footer-bottom p {
+      margin: 0;
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .hero-title {
+        font-size: 2.8rem;
+      }
+      
+      .contact-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.2rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .section-title h2 {
+        font-size: 2rem;
+      }
+      
+      .contact-form, .contact-info {
+        padding: 25px;
+      }
+      
+      .cta-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .btn-primary-custom, .btn-secondary-custom {
+        width: 200px;
+        text-align: center;
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .hero-section {
+        padding: 120px 0 80px;
+      }
+      
+      .hero-title {
+        font-size: 1.8rem;
+      }
+      
+      .cta-title {
+        font-size: 2rem;
+      }
+      
+      .contact-method {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .contact-icon {
+        margin-right: 0;
+        margin-bottom: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="fas fa-robot"></i>RegFace
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/HIW">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/contact">Contact</a>
+          </li>
+          <li class="nav-item ms-2">
+            <a href="/login" class="btn btn-login">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-8 mx-auto text-center">
+          <div class="hero-content">
+            <span class="hero-badge">
+              <i class="fas fa-headset me-2"></i>24/7 Support Available
+            </span>
+            <h1 class="hero-title">Get in Touch With Us</h1>
+            <p class="hero-subtitle">Our dedicated support team is here to help you with any questions or issues regarding RegFace. We're committed to providing you with the best possible experience.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="contact-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Contact Our Support Team</h2>
+        <p>We're here to help! Get in touch with our support team for any questions or issues.</p>
+      </div>
+
+      <div class="contact-content">
+        <!-- Contact Form -->
+        <div class="contact-form">
+          <h3 class="mb-4" style="color: var(--primary);">Send us a Message</h3>
+          <form action="mailto:regface.support@gmail.com" method="post" enctype="text/plain">
+            <div class="form-group">
+              <label class="form-label">Your Name</label>
+              <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <select name="subject" class="form-control" required>
+                <option value="">Select an issue type</option>
+                <option value="Technical Issue">Technical Issue</option>
+                <option value="Registration Problem">Registration Problem</option>
+                <option value="Verification Issue">Verification Issue</option>
+                <option value="General Inquiry">General Inquiry</option>
+                <option value="Feedback">Feedback</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label">Message</label>
+              <textarea name="message" class="form-control" rows="6" placeholder="Describe your issue in detail..." required></textarea>
+            </div>
+            
+            <button type="submit" class="btn-submit">
+              <i class="fas fa-paper-plane me-2"></i>Send Message
+            </button>
+          </form>
+        </div>
+
+        <!-- Contact Information -->
+        <div class="contact-info">
+          <h3 class="mb-4" style="color: var(--primary);">Get in Touch</h3>
+          
+          <div class="contact-method">
+            <div class="contact-icon">
+              <i class="fas fa-envelope"></i>
+            </div>
+            <div class="contact-details">
+              <h4>Email Support</h4>
+              <p>regface.support@gmail.com</p>
+              <small>We typically respond within 24 hours</small>
+            </div>
+          </div>
+
+          <div class="contact-method">
+            <div class="contact-icon">
+              <i class="fas fa-phone"></i>
+            </div>
+            <div class="contact-details">
+              <h4>Phone Support</h4>
+              <p>+92-XXX-XXXXXXX</p>
+              <small>Available during business hours</small>
+            </div>
+          </div>
+
+          <div class="contact-method">
+            <div class="contact-icon">
+              <i class="fas fa-comments"></i>
+            </div>
+            <div class="contact-details">
+              <h4>Live Chat</h4>
+              <p>Available on website</p>
+              <small>Instant support during office hours</small>
+            </div>
+          </div>
+
+          <div class="contact-method">
+            <div class="contact-icon">
+              <i class="fas fa-map-marker-alt"></i>
+            </div>
+            <div class="contact-details">
+              <h4>Office Address</h4>
+              <p>Sukkur IBA University</p>
+              <small>Sukkur, Pakistan</small>
+            </div>
+          </div>
+
+          <div class="support-hours">
+            <h5><i class="fas fa-clock me-2"></i>Support Hours</h5>
+            <p class="mb-1"><strong>Monday - Friday:</strong> 9:00 AM - 6:00 PM</p>
+            <p class="mb-1"><strong>Saturday:</strong> 10:00 AM - 2:00 PM</p>
+            <p class="mb-0"><strong>Sunday:</strong> Closed</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Map Section -->
+  <section class="map-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Find Us</h2>
+        <p>Visit our office at Sukkur IBA University</p>
+      </div>
+      <div class="map-container">
+        <iframe 
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3477.9999999999995!2d68.8487!3d27.7139!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3935a5d0632b3b7d%3A0x1c4e1e9b0c9b0c9b!2sSukkur%20IBA%20University!5e0!3m2!1sen!2s!4v1620000000000!5m2!1sen!2s" 
+          width="100%" 
+          height="100%" 
+          style="border:0;" 
+          allowfullscreen="" 
+          loading="lazy">
+        </iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Preview -->
+  <section class="faq-preview">
+    <div class="container">
+      <div class="section-title">
+        <h2>Common Questions</h2>
+        <p>Quick answers to frequently asked questions</p>
+      </div>
+      <div class="row">
+        <div class="col-lg-6">
+          <div class="faq-item">
+            <div class="faq-question">
+              How long does support response take?
+              <span class="icon">&#9660;</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-content">
+                <p>We typically respond to all support queries within 24 hours during business days. For urgent issues, please use our phone support during business hours.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="faq-item">
+            <div class="faq-question">
+              Do you provide technical documentation?
+              <span class="icon">&#9660;</span>
+            </div>
+            <div class="faq-answer">
+              <div class="faq-answer-content">
+                <p>Yes, we provide comprehensive technical documentation, API references, and integration guides for all our products. Contact us for access to these resources.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="text-center mt-4">
+        <a href="/HIW" class="btn-primary-custom">
+          <i class="fas fa-question-circle me-2"></i>View All FAQs
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Get Started?</h2>
+        <p class="cta-text">Join hundreds of institutions already using RegFace to secure their examination processes and facilities.</p>
+        <div class="cta-buttons">
+          <a href="/register" class="btn-primary-custom">
+            <i class="fas fa-user-plus me-2"></i>Start Free Trial
+          </a>
+          <a href="/HIW" class="btn-secondary-custom">
+            <i class="fas fa-play-circle me-2"></i>How It Works
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <a href="#" class="footer-brand">
+            <i class="fas fa-robot"></i>RegFace
+          </a>
+          <div class="footer-about">
+            <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+          </div>
+        </div>
+        <div class="col-lg-2">
+          <div class="footer-links">
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/register">Registration</a></li>
+              <li><a href="/HIW">How It Works</a></li>
+              <li><a href="/contact">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Resources</h5>
+            <ul>
+              <li><a href="/faq">FAQ</a></li>
+              <li><a href="#">Documentation</a></li>
+              <li><a href="#">API Reference</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Contact Us</h5>
+            <ul class="footer-contact">
+              <li>
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Sukkur IBA University, Sukkur, Pakistan</span>
+              </li>
+              <li>
+                <i class="fas fa-envelope"></i>
+                <span>info@regface.com</span>
+              </li>
+              <li>
+                <i class="fas fa-phone"></i>
+                <span>+92-XXX-XXXXXXX</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // FAQ functionality
+    document.addEventListener('DOMContentLoaded', function() {
+      const faqItems = document.querySelectorAll('.faq-item');
+
+      faqItems.forEach(item => {
+        const question = item.querySelector('.faq-question');
+        question.addEventListener('click', () => {
+          const wasActive = item.classList.contains('active');
+          
+          // Close all other active items
+          faqItems.forEach(i => i.classList.remove('active'));
+
+          // Toggle the clicked item
+          if (!wasActive) {
+            item.classList.add('active');
+          }
+        });
+      });
+
+      // Add animation to contact methods
+      const contactMethods = document.querySelectorAll('.contact-method');
+      contactMethods.forEach((method, index) => {
+        method.style.opacity = '0';
+        method.style.transform = 'translateX(-20px)';
+        
+        setTimeout(() => {
+          method.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          method.style.opacity = '1';
+          method.style.transform = 'translateX(0)';
+        }, index * 100);
+      });
+
+      // Add animation to form elements
+      const formElements = document.querySelectorAll('.form-group');
+      formElements.forEach((element, index) => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+          element.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+          element.style.opacity = '1';
+          element.style.transform = 'translateY(0)';
+        }, index * 100 + 300);
+      });
+    });
+
+    // Form submission handling
+    document.querySelector('form').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const submitBtn = this.querySelector('.btn-submit');
+      const originalText = submitBtn.innerHTML;
+      
+      // Show loading state
+      submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
+      submitBtn.disabled = true;
+      
+      // Simulate form submission
+      setTimeout(() => {
+        submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Message Sent!';
+        submitBtn.style.background = 'var(--success)';
+        submitBtn.style.borderColor = 'var(--success)';
+        
+        // Reset form after success
+        setTimeout(() => {
+          this.reset();
+          submitBtn.innerHTML = originalText;
+          submitBtn.disabled = false;
+          submitBtn.style.background = '';
+          submitBtn.style.borderColor = '';
+        }, 2000);
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

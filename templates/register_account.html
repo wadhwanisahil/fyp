@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Create Account - RegFace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- SweetAlert2 for beautiful popups -->
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --success: #27ae60;
+      --warning: #f39c12;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      --gradient-light: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: var(--gradient);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      padding: 10px 0;
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--primary) !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+      font-size: 1.8rem;
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--primary) !important;
+      font-weight: 500;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--secondary);
+      transition: width 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
+      width: 100%;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--secondary) !important;
+    }
+
+    .btn-login {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+
+    .btn-login:hover {
+      background: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    /* Registration Section */
+    .register-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 120px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .register-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .register-container {
+      display: flex;
+      max-width: 1100px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      overflow: hidden;
+      min-height: 650px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .visual-section {
+      flex: 1;
+      background: var(--gradient-light);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .visual-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .visual-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .visual-icon {
+      font-size: 4.5rem;
+      margin-bottom: 20px;
+      color: white;
+    }
+
+    .visual-title {
+      font-size: 2.2rem;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+
+    .visual-subtitle {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      margin-bottom: 30px;
+      max-width: 400px;
+    }
+
+    .features-list {
+      text-align: left;
+      max-width: 350px;
+      margin: 0 auto;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .feature-icon {
+      color: white;
+      margin-right: 15px;
+      font-size: 1.2rem;
+    }
+
+    .form-section {
+      flex: 1;
+      padding: 50px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: white;
+    }
+
+    .form-header {
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .form-title {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 10px;
+      font-size: 1.8rem;
+    }
+
+    .form-subtitle {
+      color: #6c757d;
+      font-size: 1rem;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .input-group {
+      position: relative;
+    }
+
+    .input-group-text {
+      background: white;
+      border-right: none;
+      border-radius: 10px 0 0 10px;
+      color: var(--primary);
+      border: 2px solid #e9ecef;
+    }
+
+    .form-control {
+      border-left: none;
+      border-radius: 0 10px 10px 0;
+      padding: 12px 15px;
+      border: 2px solid #e9ecef;
+      transition: all 0.3s;
+    }
+
+    .form-control:focus {
+      border-color: var(--secondary);
+      box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    }
+
+    .password-strength {
+      height: 5px;
+      background: #e9ecef;
+      border-radius: 5px;
+      margin-top: 5px;
+      overflow: hidden;
+    }
+
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      border-radius: 5px;
+      transition: all 0.3s;
+    }
+
+    .strength-weak {
+      background: #e74c3c;
+      width: 25%;
+    }
+
+    .strength-medium {
+      background: #f39c12;
+      width: 50%;
+    }
+
+    .strength-strong {
+      background: #27ae60;
+      width: 100%;
+    }
+
+    .btn-register {
+      background: var(--gradient-light);
+      border: none;
+      color: white;
+      padding: 14px;
+      border-radius: 50px;
+      font-weight: 600;
+      width: 100%;
+      transition: all 0.3s;
+      margin-top: 10px;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 7px 14px rgba(0, 0, 0, 0.1);
+    }
+
+    .login-link {
+      text-align: center;
+      margin-top: 25px;
+      color: #6c757d;
+    }
+
+    .login-link a {
+      color: var(--secondary);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .login-link a:hover {
+      text-decoration: underline;
+    }
+
+    .terms-text {
+      font-size: 0.85rem;
+      color: #6c757d;
+      text-align: center;
+      margin-top: 15px;
+    }
+
+    .terms-text a {
+      color: var(--secondary);
+      text-decoration: none;
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--primary);
+      color: white;
+      padding: 70px 0 30px;
+    }
+
+    .footer-brand {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .footer-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+    }
+
+    .footer-about {
+      margin-bottom: 30px;
+    }
+
+    .footer-about p {
+      opacity: 0.8;
+      line-height: 1.7;
+    }
+
+    .footer-links h5 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .footer-links h5::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--secondary);
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: white;
+      padding-left: 5px;
+    }
+
+    .footer-contact li {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .footer-contact i {
+      margin-right: 10px;
+      color: var(--secondary);
+      margin-top: 5px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 30px;
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .footer-bottom p {
+      margin: 0;
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .register-container {
+        flex-direction: column;
+        max-width: 500px;
+      }
+      
+      .visual-section {
+        padding: 30px 20px;
+      }
+      
+      .form-section {
+        padding: 30px 20px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .register-section {
+        padding: 100px 0 60px;
+      }
+      
+      .visual-title {
+        font-size: 1.8rem;
+      }
+      
+      .form-title {
+        font-size: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="fas fa-robot"></i>RegFace
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/HIW">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/contact">Contact</a>
+          </li>
+          <li class="nav-item ms-2">
+            <a href="/login" class="btn btn-login">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Registration Section -->
+  <section class="register-section">
+    <div class="register-container">
+      <!-- Visual Section -->
+      <div class="visual-section">
+        <div class="visual-content">
+          <div class="visual-icon">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <h1 class="visual-title">Join RegFace</h1>
+          <p class="visual-subtitle">Create your secure account to access our AI-powered face recognition system</p>
+          
+          <div class="features-list">
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>Secure facial recognition technology</div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>Fast and accurate verification</div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>Privacy-focused design</div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-icon">
+                <i class="fas fa-check-circle"></i>
+              </div>
+              <div>Easy-to-use interface</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Section -->
+      <div class="form-section">
+        <div class="form-header">
+          <h2 class="form-title">Create Account</h2>
+          <p class="form-subtitle">Fill in your details to get started</p>
+        </div>
+
+        <form method="POST" action="/register_account" id="registrationForm">
+          <div class="form-group">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+              <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-phone"></i></span>
+              <input type="text" name="phone" class="form-control" placeholder="Enter your phone number" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="password" id="password" class="form-control" placeholder="Create a password" required>
+            </div>
+            <div class="password-strength">
+              <div class="password-strength-bar" id="passwordStrength"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div class="input-group">
+              <span class="input-group-text"><i class="fas fa-lock"></i></span>
+              <input type="password" name="confirm" id="confirmPassword" class="form-control" placeholder="Confirm your password" required>
+            </div>
+            <div id="passwordMatch" class="mt-2" style="font-size: 0.85rem;"></div>
+          </div>
+
+          <button type="submit" class="btn btn-register" id="submitButton">
+            <i class="fas fa-user-plus me-2"></i>Create Account
+          </button>
+        </form>
+
+        <div class="login-link">
+          Already have an account? <a href="/login">Sign in here</a>
+        </div>
+
+        <div class="terms-text">
+          By creating an account, you agree to our <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <a href="/" class="footer-brand">
+            <i class="fas fa-robot"></i>RegFace
+          </a>
+          <div class="footer-about">
+            <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+          </div>
+        </div>
+        <div class="col-lg-2">
+          <div class="footer-links">
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/features">Features</a></li>
+              <li><a href="/HIW">How It Works</a></li>
+              <li><a href="/contact">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Resources</h5>
+            <ul>
+              <li><a href="#">Documentation</a></li>
+              <li><a href="#">API Reference</a></li>
+              <li><a href="#">Help Center</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Contact Us</h5>
+            <ul class="footer-contact">
+              <li>
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Sukkur IBA University, Sukkur, Pakistan</span>
+              </li>
+              <li>
+                <i class="fas fa-envelope"></i>
+                <span>info@regface.com</span>
+              </li>
+              <li>
+                <i class="fas fa-phone"></i>
+                <span>+92-XXX-XXXXXXX</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Flask flash message handler -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <script>
+        {% for category, message in messages %}
+          Swal.fire({
+            icon: "{{ 'success' if category == 'success' else 'error' if category == 'danger' else 'warning' }}",
+            title: "{{ message }}",
+            showConfirmButton: true,
+            confirmButtonColor: '#3498db'
+          });
+        {% endfor %}
+      </script>
+    {% endif %}
+  {% endwith %}
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const passwordInput = document.getElementById('password');
+      const confirmPasswordInput = document.getElementById('confirmPassword');
+      const passwordStrength = document.getElementById('passwordStrength');
+      const passwordMatch = document.getElementById('passwordMatch');
+      const submitButton = document.getElementById('submitButton');
+      
+      // Password strength indicator
+      passwordInput.addEventListener('input', function() {
+        const password = passwordInput.value;
+        let strength = 0;
+        
+        if (password.length >= 8) strength++;
+        if (/[A-Z]/.test(password)) strength++;
+        if (/[0-9]/.test(password)) strength++;
+        if (/[^A-Za-z0-9]/.test(password)) strength++;
+        
+        // Reset classes
+        passwordStrength.className = 'password-strength-bar';
+        
+        // Apply strength classes
+        if (strength <= 1) {
+          passwordStrength.classList.add('strength-weak');
+        } else if (strength <= 3) {
+          passwordStrength.classList.add('strength-medium');
+        } else {
+          passwordStrength.classList.add('strength-strong');
+        }
+        
+        checkPasswordMatch();
+      });
+      
+      // Password match checker
+      confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+      
+      function checkPasswordMatch() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (confirmPassword === '') {
+          passwordMatch.textContent = '';
+          passwordMatch.style.color = '';
+          submitButton.disabled = false;
+        } else if (password === confirmPassword) {
+          passwordMatch.textContent = '✓ Passwords match';
+          passwordMatch.style.color = '#27ae60';
+          submitButton.disabled = false;
+        } else {
+          passwordMatch.textContent = '✗ Passwords do not match';
+          passwordMatch.style.color = '#e74c3c';
+          submitButton.disabled = true;
+        }
+      }
+      
+      // Form validation
+      document.getElementById('registrationForm').addEventListener('submit', function(e) {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        if (password !== confirmPassword) {
+          e.preventDefault();
+          Swal.fire({
+            icon: 'error',
+            title: 'Password Mismatch',
+            text: 'Please make sure your passwords match',
+            confirmButtonColor: '#3498db'
+          });
+        }
+      });
+    });
+
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+  </script>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

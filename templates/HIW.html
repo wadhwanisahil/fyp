@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - RegFace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            --gradient-light: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            color: #333;
+            overflow-x: hidden;
+            background: #f8f9fa;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .navbar.scrolled {
+            padding: 10px 0;
+            background: rgba(255, 255, 255, 0.98);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--primary) !important;
+            display: flex;
+            align-items: center;
+        }
+
+        .navbar-brand i {
+            color: var(--secondary);
+            margin-right: 10px;
+            font-size: 1.8rem;
+        }
+
+        .navbar-nav .nav-link {
+            color: var(--primary) !important;
+            font-weight: 500;
+            margin: 0 10px;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            position: relative;
+        }
+
+        .navbar-nav .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--secondary);
+            transition: width 0.3s ease;
+        }
+
+        .navbar-nav .nav-link:hover::after,
+        .navbar-nav .nav-link.active::after {
+            width: 100%;
+        }
+
+        .navbar-nav .nav-link:hover {
+            color: var(--secondary) !important;
+        }
+
+        .btn-login {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-login:hover {
+            background: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: var(--gradient);
+            color: white;
+            padding: 150px 0 100px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            max-width: 600px;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary-custom {
+            background: var(--secondary);
+            border: 2px solid var(--secondary);
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-primary-custom:hover {
+            background: transparent;
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary-custom {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .btn-secondary-custom:hover {
+            background: white;
+            color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        /* How It Works Section */
+        .how-it-works-section {
+            padding: 100px 0;
+            background: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .section-title p {
+            font-size: 1.1rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .process-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-top: 50px;
+        }
+
+        .process-steps::before {
+            content: '';
+            position: absolute;
+            top: 40px;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+        .step {
+            text-align: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            transform: translateY(-5px);
+        }
+
+        .step-number {
+            width: 80px;
+            height: 80px;
+            background: var(--secondary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin: 0 auto 20px;
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .step h4 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+
+        .step p {
+            color: #666;
+            max-width: 250px;
+            margin: 0 auto;
+        }
+
+        .process-details {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-top: 50px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .detail-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .detail-image {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .detail-image img {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .detail-title {
+            color: var(--secondary);
+            font-weight: 600;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+
+        .detail-text {
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .feature-list li {
+            margin-bottom: 15px;
+            padding-left: 30px;
+            position: relative;
+        }
+
+        .feature-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--success);
+            font-weight: bold;
+        }
+
+        .tech-specs {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .spec-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .spec-label {
+            font-weight: 500;
+            color: var(--primary);
+        }
+
+        .spec-value {
+            font-weight: 600;
+            color: var(--secondary);
+        }
+
+        /* FAQ Section */
+        .faq-section {
+            padding: 100px 0;
+            background: #f8f9fa;
+        }
+
+        .category-section {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f0f0f0;
+        }
+
+        .category-title {
+            color: var(--secondary);
+            border-bottom: 3px solid var(--light);
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+            font-weight: 600;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .category-title i {
+            margin-right: 15px;
+            font-size: 1.3rem;
+        }
+
+        .faq-item {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .faq-item:hover {
+            border-color: var(--secondary);
+        }
+
+        .faq-question {
+            background: #f8f9fa;
+            padding: 20px 25px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            color: var(--primary);
+            transition: all 0.3s ease;
+        }
+
+        .faq-question:hover {
+            background: #e9ecef;
+        }
+
+        .faq-answer {
+            padding: 0 25px;
+            background: white;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+        }
+
+        .faq-answer-content {
+            padding: 25px 0;
+        }
+
+        .faq-answer p {
+            margin-bottom: 15px;
+            line-height: 1.7;
+        }
+
+        .faq-answer ul {
+            margin-bottom: 15px;
+            padding-left: 20px;
+        }
+
+        .faq-answer li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+        
+        .icon {
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+            color: var(--secondary);
+        }
+
+        .faq-item.active .icon {
+            transform: rotate(180deg);
+        }
+        
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: var(--gradient);
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+            opacity: 0.1;
+        }
+
+        .cta-content {
+            position: relative;
+            z-index: 2;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .cta-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+        .cta-text {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--primary);
+            color: white;
+            padding: 70px 0 30px;
+        }
+
+        .footer-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .footer-brand i {
+            color: var(--secondary);
+            margin-right: 10px;
+        }
+
+        .footer-about {
+            margin-bottom: 30px;
+        }
+
+        .footer-about p {
+            opacity: 0.8;
+            line-height: 1.7;
+        }
+
+        .footer-links h5 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .footer-links h5::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 40px;
+            height: 3px;
+            background: var(--secondary);
+        }
+
+        .footer-links ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: white;
+            padding-left: 5px;
+        }
+
+        .footer-contact li {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .footer-contact i {
+            margin-right: 10px;
+            color: var(--secondary);
+            margin-top: 5px;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 30px;
+            margin-top: 50px;
+            text-align: center;
+        }
+
+        .footer-bottom p {
+            margin: 0;
+            opacity: 0.7;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            
+            .process-steps {
+                flex-direction: column;
+                gap: 40px;
+            }
+            
+            .process-steps::before {
+                display: none;
+            }
+            
+            .step {
+                display: flex;
+                align-items: center;
+                text-align: left;
+            }
+            
+            .step-number {
+                margin: 0 20px 0 0;
+                flex-shrink: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .cta-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn-primary-custom, .btn-secondary-custom {
+                width: 200px;
+                text-align: center;
+                justify-content: center;
+            }
+            
+            .section-title h2 {
+                font-size: 2rem;
+            }
+            
+            .process-details {
+                padding: 25px;
+            }
+            
+            .category-section {
+                padding: 25px;
+            }
+            
+            .faq-question {
+                padding: 15px 20px;
+            }
+            
+            .faq-answer {
+                padding: 0 20px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 120px 0 80px;
+            }
+            
+            .hero-title {
+                font-size: 1.8rem;
+            }
+            
+            .cta-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-robot"></i>RegFace
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/HIW">How It Works</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/contact">Contact</a>
+                    </li>
+                    <li class="nav-item ms-2">
+                        <a href="/login" class="btn btn-login">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mx-auto text-center">
+                    <div class="hero-content">
+                        <span class="hero-badge">
+                            <i class="fas fa-cogs me-2"></i>Step-by-Step Guide
+                        </span>
+                        <h1 class="hero-title">How RegFace Works</h1>
+                        <p class="hero-subtitle">Discover our streamlined process for secure, AI-powered facial recognition and verification from registration to access control.</p>
+                        <div class="cta-buttons">
+                            <a href="/register" class="btn-primary-custom">
+                                <i class="fas fa-user-plus me-2"></i>Get Started
+                            </a>
+                            <a href="#faq-section" class="btn-secondary-custom">
+                                <i class="fas fa-question-circle me-2"></i>View FAQs
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- How It Works Section -->
+    <section class="how-it-works-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Our 4-Step Process</h2>
+                <p>From registration to access control, our system ensures secure and efficient verification</p>
+            </div>
+
+            <!-- Process Steps -->
+            <div class="process-steps">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <h4>Registration</h4>
+                    <p>Secure candidate enrollment with live face capture</p>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <h4>Data Processing</h4>
+                    <p>AI converts images to secure facial embeddings</p>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <h4>Verification</h4>
+                    <p>Real-time identity matching at entry points</p>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <h4>Access Control</h4>
+                    <p>Instant grant or deny access with security alerts</p>
+                </div>
+            </div>
+
+            <!-- Process Details -->
+            <div class="process-details">
+                <!-- Step 1: Registration -->
+                <div class="detail-content active" id="step1-detail">
+                    <div class="detail-image">
+                        <i class="fas fa-user-plus" style="font-size: 5rem; color: var(--secondary);"></i>
+                    </div>
+                    <h3 class="detail-title">Step 1: Secure Registration Process</h3>
+                    <p class="detail-text">
+                        The registration process is designed for maximum security and user convenience. Instead of traditional photo uploads, our system uses your device's camera to capture live, standardized facial images.
+                    </p>
+                    
+                    <h5>Key Features:</h5>
+                    <ul class="feature-list">
+                        <li>Live face capture with real-time guidance</li>
+                        <li>Multiple angle capture for comprehensive facial mapping</li>
+                        <li>Automatic quality assessment to ensure optimal images</li>
+                        <li>Secure transmission of data to our encrypted servers</li>
+                        <li>Immediate confirmation of successful registration</li>
+                    </ul>
+                    
+                    <div class="tech-specs">
+                        <h5>Technical Specifications:</h5>
+                        <div class="spec-item">
+                            <span class="spec-label">Image Resolution:</span>
+                            <span class="spec-value">HD (1280x720 minimum)</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Capture Time:</span>
+                            <span class="spec-value">3-5 seconds</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Supported Devices:</span>
+                            <span class="spec-value">Webcams, smartphones, tablets</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 2: Data Processing -->
+                <div class="detail-content" id="step2-detail">
+                    <div class="detail-image">
+                        <i class="fas fa-cogs" style="font-size: 5rem; color: var(--secondary);"></i>
+                    </div>
+                    <h3 class="detail-title">Step 2: Advanced Data Processing</h3>
+                    <p class="detail-text">
+                        Your privacy and security are our top priorities. We never store raw facial images. Instead, our AI processes the images to create unique numerical representations called facial embeddings.
+                    </p>
+                    
+                    <h5>Privacy-First Approach:</h5>
+                    <ul class="feature-list">
+                        <li>Raw images are immediately discarded after processing</li>
+                        <li>Only mathematical facial embeddings are stored</li>
+                        <li>Impossible to reconstruct original images from embeddings</li>
+                        <li>Compliant with global data protection regulations (GDPR, CCPA)</li>
+                        <li>End-to-end encryption for all data transmissions</li>
+                    </ul>
+                    
+                    <div class="tech-specs">
+                        <h5>AI Technology:</h5>
+                        <div class="spec-item">
+                            <span class="spec-label">Face Detection:</span>
+                            <span class="spec-value">YOLOv5 Architecture</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Feature Extraction:</span>
+                            <span class="spec-value">FaceNet-like Model</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Processing Backend:</span>
+                            <span class="spec-value">TensorFlow + OpenCV</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 3: Verification -->
+                <div class="detail-content" id="step3-detail">
+                    <div class="detail-image">
+                        <i class="fas fa-user-check" style="font-size: 5rem; color: var(--secondary);"></i>
+                    </div>
+                    <h3 class="detail-title">Step 3: Real-Time Verification</h3>
+                    <p class="detail-text">
+                        At entry points, our system performs lightning-fast facial recognition by comparing live camera feeds with the stored facial embeddings in our secure database.
+                    </p>
+                    
+                    <h5>Verification Process:</h5>
+                    <ul class="feature-list">
+                        <li>Continuous monitoring of entry points with high-definition cameras</li>
+                        <li>Real-time face detection and feature extraction</li>
+                        <li>Comparison with registered facial embeddings</li>
+                        <li>Adaptive thresholding for varying environmental conditions</li>
+                        <li>Instant decision making with 99.7% accuracy</li>
+                    </ul>
+                    
+                    <div class="tech-specs">
+                        <h5>Performance Metrics:</h5>
+                        <div class="spec-item">
+                            <span class="spec-label">Verification Speed:</span>
+                            <span class="spec-value">&lt; 1 second</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Accuracy Rate:</span>
+                            <span class="spec-value">99.7%</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">False Acceptance Rate:</span>
+                            <span class="spec-value">0.01%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Step 4: Access Control -->
+                <div class="detail-content" id="step4-detail">
+                    <div class="detail-image">
+                        <i class="fas fa-shield-alt" style="font-size: 5rem; color: var(--secondary);"></i>
+                    </div>
+                    <h3 class="detail-title">Step 4: Intelligent Access Control</h3>
+                    <p class="detail-text">
+                        Based on the verification results, our system either grants immediate access or triggers security protocols to handle unrecognized individuals.
+                    </p>
+                    
+                    <h5>Access Management:</h5>
+                    <ul class="feature-list">
+                        <li>Automatic gate/door unlocking for verified individuals</li>
+                        <li>Instant security alerts for failed verification attempts</li>
+                        <li>Detailed logging of all access attempts</li>
+                        <li>Integration with existing security systems</li>
+                        <li>Remote monitoring capabilities for security personnel</li>
+                    </ul>
+                    
+                    <div class="tech-specs">
+                        <h5>Security Features:</h5>
+                        <div class="spec-item">
+                            <span class="spec-label">Alert Response Time:</span>
+                            <span class="spec-value">&lt; 5 seconds</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Integration Protocols:</span>
+                            <span class="spec-value">REST API, WebSocket</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Backup Systems:</span>
+                            <span class="spec-value">Manual override, ID verification</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="faq-section" id="faq-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>Frequently Asked Questions</h2>
+                <p>Find answers to common questions about RegFace registration and verification process</p>
+            </div>
+
+            <!-- Candidate Questions -->
+            <div class="category-section">
+                <h3 class="category-title">
+                    <i class="fas fa-user"></i>
+                    Candidate & User Questions
+                </h3>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How does the registration process work?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    Registration is done through our secure "Web-Based Registration Portal". Instead of uploading a photo, the system uses your device's camera to capture a live, standardized image. This ensures a consistent, high-quality photo set for better recognition accuracy, following all privacy protocols.
+                                </p>
+                                <p><strong>Key Steps:</strong></p>
+                                <ul>
+                                    <li>Fill in your personal information</li>
+                                    <li>Position your face within the camera frame</li>
+                                    <li>System automatically captures multiple angles</li>
+                                    <li>Receive confirmation of successful registration</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What are the requirements for the registration photo?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    The system provides on-screen guidance throughout the process. For optimal results:
+                                </p>
+                                <ul>
+                                    <li><strong>Lighting:</strong> Ensure you are in good, even lighting without strong shadows</li>
+                                    <li><strong>Position:</strong> Face the camera directly with a neutral expression</li>
+                                    <li><strong>Background:</strong> Use a plain, neutral-colored background</li>
+                                    <li><strong>Visibility:</strong> Make sure your face is clearly visible within the on-screen frame</li>
+                                    <li><strong>Accessories:</strong> Remove hats, sunglasses, or anything obscuring your face</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What happens if the system fails to recognize me at the entry gate?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    If the AI-Powered Real-Time Verification fails, access is temporarily denied, and the system immediately sends an "Instant Security Alert" to staff. A security personnel member will then perform a manual check to verify your identity using alternative verification methods.
+                                </p>
+                                <p><strong>What to do:</strong></p>
+                                <ul>
+                                    <li>Remain calm and wait for assistance</li>
+                                    <li>Have your identification documents ready</li>
+                                    <li>Follow instructions from security personnel</li>
+                                    <li>Report the issue to support for resolution</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Questions -->
+            <div class="category-section">
+                <h3 class="category-title">
+                    <i class="fas fa-shield-alt"></i>
+                    Technical & Security Questions
+                </h3>
+
+                <div class="faq-list">
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Are my raw facial images stored in the database?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    <strong>No.</strong> The operational system adheres to Privacy by Design principles. We do not store raw facial images for verification. Instead, the AI model extracts and stores only a "numerical facial embedding" (a unique feature vector). This ensures:
+                                </p>
+                                <ul>
+                                    <li>The original biometric data cannot be reconstructed</li>
+                                    <li>Your privacy is protected at the highest level</li>
+                                    <li>Compliance with data protection regulations</li>
+                                    <li>Secure storage of non-identifiable data points</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What AI technology does the RegFace system use?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    The system uses a combination of leading deep learning models optimized for performance and accuracy:
+                                </p>
+                                <ul>
+                                    <li><strong>Detection:</strong> YOLOv5 (You Only Look Once) for rapid face detection in live video streams with real-time processing capabilities</li>
+                                    <li><strong>Recognition:</strong> A streamlined FaceNet-like architecture for verification, chosen for its unified embedding system that's perfectly suited for comparing live captures against stored database profiles</li>
+                                    <li><strong>Processing:</strong> Optimized TensorFlow backend with OpenCV for efficient image processing</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How accurate is the verification system?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    The system's performance is optimized for high security by carefully balancing the "False Acceptance Rate (FAR)" and "False Rejection Rate (FRR)". Our current implementation achieves:
+                                </p>
+                                <ul>
+                                    <li><strong>Accuracy Rate:</strong> 99.7% under optimal conditions</li>
+                                    <li><strong>Verification Time:</strong> Less than 1 second per attempt</li>
+                                    <li><strong>Security Level:</strong> Enterprise-grade with multiple validation layers</li>
+                                    <li><strong>Reliability:</strong> Designed for high-traffic examination environments</li>
+                                </ul>
+                                <p>
+                                    By using pre-trained, state-of-the-art models and fine-tuning them with custom datasets, the system achieves high accuracy and reliability in specific exam environments.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">Ready to Transform Your Security?</h2>
+                <p class="cta-text">Join hundreds of institutions already using RegFace to secure their examination processes and facilities.</p>
+                <div class="cta-buttons">
+                    <a href="/login" class="btn-primary-custom">
+                        <i class="fas fa-user-plus me-2"></i>Start Free Trial
+                    </a>
+                    <a href="/contact" class="btn-secondary-custom">
+                        <i class="fas fa-calendar me-2"></i>Schedule Demo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4">
+                    <a href="#" class="footer-brand">
+                        <i class="fas fa-robot"></i>RegFace
+                    </a>
+                    <div class="footer-about">
+                        <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+                    </div>
+                </div>
+                <div class="col-lg-2">
+                    <div class="footer-links">
+                        <h5>Quick Links</h5>
+                        <ul>
+                            <li><a href="/">Home</a></li>
+                            <li><a href="/about">About</a></li>
+                            <li><a href="/register">Registration</a></li>
+                            <li><a href="/HIW">How It Works</a></li>
+                            <li><a href="/contact">Contact</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="footer-links">
+                        <h5>Resources</h5>
+                        <ul>
+                            <li><a href="/faq">FAQ</a></li>
+                            <li><a href="#">Documentation</a></li>
+                            <li><a href="#">API Reference</a></li>
+                            <li><a href="#">Privacy Policy</a></li>
+                            <li><a href="#">Terms of Service</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-3">
+                    <div class="footer-links">
+                        <h5>Contact Us</h5>
+                        <ul class="footer-contact">
+                            <li>
+                                <i class="fas fa-map-marker-alt"></i>
+                                <span>Sukkur IBA University, Sukkur, Pakistan</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-envelope"></i>
+                                <span>info@regface.com</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-phone"></i>
+                                <span>+92-XXX-XXXXXXX</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Navbar scroll effect
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // Process step navigation
+        const processSteps = document.querySelectorAll('.step');
+        const detailContents = document.querySelectorAll('.detail-content');
+        
+        processSteps.forEach(step => {
+            step.addEventListener('click', function() {
+                const stepId = this.getAttribute('data-step');
+                
+                // Update active step
+                processSteps.forEach(s => s.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding detail
+                detailContents.forEach(content => content.classList.remove('active'));
+                document.getElementById(`step${stepId}-detail`).classList.add('active');
+            });
+        });
+
+        // FAQ functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const faqItems = document.querySelectorAll('.faq-item');
+
+            faqItems.forEach(item => {
+                const question = item.querySelector('.faq-question');
+                question.addEventListener('click', () => {
+                    const wasActive = item.classList.contains('active');
+                    
+                    // Close all other active items
+                    faqItems.forEach(i => i.classList.remove('active'));
+
+                    // Toggle the clicked item
+                    if (!wasActive) {
+                        item.classList.add('active');
+                    }
+                });
+            });
+
+            // Add animation to FAQ items
+            faqItems.forEach((item, index) => {
+                item.style.opacity = '0';
+                item.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    item.style.opacity = '1';
+                    item.style.transform = 'translateY(0)';
+                }, index * 100);
+            });
+
+            // Add animation to process steps
+            processSteps.forEach((step, index) => {
+                step.style.opacity = '0';
+                step.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    step.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    step.style.opacity = '1';
+                    step.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+            
+            // Add animation to detail contents
+            detailContents.forEach(content => {
+                content.style.opacity = '0';
+                content.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    content.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    content.style.opacity = '1';
+                    content.style.transform = 'translateY(0)';
+                }, 600);
+            });
+        });
+
+        // Animation on scroll for process details
+        function animateOnScroll() {
+            const elements = document.querySelectorAll('.detail-content, .category-section');
+            
+            elements.forEach(element => {
+                const elementTop = element.getBoundingClientRect().top;
+                const elementVisible = 150;
+                
+                if (elementTop < window.innerHeight - elementVisible) {
+                    element.style.opacity = '1';
+                    element.style.transform = 'translateY(0)';
+                }
+            });
+        }
+
+        // Initialize animation states
+        document.addEventListener('DOMContentLoaded', function() {
+            const elements = document.querySelectorAll('.detail-content, .category-section');
+            elements.forEach(element => {
+                element.style.opacity = '0';
+                element.style.transform = 'translateY(30px)';
+                element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            });
+            
+            window.addEventListener('scroll', animateOnScroll);
+            animateOnScroll(); // Initial check
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - RegFace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #2c3e50;
+      --secondary: #3498db;
+      --accent: #e74c3c;
+      --success: #27ae60;
+      --light: #ecf0f1;
+      --dark: #2c3e50;
+      --gradient: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+      --gradient-light: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    .navbar {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      padding: 15px 0;
+      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .navbar.scrolled {
+      padding: 10px 0;
+      background: rgba(255, 255, 255, 0.98);
+    }
+
+    .navbar-brand {
+      font-weight: 700;
+      font-size: 1.8rem;
+      color: var(--primary) !important;
+      display: flex;
+      align-items: center;
+    }
+
+    .navbar-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+      font-size: 1.8rem;
+    }
+
+    .navbar-nav .nav-link {
+      color: var(--primary) !important;
+      font-weight: 500;
+      margin: 0 10px;
+      transition: all 0.3s ease;
+      border-radius: 5px;
+      position: relative;
+    }
+
+    .navbar-nav .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--secondary);
+      transition: width 0.3s ease;
+    }
+
+    .navbar-nav .nav-link:hover::after,
+    .navbar-nav .nav-link.active::after {
+      width: 100%;
+    }
+
+    .navbar-nav .nav-link:hover {
+      color: var(--secondary) !important;
+    }
+
+    /* Hero Section */
+    .about-hero {
+      background: var(--gradient);
+      color: white;
+      padding: 150px 0 100px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-hero::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .about-title {
+      font-size: 3.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .about-subtitle {
+      font-size: 1.3rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    /* Content Sections */
+    .content-section {
+      padding: 100px 0;
+    }
+
+    .content-section:nth-child(even) {
+      background: #f8f9fa;
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
+
+    .section-title h2 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 15px;
+    }
+
+    .section-title p {
+      font-size: 1.1rem;
+      color: #666;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .feature-card {
+      background: white;
+      border-radius: 15px;
+      padding: 40px 30px;
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      border: 1px solid #f0f0f0;
+      position: relative;
+      overflow: hidden;
+      height: 100%;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient-light);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      background: rgba(52, 152, 219, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 25px;
+      font-size: 2rem;
+      color: var(--secondary);
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover .feature-icon {
+      background: var(--secondary);
+      color: white;
+      transform: scale(1.1);
+    }
+
+    .feature-card h3 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin-bottom: 15px;
+      color: var(--primary);
+    }
+
+    .feature-card p {
+      color: #666;
+      line-height: 1.7;
+    }
+
+    /* Team Section */
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+      margin-top: 30px;
+    }
+
+    .team-card {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      transition: transform 0.3s ease;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .team-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--gradient-light);
+    }
+
+    .team-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .team-avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 4px solid var(--secondary);
+      margin-bottom: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .team-card:hover .team-avatar {
+      border-color: var(--primary);
+      transform: scale(1.05);
+    }
+
+    .team-name {
+      color: var(--primary);
+      font-weight: 600;
+      margin-bottom: 5px;
+      font-size: 1.3rem;
+    }
+
+    .team-role {
+      color: var(--secondary);
+      font-weight: 500;
+      margin-bottom: 10px;
+      font-size: 1.1rem;
+    }
+
+    .team-id {
+      color: #666;
+      font-size: 0.9rem;
+      margin-bottom: 15px;
+    }
+
+    .team-social {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .team-social a {
+      width: 40px;
+      height: 40px;
+      background: #f8f9fa;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      transition: all 0.3s ease;
+    }
+
+    .team-social a:hover {
+      background: var(--secondary);
+      color: white;
+      transform: translateY(-3px);
+    }
+
+    /* Contact Table */
+    .contact-table-container {
+      background: white;
+      border-radius: 15px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+      overflow: hidden;
+      margin-top: 30px;
+    }
+
+    .contact-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .contact-table th {
+      background: var(--primary);
+      color: white;
+      padding: 20px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+
+    .contact-table td {
+      padding: 20px;
+      border-bottom: 1px solid #f0f0f0;
+      transition: all 0.3s ease;
+    }
+
+    .contact-table tr:hover td {
+      background: #f8f9fa;
+    }
+
+    .contact-table a {
+      color: var(--secondary);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .contact-table a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--gradient);
+      color: white;
+      padding: 80px 0;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1550751827-4bd374c3f58b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80') no-repeat center center/cover;
+      opacity: 0.1;
+    }
+
+    .cta-content {
+      position: relative;
+      z-index: 2;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    .cta-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .cta-text {
+      font-size: 1.2rem;
+      margin-bottom: 40px;
+      opacity: 0.9;
+    }
+
+    .btn-register {
+      background: var(--secondary);
+      border: 2px solid var(--secondary);
+      color: white;
+      padding: 15px 40px;
+      border-radius: 50px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn-register:hover {
+      background: transparent;
+      color: white;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+    }
+
+    /* Footer */
+    .footer {
+      background: var(--primary);
+      color: white;
+      padding: 70px 0 30px;
+    }
+
+    .footer-brand {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      display: inline-block;
+    }
+
+    .footer-brand i {
+      color: var(--secondary);
+      margin-right: 10px;
+    }
+
+    .footer-about {
+      margin-bottom: 30px;
+    }
+
+    .footer-about p {
+      opacity: 0.8;
+      line-height: 1.7;
+    }
+
+    .footer-links h5 {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .footer-links h5::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 0;
+      width: 40px;
+      height: 3px;
+      background: var(--secondary);
+    }
+
+    .footer-links ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .footer-links li {
+      margin-bottom: 10px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .footer-links a:hover {
+      color: white;
+      padding-left: 5px;
+    }
+
+    .footer-contact li {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 15px;
+    }
+
+    .footer-contact i {
+      margin-right: 10px;
+      color: var(--secondary);
+      margin-top: 5px;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 30px;
+      margin-top: 50px;
+      text-align: center;
+    }
+
+    .footer-bottom p {
+      margin: 0;
+      opacity: 0.7;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+      .about-title {
+        font-size: 2.8rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .about-title {
+        font-size: 2.2rem;
+      }
+      
+      .about-subtitle {
+        font-size: 1.1rem;
+      }
+      
+      .section-title h2 {
+        font-size: 2rem;
+      }
+      
+      .team-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .contact-table {
+        display: block;
+        overflow-x: auto;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .about-hero {
+        padding: 120px 0 80px;
+      }
+      
+      .about-title {
+        font-size: 1.8rem;
+      }
+      
+      .cta-title {
+        font-size: 2rem;
+      }
+      
+      .content-section {
+        padding: 60px 0;
+      }
+    }
+    .btn-login {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 50px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg fixed-top">
+    <div class="container">
+      <a class="navbar-brand" href="/">
+        <i class="fas fa-robot"></i>RegFace
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"><i class="fas fa-bars"></i></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="/">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link active" href="/about">About</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/HIW">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/contact">Contact</a>
+          </li>
+          <li class="nav-item ms-2">
+            <a href="/login" class="btn btn-login">
+              <i class="fas fa-sign-in-alt me-2"></i>Login
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="about-hero">
+    <div class="container">
+      <div class="hero-content">
+        <span class="hero-badge">
+          <i class="fas fa-info-circle me-2"></i>About Our Mission
+        </span>
+        <h1 class="about-title">About RegFace</h1>
+        <p class="about-subtitle">
+          AI-Powered Automated Access System revolutionizing security and efficiency in examination centers through cutting-edge facial recognition technology.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem Section -->
+  <section class="content-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>The Problem We're Solving</h2>
+        <p>Traditional candidate verification methods are inefficient and flawed in today's digital age</p>
+      </div>
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>High Security Risk</h3>
+            <p>Manual ID checking is prone to human error and deliberate impersonation, compromising examination integrity.</p>
+          </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-clock"></i>
+            </div>
+            <h3>Operational Bottlenecks</h3>
+            <p>Older biometric systems cause long queues and delays during peak entry times, disrupting examination schedules.</p>
+          </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-bacteria"></i>
+            </div>
+            <h3>Hygiene Concerns</h3>
+            <p>Physical contact systems pose health risks in crowded environments, especially important in post-pandemic scenarios.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Solution Section -->
+  <section class="content-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Our End-to-End Solution</h2>
+        <p>Revolutionizing examination security with AI-powered facial recognition technology</p>
+      </div>
+      <div class="row align-items-center">
+        <div class="col-lg-6 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-laptop"></i>
+            </div>
+            <h3>Secure Live Enrollment</h3>
+            <p>Candidates register via our web portal with real-time face capture using device cameras, creating standardized high-quality facial profiles with guided positioning and automatic quality checks.</p>
+          </div>
+        </div>
+        <div class="col-lg-6 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-door-open"></i>
+            </div>
+            <h3>Real-Time Verification</h3>
+            <p>AI-powered verification gates provide instant, contactless access using advanced FaceNet architecture with millisecond response times and 99.7% accuracy rate.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Technology Section -->
+  <section class="content-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Technology & Privacy</h2>
+        <p>Built on cutting-edge technology with privacy as our foundation</p>
+      </div>
+      <div class="row">
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fab fa-python"></i>
+            </div>
+            <h3>Core Technology</h3>
+            <p>Built with Python, TensorFlow/Keras, and OpenCV for robust model development and real-time processing with optimized performance.</p>
+          </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>AI Architecture</h3>
+            <p>Combines YOLOv5 for fast face detection with FaceNet-like models for high-accuracy recognition and verification.</p>
+          </div>
+        </div>
+        <div class="col-lg-4 mb-4">
+          <div class="feature-card">
+            <div class="feature-icon">
+              <i class="fas fa-user-shield"></i>
+            </div>
+            <h3>Privacy First</h3>
+            <p>Stores only numerical facial embeddings, never raw images, ensuring complete biometric data protection and regulatory compliance.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team Section -->
+  <section class="content-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>The RegFace Development Team</h2>
+        <p>Meet the talented individuals behind our innovative facial recognition system</p>
+      </div>
+      <div class="team-grid">
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="Sanjina Kumari" class="team-avatar">
+          <h4 class="team-name">Sanjina Kumari</h4>
+          <p class="team-role">Full Stack Developer</p>
+          <p class="team-id">CMS-ID: 023-22-0243</p>
+          <p class="team-bio">Specialized in frontend development and user experience design with expertise in React and Flask frameworks.</p>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="Sahil Kumar" class="team-avatar">
+          <h4 class="team-name">Sahil Kumar</h4>
+          <p class="team-role">Team Lead & AI Developer</p>
+          <p class="team-id">CMS-ID: 023-22-0242</p>
+          <p class="team-bio">Expert in machine learning and computer vision with extensive experience in facial recognition algorithms.</p>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+        <div class="team-card">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="Muhammad Huzaifa" class="team-avatar">
+          <h4 class="team-name">Muhammad Huzaifa</h4>
+          <p class="team-role">Backend Developer</p>
+          <p class="team-id">CMS-ID: 023-22-0232</p>
+          <p class="team-bio">Specialized in database architecture and server-side development with expertise in Python and SQL.</p>
+          <div class="team-social">
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section class="content-section">
+    <div class="container">
+      <div class="section-title">
+        <h2>Contact Information</h2>
+        <p>Get in touch with our team for inquiries, support, or collaboration opportunities</p>
+      </div>
+      <div class="contact-table-container">
+        <table class="contact-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Contact Number</th>
+              <th>Email Address</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>General Inquiry</strong></td>
+              <td>N/A</td>
+              <td><a href="mailto:regface.team@gmail.com">regface.team@gmail.com</a></td>
+            </tr>
+            <tr>
+              <td>Sanjina Kumari</td>
+              <td>+92-3142416855</td>
+              <td><a href="mailto:sanjinakumari334@gmail.com">sanjinakumari334@gmail.com</a></td>
+            </tr>
+            <tr>
+              <td>Sahil Kumar</td>
+              <td>+92-3023696337</td>
+              <td><a href="mailto:sahilkumar@gmail.com">sahilkumar@gmail.com</a></td>
+            </tr>
+            <tr>
+              <td>Muhammad Huzaifa</td>
+              <td>+92-3147780058</td>
+              <td><a href="mailto:MuhammadHuzaifa@gmail.com">MuhammadHuzaifa@gmail.com</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Section -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-content">
+        <h2 class="cta-title">Ready to Get Started?</h2>
+        <p class="cta-text">Join the institutions already transforming their security with RegFace's advanced facial recognition technology.</p>
+        <a href="/register" class="btn-register">
+          <i class="fas fa-user-plus me-2"></i>Start Registration
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="row">
+        <div class="col-lg-4">
+          <a href="/" class="footer-brand">
+            <i class="fas fa-robot"></i>RegFace
+          </a>
+          <div class="footer-about">
+            <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+          </div>
+        </div>
+        <div class="col-lg-2">
+          <div class="footer-links">
+            <h5>Quick Links</h5>
+            <ul>
+              <li><a href="/">Home</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/register">Registration</a></li>
+              <li><a href="/faq">FAQ</a></li>
+              <li><a href="/contact">Contact</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Resources</h5>
+            <ul>
+              <li><a href="#">Documentation</a></li>
+              <li><a href="#">API Reference</a></li>
+              <li><a href="#">Help Center</a></li>
+              <li><a href="#">Privacy Policy</a></li>
+              <li><a href="#">Terms of Service</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-lg-3">
+          <div class="footer-links">
+            <h5>Contact Us</h5>
+            <ul class="footer-contact">
+              <li>
+                <i class="fas fa-map-marker-alt"></i>
+                <span>Sukkur IBA University, Sukkur, Pakistan</span>
+              </li>
+              <li>
+                <i class="fas fa-envelope"></i>
+                <span>info@regface.com</span>
+              </li>
+              <li>
+                <i class="fas fa-phone"></i>
+                <span>+92-XXX-XXXXXXX</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', function() {
+      const navbar = document.querySelector('.navbar');
+      if (window.scrollY > 50) {
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Animation on scroll
+    function animateOnScroll() {
+      const elements = document.querySelectorAll('.feature-card, .team-card');
+      
+      elements.forEach(element => {
+        const elementTop = element.getBoundingClientRect().top;
+        const elementVisible = 150;
+        
+        if (elementTop < window.innerHeight - elementVisible) {
+          element.style.opacity = '1';
+          element.style.transform = 'translateY(0)';
+        }
+      });
+    }
+
+    // Initialize animation states
+    document.addEventListener('DOMContentLoaded', function() {
+      const elements = document.querySelectorAll('.feature-card, .team-card');
+      elements.forEach(element => {
+        element.style.opacity = '0';
+        element.style.transform = 'translateY(30px)';
+        element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+      });
+      
+      window.addEventListener('scroll', animateOnScroll);
+      animateOnScroll(); // Initial check
+    });
+  </script>
+</body>
+</html>

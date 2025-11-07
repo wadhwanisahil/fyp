@@ -1,0 +1,29 @@
+# Ignore virtual environment
+venv/
+env/
+
+# Ignore Python cache files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Ignore environment variables
+.env
+
+# Ignore VS Code settings
+.vscode/
+
+# Ignore macOS / Windows junk
+.DS_Store
+Thumbs.db
+
+# Ignore build or log files
+*.log
+*.sqlite3
+*.db
+instance/
+
+# Ignore compiled folders
+dist/
+build/

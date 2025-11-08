@@ -109,6 +109,53 @@
       box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
     }
 
+    /* Navbar Toggler */
+    .navbar-toggler {
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+      outline: none;
+    }
+
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='3' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Navbar Collapse on Mobile */
+    @media (max-width: 991px) {
+      .navbar-collapse {
+        background: rgba(44, 62, 80, 0.95);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .navbar-nav .nav-link {
+        padding: 10px 15px;
+        margin: 5px 0;
+        border-radius: 8px;
+        color: white !important;
+      }
+
+      .navbar-nav .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--secondary) !important;
+      }
+
+      .btn-login {
+        margin-top: 10px;
+        width: 100%;
+        text-align: center;
+      }
+    }
+
     /* Admin Login Section */
     .admin-login-section {
       flex: 1;
@@ -266,6 +313,8 @@
       border-radius: 10px 0 0 10px;
       color: var(--primary);
       border: 2px solid #e9ecef;
+      min-width: 45px;
+      justify-content: center;
     }
 
     .form-control {
@@ -279,6 +328,14 @@
     .form-control:focus {
       border-color: var(--secondary);
       box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+    }
+
+    .form-control:focus + .input-group-text {
+      border-color: var(--secondary);
+    }
+
+    .input-group:focus-within .input-group-text {
+      border-color: var(--secondary);
     }
 
     .btn-login-form {
@@ -420,32 +477,208 @@
     }
 
     /* Responsive */
+    @media (max-width: 1200px) {
+      .admin-login-container {
+        max-width: 900px;
+      }
+    }
+
     @media (max-width: 992px) {
       .admin-login-container {
         flex-direction: column;
-        max-width: 500px;
+        max-width: 600px;
       }
-      
+
+      .security-section {
+        border-radius: 20px 20px 0 0;
+        padding: 40px 30px;
+      }
+
+      .login-section {
+        border-radius: 0 0 20px 20px;
+        padding: 40px 30px;
+      }
+
+      .security-icon {
+        font-size: 3rem;
+      }
+
+      .security-title {
+        font-size: 2rem;
+      }
+
+      .security-features {
+        margin-top: 20px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .admin-login-section {
+        padding: 100px 15px 60px;
+      }
+
+      .navbar-nav {
+        background: rgba(44, 62, 80, 0.95);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+      }
+
+      .navbar-nav .nav-link {
+        margin: 5px 0;
+      }
+
       .security-section {
         padding: 30px 20px;
       }
-      
+
       .login-section {
         padding: 30px 20px;
+      }
+
+      .security-title {
+        font-size: 1.8rem;
+      }
+
+      .login-title {
+        font-size: 1.5rem;
+      }
+
+      .security-item {
+        font-size: 0.9rem;
+      }
+
+      .btn-login-form {
+        padding: 12px 24px;
+        font-size: 0.95rem;
       }
     }
 
     @media (max-width: 576px) {
       .admin-login-section {
-        padding: 100px 0 60px;
+        padding: 90px 10px 50px;
       }
-      
+
+      .admin-login-container {
+        margin: 0 10px;
+      }
+
+      .security-section {
+        padding: 25px 15px;
+      }
+
+      .security-icon {
+        font-size: 2.5rem;
+      }
+
       .security-title {
-        font-size: 1.8rem;
-      }
-      
-      .login-title {
         font-size: 1.5rem;
+      }
+
+      .security-subtitle {
+        font-size: 0.9rem;
+      }
+
+      .security-item {
+        font-size: 0.85rem;
+        padding: 8px 0;
+      }
+
+      .security-icon-small {
+        width: 30px;
+        height: 30px;
+        font-size: 0.8rem;
+      }
+
+      .login-section {
+        padding: 25px 15px;
+      }
+
+      .login-title {
+        font-size: 1.3rem;
+      }
+
+      .login-subtitle {
+        font-size: 0.85rem;
+      }
+
+      .admin-badge {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+      }
+
+      .input-group-text {
+        padding: 10px 12px;
+      }
+
+      .form-control {
+        padding: 10px 15px;
+        font-size: 0.9rem;
+      }
+
+      .btn-login-form {
+        padding: 10px 20px;
+        font-size: 0.9rem;
+      }
+
+      .back-link, .security-notice {
+        font-size: 0.85rem;
+      }
+
+      .footer {
+        padding: 30px 0;
+      }
+
+      .footer-brand {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .navbar-brand {
+        font-size: 1.3rem;
+      }
+
+      .security-title {
+        font-size: 1.3rem;
+      }
+
+      .login-title {
+        font-size: 1.2rem;
+      }
+
+      .security-item {
+        font-size: 0.8rem;
+      }
+
+      .input-group {
+        display: block !important;
+      }
+
+      .input-group-text {
+        display: block !important;
+        width: 100% !important;
+        border-radius: 10px 10px 0 0 !important;
+        border-bottom: none !important;
+        border-right: 2px solid #e9ecef !important;
+        text-align: left !important;
+        padding-left: 15px !important;
+      }
+
+      .form-control {
+        display: block !important;
+        width: 100% !important;
+        border-radius: 0 0 10px 10px !important;
+        border-left: 2px solid #e9ecef !important;
+        border-top: none !important;
+      }
+
+      .form-control:focus {
+        border-top: none !important;
+      }
+
+      .input-group:focus-within .input-group-text {
+        border-bottom: none !important;
       }
     }
   </style>
@@ -640,6 +873,19 @@
         navbar.classList.add('scrolled');
       } else {
         navbar.classList.remove('scrolled');
+      }
+    });
+
+    // Close navbar when clicking outside
+    document.addEventListener('click', function(event) {
+      const navbar = document.querySelector('.navbar-collapse');
+      const toggler = document.querySelector('.navbar-toggler');
+      const isClickInsideNavbar = navbar.contains(event.target);
+      const isClickOnToggler = toggler.contains(event.target);
+      
+      // If navbar is open and click is outside navbar and not on toggler
+      if (navbar.classList.contains('show') && !isClickInsideNavbar && !isClickOnToggler) {
+        toggler.click(); // Close the navbar
       }
     });
 

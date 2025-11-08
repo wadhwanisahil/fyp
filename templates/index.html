@@ -37,8 +37,8 @@
       background: rgba(255, 255, 255, 0.95);
       backdrop-filter: blur(10px);
       padding: 15px 0;
-      box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
       transition: all 0.3s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
     }
 
     .navbar.scrolled {
@@ -103,6 +103,53 @@
       background: var(--primary);
       transform: translateY(-2px);
       box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    /* Navbar Toggler */
+    .navbar-toggler {
+      border: 2px solid rgba(255, 255, 255, 0.8);
+      padding: 8px 12px;
+      border-radius: 8px;
+    }
+
+    .navbar-toggler:focus {
+      box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.25);
+      outline: none;
+    }
+
+    .navbar-toggler-icon {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-miterlimit='10' stroke-width='3' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Navbar Collapse on Mobile */
+    @media (max-width: 991px) {
+      .navbar-collapse {
+        background: rgba(44, 62, 80, 0.95);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+
+      .navbar-nav .nav-link {
+        padding: 10px 15px;
+        margin: 5px 0;
+        border-radius: 8px;
+        color: white !important;
+      }
+
+      .navbar-nav .nav-link:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--secondary) !important;
+      }
+
+      .btn-login {
+        margin-top: 10px;
+        width: 100%;
+        text-align: center;
+      }
     }
 
     /* Hero Section */
@@ -587,9 +634,26 @@
     }
 
     /* Responsive */
+    @media (max-width: 1200px) {
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     @media (max-width: 992px) {
       .hero-title {
         font-size: 2.8rem;
+      }
+
+      .navbar-nav {
+        background: rgba(44, 62, 80, 0.95);
+        padding: 20px;
+        border-radius: 10px;
+        margin-top: 15px;
+      }
+
+      .navbar-nav .nav-link {
+        margin: 5px 0;
       }
       
       .process-steps {
@@ -611,9 +675,17 @@
         margin: 0 20px 0 0;
         flex-shrink: 0;
       }
+
+      .features-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     @media (max-width: 768px) {
+      .hero-section {
+        padding: 100px 0 60px;
+      }
+
       .hero-title {
         font-size: 2.2rem;
       }
@@ -621,10 +693,16 @@
       .hero-subtitle {
         font-size: 1.1rem;
       }
+
+      .hero-badge {
+        font-size: 0.85rem;
+        padding: 8px 16px;
+      }
       
       .cta-buttons {
         flex-direction: column;
         align-items: center;
+        gap: 15px;
       }
       
       .btn-primary-custom, .btn-secondary-custom {
@@ -636,27 +714,157 @@
       .section-title h2 {
         font-size: 2rem;
       }
+
+      .section-title p {
+        font-size: 1rem;
+      }
       
       .features-grid {
         grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .stats-section {
+        padding: 40px 0;
+      }
+
+      .stat-number {
+        font-size: 2.8rem;
+      }
+
+      .stat-label {
+        font-size: 0.95rem;
+      }
+
+      .testimonial-card {
+        padding: 25px;
+      }
+
+      .feature-card h3 {
+        font-size: 1.3rem;
+      }
+
+      .step h4 {
+        font-size: 1.2rem;
       }
     }
 
     @media (max-width: 576px) {
       .hero-section {
-        padding: 120px 0 80px;
+        padding: 100px 15px 60px;
       }
       
       .hero-title {
         font-size: 1.8rem;
       }
+
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+
+      .hero-badge {
+        font-size: 0.75rem;
+        padding: 6px 12px;
+      }
+
+      .btn-primary-custom, .btn-secondary-custom {
+        width: 100%;
+        padding: 12px 20px;
+        font-size: 0.9rem;
+      }
       
       .stat-number {
-        font-size: 2.5rem;
+        font-size: 2.2rem;
+      }
+
+      .stat-label {
+        font-size: 0.85rem;
+      }
+
+      .section-title h2 {
+        font-size: 1.6rem;
+      }
+
+      .section-title p {
+        font-size: 0.9rem;
+      }
+
+      .feature-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 1.5rem;
+      }
+
+      .feature-card {
+        padding: 25px 20px;
+      }
+
+      .feature-card h3 {
+        font-size: 1.2rem;
+      }
+
+      .feature-card p {
+        font-size: 0.9rem;
+      }
+
+      .step-number {
+        width: 50px;
+        height: 50px;
+        font-size: 1.2rem;
+      }
+
+      .step h4 {
+        font-size: 1.1rem;
+      }
+
+      .step p {
+        font-size: 0.9rem;
+      }
+
+      .testimonial-text {
+        font-size: 0.95rem;
+      }
+
+      .author-info h5 {
+        font-size: 0.95rem;
+      }
+
+      .author-info p {
+        font-size: 0.85rem;
       }
       
       .cta-title {
+        font-size: 1.8rem;
+      }
+
+      .cta-text {
+        font-size: 1rem;
+      }
+
+      .footer {
+        padding: 40px 0 20px;
+      }
+
+      .navbar-brand {
+        font-size: 1.3rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .hero-title {
+        font-size: 1.5rem;
+      }
+
+      .stat-number {
         font-size: 2rem;
+      }
+
+      .section-title h2 {
+        font-size: 1.4rem;
+      }
+
+      .cta-title {
+        font-size: 1.5rem;
       }
     }
   </style>
@@ -1076,4 +1284,18 @@
     });
   </script>
 </body>
+<script>
+    // Close navbar when clicking outside
+    document.addEventListener('click', function(event) {
+      const navbar = document.querySelector('.navbar-collapse');
+      const toggler = document.querySelector('.navbar-toggler');
+      const isClickInsideNavbar = navbar.contains(event.target);
+      const isClickOnToggler = toggler.contains(event.target);
+      
+      // If navbar is open and click is outside navbar and not on toggler
+      if (navbar.classList.contains('show') && !isClickInsideNavbar && !isClickOnToggler) {
+        toggler.click(); // Close the navbar
+      }
+    });
+  </script>
 </html>

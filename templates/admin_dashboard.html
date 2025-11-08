@@ -473,12 +473,73 @@
             .main-content {
                 padding: 15px;
             }
+
+            .table-responsive {
+                overflow-x: auto;
+            }
+        }
+
+        /* Mobile Menu Toggle Button */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -250px;
+                transition: left 0.3s ease;
+                z-index: 1000;
+                width: 250px;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .sidebar-brand span, .sidebar-item span {
+                display: block !important;
+            }
+
+            .sidebar-item {
+                justify-content: flex-start !important;
+                padding: 15px 20px !important;
+            }
+
+            .sidebar-item i {
+                margin-right: 15px !important;
+                font-size: 1.2rem !important;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
         }
     </style>
 </head>
 <body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
     <!-- Sidebar -->
-    <div class="sidebar">
+    <div class="sidebar" id="adminSidebar">
         <div class="sidebar-header">
             <a href="/admin_dashboard" class="sidebar-brand">
                 <i class="fas fa-robot me-2"></i><span>RegFace Admin</span>
@@ -771,6 +832,24 @@
                     card.style.transform = 'translateY(0)';
                 }, index * 100);
             });
+        });
+
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            }
         });
     </script>
 </body>

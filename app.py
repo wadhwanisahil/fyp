@@ -95,6 +95,30 @@ def contact():
     """Contact page"""
     return render_template('contact.html')
 
+@app.route('/help')
+def help_support():
+    """Help & Support page"""
+    if 'user_email' not in session:
+        flash('Please log in first.', 'error')
+        return redirect(url_for('login'))
+    
+    user_name = session.get('user_name', 'User')
+    profile_picture_url = None
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?", 
+                   (session['user_email'],))
+        profile_data = cur.fetchone()
+        
+        if profile_data:
+            user_name = profile_data[0] if profile_data[0] else session['user_name']
+            profile_picture_url = url_for('get_profile_picture') if profile_data[1] is not None else None
+    
+    return render_template('help_support.html', 
+                          user_name=user_name,
+                          profile_picture=profile_picture_url)
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     """User login page"""
@@ -175,6 +199,39 @@ def register_account():
     
     return render_template('register_account.html')
 
+def calculate_profile_completion(user_email):
+    """Calculate profile completion percentage based on filled fields"""
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("""SELECT full_name, date_of_birth, gender, phone, address, 
+                       city, country, bio, profile_picture FROM user_profiles 
+                       WHERE user_email = ?""", (user_email,))
+        profile = cur.fetchone()
+        
+        if not profile:
+            return "0%"
+        
+        # Define fields and their weights
+        fields = {
+            'full_name': profile[0],
+            'date_of_birth': profile[1],
+            'gender': profile[2],
+            'phone': profile[3],
+            'address': profile[4],
+            'city': profile[5],
+            'country': profile[6],
+            'bio': profile[7],
+            'profile_picture': profile[8]
+        }
+        
+        # Count filled fields
+        filled_fields = sum(1 for value in fields.values() if value)
+        total_fields = len(fields)
+        
+        # Calculate percentage
+        completion = int((filled_fields / total_fields) * 100)
+        return f"{completion}%"
+
 @app.route('/user_dashboard')
 def user_dashboard():
     """User dashboard after login"""
@@ -190,14 +247,8 @@ def user_dashboard():
         cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
         registration_count = cur.fetchone()[0]
         
-        # Get verification count (placeholder)
-        verification_count = 0
-        
-        # Get profile completion percentage (placeholder)
-        profile_completion = "75%"
-        
-        # Get support tickets count (placeholder)
-        support_tickets = 0
+        # Calculate profile completion dynamically
+        profile_completion = calculate_profile_completion(session['user_email'])
         
         # Get user profile data for sidebar
         cur.execute("SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?", 
@@ -211,9 +262,7 @@ def user_dashboard():
                           user_name=user_name,
                           user_email=session['user_email'],
                           registration_count=registration_count,
-                          verification_count=verification_count,
                           profile_completion=profile_completion,
-                          support_tickets=support_tickets,
                           profile_picture=url_for('get_profile_picture') if has_profile_picture else None)
 
 @app.route('/admin_dashboard')

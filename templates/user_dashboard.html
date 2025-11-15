@@ -739,21 +739,11 @@
         <div class="stats-grid">
             <div class="stat-card registration">
                 <div class="stat-info">
-                    <h3>{{ registration_count or 1 }}</h3>
-                    <p>Registrations</p>
+                    <h3>{{ registration_count }}</h3>
+                    <p>Face Registration</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-user-plus"></i>
-                </div>
-            </div>
-            
-            <div class="stat-card verification">
-                <div class="stat-info">
-                    <h3>{{ verification_count or 0 }}</h3>
-                    <p>Verifications</p>
-                </div>
-                <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
                 </div>
             </div>
             
@@ -769,8 +759,8 @@
             
             <div class="stat-card support">
                 <div class="stat-info">
-                    <h3>{{ support_tickets or 0 }}</h3>
-                    <p>Support Tickets</p>
+                    <h3>24/7</h3>
+                    <p>Support Available</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-headset"></i>
@@ -784,16 +774,8 @@
                 <div class="action-icon">
                     <i class="fas fa-user-plus"></i>
                 </div>
-                <h4>New Registration</h4>
-                <p>Register for face recognition</p>
-            </a>
-            
-            <a href="/verification" class="action-card">
-                <div class="action-icon">
-                    <i class="fas fa-check-circle"></i>
-                </div>
-                <h4>Verify Identity</h4>
-                <p>Test face verification</p>
+                <h4>Face Registration</h4>
+                <p>Enroll your facial data</p>
             </a>
             
             <a href="/user_profile" class="action-card">
@@ -811,58 +793,61 @@
                 <h4>Give Feedback</h4>
                 <p>Share your experience</p>
             </a>
+
+            <a href="/help" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <h4>Help & Support</h4>
+                <p>Get assistance and resources</p>
+            </a>
         </div>
 
-        <!-- Recent Activity -->
+        <!-- System Information -->
         <div class="activity-section">
             <div class="section-header">
-                <h5 class="section-title">Recent Activity</h5>
-                <a href="#" class="text-decoration-none">View All</a>
+                <h5 class="section-title">Quick Information</h5>
             </div>
             
             <ul class="activity-list">
                 <li class="activity-item">
                     <div class="activity-icon">
-                        <i class="fas fa-user-plus"></i>
+                        <i class="fas fa-info-circle"></i>
                     </div>
                     <div class="activity-details">
-                        <h5>Registration Completed</h5>
-                        <p>Your face registration was successful</p>
+                        <h5>Account Status</h5>
+                        <p>Your account is active and ready to use</p>
                     </div>
-                    <div class="activity-time">2 hours ago</div>
                 </li>
                 
                 <li class="activity-item">
                     <div class="activity-icon">
-                        <i class="fas fa-check-circle"></i>
+                        <i class="fas fa-shield-alt"></i>
                     </div>
                     <div class="activity-details">
-                        <h5>Verification Successful</h5>
-                        <p>Face verification completed successfully</p>
+                        <h5>Security</h5>
+                        <p>Your facial data is securely encrypted</p>
                     </div>
-                    <div class="activity-time">1 day ago</div>
                 </li>
                 
                 <li class="activity-item">
                     <div class="activity-icon">
-                        <i class="fas fa-user-edit"></i>
+                        <i class="fas fa-user-check"></i>
                     </div>
                     <div class="activity-details">
-                        <h5>Profile Updated</h5>
-                        <p>You updated your contact information</p>
+                        <h5>Registration Status</h5>
+                        <p>{% if registration_count > 0 %}Face enrollment completed{% else %}Complete your face registration{% endif %}</p>
                     </div>
-                    <div class="activity-time">3 days ago</div>
                 </li>
                 
                 <li class="activity-item">
                     <div class="activity-icon">
-                        <i class="fas fa-comment"></i>
+                        <i class="fas fa-headset"></i>
                     </div>
                     <div class="activity-details">
-                        <h5>Feedback Submitted</h5>
-                        <p>You provided feedback about the system</p>
+                        <h5>Need Help?</h5>
+                        <p>Our support team is available 24/7 to assist you</p>
                     </div>
-                    <div class="activity-time">1 week ago</div>
                 </li>
             </ul>
         </div>

@@ -392,6 +392,34 @@
             box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3), 0 0 20px rgba(39, 174, 96, 0.5);
         }
 
+        .face-status-message {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(231, 76, 60, 0.85);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            pointer-events: none;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+        }
+
+        .face-status-message.face-in-position {
+            background: rgba(39, 174, 96, 0.85);
+        }
+
+        .face-status-message i {
+            font-size: 0.9rem;
+        }
+
         .camera-instructions {
             background: var(--info);
             color: white;
@@ -899,6 +927,9 @@
                             <canvas id="canvas"></canvas>
                             <div class="camera-overlay">
                                 <div class="face-guide"></div>
+                                <div class="face-status-message" id="faceStatusMessage">
+                                    <span id="statusText"><i class="fas fa-exclamation-circle"></i> Place face inside oval</span>
+                                </div>
                             </div>
                         </div>
 
@@ -1281,14 +1312,25 @@
                             // Check if point is inside ellipse (when x²/a² + y²/b² <= 1)
                             const isInOval = (xDist * xDist + yDist * yDist) <= 1.2; // 1.2 gives some tolerance
 
+                            const statusMessage = document.getElementById('faceStatusMessage');
+                            const statusText = document.getElementById('statusText');
+
                             if (isInOval) {
                                 faceGuide.classList.add('face-detected');
+                                statusMessage.classList.add('face-in-position');
+                                statusText.innerHTML = '<i class="fas fa-check-circle"></i> Ready to capture';
                             } else {
                                 faceGuide.classList.remove('face-detected');
+                                statusMessage.classList.remove('face-in-position');
+                                statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Place face inside oval';
                             }
                         } else {
                             // No face detected
                             faceGuide.classList.remove('face-detected');
+                            const statusMessage = document.getElementById('faceStatusMessage');
+                            const statusText = document.getElementById('statusText');
+                            statusMessage.classList.remove('face-in-position');
+                            statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Place face inside oval';
                         }
                     } catch (error) {
                         console.error('Face detection error:', error);

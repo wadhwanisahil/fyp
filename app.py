@@ -198,14 +198,23 @@ def user_dashboard():
         
         # Get support tickets count (placeholder)
         support_tickets = 0
+        
+        # Get user profile data for sidebar
+        cur.execute("SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?", 
+                   (session['user_email'],))
+        profile_data = cur.fetchone()
+        
+        user_name = profile_data[0] if profile_data and profile_data[0] else session['user_name']
+        has_profile_picture = profile_data and profile_data[1] is not None
     
     return render_template('user_dashboard.html', 
-                          user_name=session['user_name'],
+                          user_name=user_name,
                           user_email=session['user_email'],
                           registration_count=registration_count,
                           verification_count=verification_count,
                           profile_completion=profile_completion,
-                          support_tickets=support_tickets)
+                          support_tickets=support_tickets,
+                          profile_picture=url_for('get_profile_picture') if has_profile_picture else None)
 
 @app.route('/admin_dashboard')
 def admin_dashboard():
@@ -262,7 +271,23 @@ def logout():
 @app.route('/feedback', methods=['GET'])
 def feedback():
     """Feedback page"""
-    return render_template('feedback.html')
+    user_name = session.get('user_name', 'User')
+    profile_picture_url = None
+    
+    if 'user_email' in session:
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?", 
+                       (session['user_email'],))
+            profile_data = cur.fetchone()
+            
+            if profile_data:
+                user_name = profile_data[0] if profile_data[0] else session['user_name']
+                profile_picture_url = url_for('get_profile_picture') if profile_data[1] is not None else None
+    
+    return render_template('feedback.html', 
+                          user_name=user_name,
+                          profile_picture=profile_picture_url)
 
 @app.route('/view_feedback')
 def view_feedback():
@@ -423,6 +448,9 @@ def user_profile():
         profile = cur.fetchone()
     
     profile_data = {}
+    user_name = session['user_name']
+    profile_picture_url = None
+    
     if profile:
         profile_data = {
             'full_name': profile[2],
@@ -435,11 +463,14 @@ def user_profile():
             'bio': profile[9],
             'has_picture': profile[10] is not None
         }
+        user_name = profile[2] if profile[2] else session['user_name']
+        profile_picture_url = url_for('get_profile_picture') if profile[10] is not None else None
     
     return render_template('user_profile.html', 
-                          user_name=session['user_name'],
+                          user_name=user_name,
                           user_email=user_email,
-                          profile=profile_data)
+                          profile=profile_data,
+                          profile_picture=profile_picture_url)
 
 @app.route('/get_profile_picture')
 def get_profile_picture():

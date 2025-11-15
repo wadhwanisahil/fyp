@@ -54,6 +54,38 @@
             text-align: center;
         }
 
+        .user-profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-profile-pic:hover {
+            border-color: var(--accent);
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-username {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
         .sidebar-brand {
             font-size: 1.5rem;
             font-weight: 700;
@@ -541,9 +573,10 @@
     <!-- Sidebar -->
     <div class="sidebar" id="adminSidebar">
         <div class="sidebar-header">
-            <a href="/admin_dashboard" class="sidebar-brand">
-                <i class="fas fa-robot me-2"></i><span>RegFace Admin</span>
-            </a>
+            <div class="user-profile-section">
+                <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+                <div class="sidebar-username">Administrator</div>
+            </div>
         </div>
         
         <div class="sidebar-menu">
@@ -578,6 +611,10 @@
             <a href="#" class="sidebar-item">
                 <i class="fas fa-question-circle"></i>
                 <span>Help & Support</span>
+            </a>
+            <a href="/logout" class="sidebar-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
             </a>
         </div>
     </div>

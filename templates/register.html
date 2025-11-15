@@ -416,8 +416,30 @@
             background: rgba(39, 174, 96, 0.85);
         }
 
+        .face-status-message.holding {
+            background: rgba(243, 156, 18, 0.85);
+        }
+
         .face-status-message i {
             font-size: 0.9rem;
+        }
+
+        .progress-bar-container {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 0 0 20px 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: white;
+            width: 0%;
+            transition: width 0.1s linear;
         }
 
         .camera-instructions {
@@ -929,6 +951,9 @@
                                 <div class="face-guide"></div>
                                 <div class="face-status-message" id="faceStatusMessage">
                                     <span id="statusText"><i class="fas fa-exclamation-circle"></i> Place face inside oval</span>
+                                    <div class="progress-bar-container" id="progressBarContainer" style="display: none;">
+                                        <div class="progress-bar-fill" id="progressBarFill"></div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -936,11 +961,7 @@
                         <div class="text-center">
                             <button type="button" class="btn-start-camera" id="startCameraBtn" onclick="startCamera()">
                                 <i class="fas fa-camera"></i>
-                                Start Camera
-                            </button>
-                            <button type="button" class="btn-capture" id="captureBtn" style="display: none;" onclick="captureImage()">
-                                <i class="fas fa-camera"></i>
-                                Capture Image (<span id="imageCount">0</span>/4)
+                                Start Auto Capture
                             </button>
                         </div>
 
@@ -1047,6 +1068,13 @@
         const maxImages = 4;
         let faceDetectionModel = null;
         let faceDetectionInterval = null;
+        let captureSequence = ['straight', 'left', 'right', 'up'];
+        let currentCaptureIndex = 0;
+        let holdCounter = 0;
+        let isHolding = false;
+        const holdTimeRequired = 30; // 3 seconds at 100ms intervals
+        let isCapturing = false;
+        let captureDelay = false;
 
         // Toggle sidebar for mobile
         function toggleSidebar() {
@@ -1251,13 +1279,26 @@
 
                 document.getElementById('cameraSection').style.display = 'block';
                 document.getElementById('startCameraBtn').style.display = 'none';
-                document.getElementById('captureBtn').style.display = 'flex';
                 
                 // Close loading dialog
                 Swal.close();
 
-                // Start face detection
-                startFaceDetection();
+                // Show initial instruction
+                Swal.fire({
+                    icon: 'info',
+                    title: 'Auto-Capture Mode',
+                    html: 'The camera will automatically capture 4 images:<br><br>' +
+                          '1️⃣ <strong>Straight</strong> - Look directly at camera<br>' +
+                          '2️⃣ <strong>Left</strong> - Turn your face left<br>' +
+                          '3️⃣ <strong>Right</strong> - Turn your face right<br>' +
+                          '4️⃣ <strong>Up</strong> - Tilt your face up slightly<br><br>' +
+                          'Hold still when the oval turns green!',
+                    confirmButtonColor: '#3498db',
+                    confirmButtonText: 'Start'
+                }).then(() => {
+                    // Start face detection after user confirms
+                    startFaceDetection();
+                });
                 
             } catch (error) {
                 Swal.fire({
@@ -1269,13 +1310,24 @@
             }
         }
 
-        // Face detection function
+        // Get direction instruction text
+        function getDirectionInstruction(direction) {
+            const instructions = {
+                'straight': 'Look straight ahead',
+                'left': 'Turn your face LEFT',
+                'right': 'Turn your face RIGHT',
+                'up': 'Tilt your face UP slightly'
+            };
+            return instructions[direction] || 'Position your face';
+        }
+
+        // Face detection function with auto-capture
         async function startFaceDetection() {
             const video = document.getElementById('video');
             const faceGuide = document.querySelector('.face-guide');
 
             faceDetectionInterval = setInterval(async () => {
-                if (video.readyState === 4) {
+                if (video.readyState === 4 && capturedImagesCount < maxImages && !isCapturing && !captureDelay) {
                     try {
                         const predictions = await faceDetectionModel.estimateFaces(video, false);
                         
@@ -1314,23 +1366,65 @@
 
                             const statusMessage = document.getElementById('faceStatusMessage');
                             const statusText = document.getElementById('statusText');
+                            const progressBarContainer = document.getElementById('progressBarContainer');
+                            const progressBarFill = document.getElementById('progressBarFill');
+
+                            const currentDirection = captureSequence[currentCaptureIndex];
 
                             if (isInOval) {
                                 faceGuide.classList.add('face-detected');
-                                statusMessage.classList.add('face-in-position');
-                                statusText.innerHTML = '<i class="fas fa-check-circle"></i> Ready to capture';
+                                
+                                if (!isHolding) {
+                                    isHolding = true;
+                                    holdCounter = 0;
+                                }
+
+                                holdCounter++;
+                                const progress = (holdCounter / holdTimeRequired) * 100;
+                                progressBarFill.style.width = progress + '%';
+                                progressBarContainer.style.display = 'block';
+
+                                if (holdCounter >= holdTimeRequired) {
+                                    // Auto capture!
+                                    isCapturing = true;
+                                    statusMessage.classList.remove('holding');
+                                    statusMessage.classList.add('face-in-position');
+                                    statusText.innerHTML = '<i class="fas fa-check-circle"></i> Capturing...';
+                                    progressBarContainer.style.display = 'none';
+                                    
+                                    setTimeout(() => {
+                                        captureImageAuto();
+                                    }, 300);
+                                } else {
+                                    statusMessage.classList.remove('face-in-position');
+                                    statusMessage.classList.add('holding');
+                                    statusText.innerHTML = `<i class="fas fa-hourglass-half"></i> Hold - ${getDirectionInstruction(currentDirection)}`;
+                                }
                             } else {
                                 faceGuide.classList.remove('face-detected');
                                 statusMessage.classList.remove('face-in-position');
-                                statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Place face inside oval';
+                                statusMessage.classList.remove('holding');
+                                statusText.innerHTML = `<i class="fas fa-arrow-right"></i> ${getDirectionInstruction(currentDirection)}`;
+                                isHolding = false;
+                                holdCounter = 0;
+                                progressBarFill.style.width = '0%';
+                                progressBarContainer.style.display = 'none';
                             }
                         } else {
                             // No face detected
                             faceGuide.classList.remove('face-detected');
                             const statusMessage = document.getElementById('faceStatusMessage');
                             const statusText = document.getElementById('statusText');
+                            const progressBarContainer = document.getElementById('progressBarContainer');
+                            const progressBarFill = document.getElementById('progressBarFill');
+                            
                             statusMessage.classList.remove('face-in-position');
+                            statusMessage.classList.remove('holding');
                             statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Place face inside oval';
+                            isHolding = false;
+                            holdCounter = 0;
+                            progressBarFill.style.width = '0%';
+                            progressBarContainer.style.display = 'none';
                         }
                     } catch (error) {
                         console.error('Face detection error:', error);
@@ -1340,7 +1434,7 @@
             }, 100); // Check every 100ms
         }
 
-        function captureImage() {
+        function captureImageAuto() {
             const video = document.getElementById('video');
             const canvas = document.getElementById('canvas');
             const context = canvas.getContext('2d');
@@ -1356,26 +1450,29 @@
             // Store image data
             document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
             
-            // Display captured image
+            // Display captured image with direction label
             const capturedImages = document.getElementById('capturedImages');
             const imageDiv = document.createElement('div');
             imageDiv.className = 'captured-image';
+            const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
+                                  captureSequence[currentCaptureIndex].slice(1);
             imageDiv.innerHTML = `
                 <img src="${imageData}" alt="Captured ${capturedImagesCount}">
-                <div class="image-label">Image ${capturedImagesCount}</div>
-                <button type="button" class="remove-image" onclick="removeImage(${capturedImagesCount})">
-                    <i class="fas fa-times"></i>
-                </button>
+                <div class="image-label">${directionLabel}</div>
             `;
             capturedImages.appendChild(imageDiv);
             
-            // Update counter
-            document.getElementById('imageCount').textContent = capturedImagesCount;
+            // Reset hold counter
+            isHolding = false;
+            holdCounter = 0;
+            isCapturing = false;
+            
+            // Move to next capture direction
+            currentCaptureIndex++;
             
             // Check if all images captured
             if (capturedImagesCount >= maxImages) {
                 stopCamera();
-                document.getElementById('captureBtn').style.display = 'none';
                 document.getElementById('reviewBtn').style.display = 'inline-flex';
                 
                 Swal.fire({
@@ -1384,6 +1481,25 @@
                     text: 'All 4 images captured successfully. You can now proceed to review.',
                     confirmButtonColor: '#3498db'
                 });
+            } else {
+                // Give user time to reposition for next angle
+                captureDelay = true;
+                const statusMessage = document.getElementById('faceStatusMessage');
+                const statusText = document.getElementById('statusText');
+                const progressBarFill = document.getElementById('progressBarFill');
+                
+                statusMessage.classList.remove('holding');
+                statusMessage.classList.remove('face-in-position');
+                progressBarFill.style.width = '0%';
+                
+                const nextDirection = captureSequence[currentCaptureIndex];
+                statusText.innerHTML = `<i class="fas fa-check"></i> Captured! Get ready for next pose...`;
+                
+                // Wait 3 seconds before allowing next capture
+                setTimeout(() => {
+                    captureDelay = false;
+                    statusText.innerHTML = `<i class="fas fa-arrow-right"></i> ${getDirectionInstruction(nextDirection)}`;
+                }, 3000);
             }
         }
 

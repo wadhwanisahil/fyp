@@ -242,6 +242,91 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('login'))
 
+@app.route('/feedback', methods=['GET'])
+def feedback():
+    """Feedback page"""
+    return render_template('feedback.html')
+
+@app.route('/view_feedback')
+def view_feedback():
+    """Admin page to view all feedback submissions"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    # Get all feedback from database
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("""SELECT id, name, role, speed_rating, clarity_rating, suggestions, 
+                             contact_email, submitted_on 
+                      FROM feedback ORDER BY id DESC""")
+        feedbacks = cur.fetchall()
+        
+        # Get feedback statistics
+        cur.execute("SELECT COUNT(*) FROM feedback")
+        total_feedback = cur.fetchone()[0]
+        
+        cur.execute("SELECT AVG(speed_rating) FROM feedback")
+        avg_speed = cur.fetchone()[0]
+        avg_speed = round(avg_speed, 1) if avg_speed else 0
+        
+        cur.execute("SELECT AVG(clarity_rating) FROM feedback")
+        avg_clarity = cur.fetchone()[0]
+        avg_clarity = round(avg_clarity, 1) if avg_clarity else 0
+    
+    return render_template('view_feedback.html', 
+                          feedbacks=feedbacks,
+                          total_feedback=total_feedback,
+                          avg_speed=avg_speed,
+                          avg_clarity=avg_clarity)
+
+@app.route('/submit_feedback', methods=['POST'])
+def submit_feedback():
+    """Handle feedback submission"""
+    try:
+        # Get form data
+        name = request.form.get('name', '').strip()
+        role = request.form.get('role', '').strip()
+        speed_rating = request.form.get('speed_rating', '').strip()
+        clarity_rating = request.form.get('clarity_rating', '').strip()
+        suggestions = request.form.get('suggestions', '').strip()
+        contact_email = request.form.get('contact', '').strip()
+        
+        # Validate required fields
+        if not role or not speed_rating or not clarity_rating or not suggestions:
+            flash('Please fill in all required fields.', 'error')
+            return redirect(url_for('feedback'))
+        
+        # Validate ratings are integers between 1 and 5
+        try:
+            speed_rating = int(speed_rating)
+            clarity_rating = int(clarity_rating)
+            
+            if not (1 <= speed_rating <= 5) or not (1 <= clarity_rating <= 5):
+                flash('Invalid rating values. Please select ratings between 1 and 5.', 'error')
+                return redirect(url_for('feedback'))
+        except ValueError:
+            flash('Invalid rating format. Please select valid ratings.', 'error')
+            return redirect(url_for('feedback'))
+        
+        # Insert feedback into database
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute('''INSERT INTO feedback 
+                          (name, role, speed_rating, clarity_rating, suggestions, contact_email) 
+                          VALUES (?, ?, ?, ?, ?, ?)''',
+                       (name if name else None, role, speed_rating, clarity_rating, suggestions, 
+                        contact_email if contact_email else None))
+            conn.commit()
+        
+        flash('Thank you for your feedback! Your response has been submitted successfully.', 'success')
+        return redirect(url_for('feedback'))
+        
+    except Exception as e:
+        flash(f'An error occurred while submitting your feedback. Please try again.', 'error')
+        print(f"Feedback submission error: {e}")  # Log error for debugging
+        return redirect(url_for('feedback'))
+
 # ------------------- Main Execution -------------------
 if __name__ == '__main__':
     init_db()  # Initialize database tables on startup

@@ -8,6 +8,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
             --primary: #2c3e50;
@@ -658,6 +659,15 @@
     </style>
 </head>
 <body>
+    <!-- Flash Messages (Hidden, handled by SweetAlert) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="d-none" data-flash-category="{{ category }}" data-flash-message="{{ message }}"></div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
     <!-- Mobile Menu Toggle -->
     <button class="mobile-menu-toggle" onclick="toggleSidebar()">
         <i class="fas fa-bars"></i>
@@ -880,6 +890,44 @@
 
         // Add animation to stats cards
         document.addEventListener('DOMContentLoaded', function() {
+            // Handle Flash Messages with SweetAlert (Auto-dismiss Toast)
+            const flashMessages = document.querySelectorAll('[data-flash-message]');
+            flashMessages.forEach(function(element) {
+                const category = element.getAttribute('data-flash-category');
+                const message = element.getAttribute('data-flash-message');
+                
+                let icon = 'info';
+                let title = 'Notification';
+                
+                if (category === 'error') {
+                    icon = 'error';
+                    title = 'Error';
+                } else if (category === 'success') {
+                    icon = 'success';
+                    title = 'Success';
+                } else if (category === 'warning') {
+                    icon = 'warning';
+                    title = 'Notice';
+                } else if (category === 'info') {
+                    icon = 'info';
+                    title = 'Information';
+                }
+                
+                Swal.fire({
+                    icon: icon,
+                    title: title,
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 4000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                });
+            });
             const statCards = document.querySelectorAll('.stat-card');
             statCards.forEach((card, index) => {
                 card.style.opacity = '0';

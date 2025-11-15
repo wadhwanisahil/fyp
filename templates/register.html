@@ -1,0 +1,1348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Registration - RegFace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .user-profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-profile-pic:hover {
+            border-color: var(--secondary);
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+        }
+
+        .sidebar-username {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+            text-align: center;
+            word-wrap: break-word;
+            max-width: 100%;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+
+        .sidebar-item i {
+            width: 25px;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .back-btn {
+            background: var(--secondary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            color: white;
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
+        }
+
+        /* Registration Container */
+        .registration-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Step Indicator */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .step-indicator::before {
+            content: '';
+            position: absolute;
+            top: 30px;
+            left: 20%;
+            right: 20%;
+            height: 3px;
+            background: #e9ecef;
+            z-index: 1;
+        }
+
+        .step-wrapper {
+            display: flex;
+            width: 100%;
+            justify-content: space-around;
+            position: relative;
+            z-index: 2;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+            padding: 15px;
+        }
+
+        .step-circle {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #e9ecef;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+            border: 3px solid #e9ecef;
+        }
+
+        .step.active .step-circle {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.2);
+        }
+
+        .step.completed .step-circle {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #6c757d;
+            text-align: center;
+        }
+
+        .step.active .step-label {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .step.completed .step-label {
+            color: var(--success);
+        }
+
+        /* Form Card */
+        .form-card {
+            background: white;
+            border-radius: 12px;
+            padding: 40px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .form-step {
+            display: none;
+        }
+
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--secondary);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            margin-right: 8px;
+            color: var(--secondary);
+            width: 18px;
+        }
+
+        .form-label .required {
+            color: var(--accent);
+            margin-left: 4px;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px 15px;
+            font-size: 15px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.15);
+        }
+
+        .form-control.is-invalid {
+            border-color: var(--accent);
+        }
+
+        .form-control.is-valid {
+            border-color: var(--success);
+        }
+
+        .invalid-feedback, .valid-feedback {
+            display: block;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        /* Camera Section */
+        .camera-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 20px;
+            background: #000;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #video, #canvas {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        #canvas {
+            display: none;
+        }
+
+        .camera-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+        }
+
+        .face-guide {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 250px;
+            height: 300px;
+            border: 3px solid rgba(52, 152, 219, 0.5);
+            border-radius: 50%;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.3);
+        }
+
+        .camera-instructions {
+            background: var(--info);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 15px;
+        }
+
+        .camera-instructions i {
+            font-size: 1.5rem;
+            margin-top: 2px;
+        }
+
+        .camera-instructions ul {
+            margin: 10px 0 0;
+            padding-left: 20px;
+        }
+
+        .camera-instructions li {
+            margin-bottom: 5px;
+        }
+
+        .captured-images {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .captured-image {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .captured-image img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .captured-image .image-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        .captured-image .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .captured-image .remove-image:hover {
+            background: #c0392b;
+            transform: scale(1.1);
+        }
+
+        /* Button Styles */
+        .btn-group-custom {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-custom {
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            color: white;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-secondary-custom {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+        }
+
+        .btn-success-custom {
+            background: var(--success);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-success-custom:hover {
+            background: #219653;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-capture {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px auto;
+        }
+
+        .btn-capture:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-start-camera {
+            background: var(--success);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            border: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 20px auto;
+        }
+
+        .btn-start-camera:hover {
+            background: #219653;
+            transform: scale(1.05);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+            }
+            
+            .sidebar-username {
+                display: none;
+            }
+            
+            .sidebar-item span {
+                display: none;
+            }
+            
+            .sidebar-item {
+                justify-content: center;
+                padding: 15px;
+            }
+            
+            .sidebar-item i {
+                margin-right: 0;
+                font-size: 1.3rem;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                width: 260px;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .sidebar-username {
+                display: block;
+            }
+
+            .sidebar-item span {
+                display: block;
+            }
+
+            .sidebar-item {
+                justify-content: flex-start;
+                padding: 15px 20px;
+            }
+
+            .sidebar-item i {
+                margin-right: 15px;
+                font-size: 1.2rem;
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .top-nav {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .form-card {
+                padding: 25px 20px;
+            }
+
+            .btn-group-custom {
+                flex-direction: column;
+            }
+
+            .step-indicator::before {
+                left: 10%;
+                right: 10%;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .form-card {
+                padding: 20px 15px;
+            }
+
+            .section-title {
+                font-size: 1.3rem;
+            }
+
+            .page-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .step-circle {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+
+            .step-label {
+                font-size: 0.8rem;
+            }
+
+            .btn-capture, .btn-start-camera {
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Flash Messages (Hidden, handled by JavaScript) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="d-none" data-flash-category="{{ category }}" data-flash-message="{{ message }}"></div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="user-profile-section">
+                {% if profile_picture %}
+                    <img src="{{ profile_picture }}" alt="Profile" class="sidebar-profile-pic">
+                {% else %}
+                    <img src="https://ui-avatars.com/api/?name={{ user_name }}&size=80&background=3498db&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+                {% endif %}
+                <div class="sidebar-username">{{ user_name or 'User' }}</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="/user_dashboard" class="sidebar-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/user_profile" class="sidebar-item">
+                <i class="fas fa-user-circle"></i>
+                <span>My Profile</span>
+            </a>
+            <a href="/register" class="sidebar-item active">
+                <i class="fas fa-user-plus"></i>
+                <span>Registration</span>
+            </a>
+            <a href="/feedback" class="sidebar-item">
+                <i class="fas fa-comment-dots"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="/help" class="sidebar-item">
+                <i class="fas fa-question-circle"></i>
+                <span>Help & Support</span>
+            </a>
+            <a href="/logout" class="sidebar-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <div class="page-header">
+                <h1><i class="fas fa-user-plus me-2"></i>Candidate Registration</h1>
+                <p>Complete your face recognition enrollment</p>
+            </div>
+            <a href="/user_dashboard" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
+            </a>
+        </div>
+
+        <div class="registration-container">
+            <!-- Step Indicator -->
+            <div class="step-indicator">
+                <div class="step-wrapper">
+                    <div class="step active" id="step1">
+                        <div class="step-circle">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <div class="step-label">Personal Info</div>
+                    </div>
+                    <div class="step" id="step2">
+                        <div class="step-circle">
+                            <i class="fas fa-camera"></i>
+                        </div>
+                        <div class="step-label">Face Capture</div>
+                    </div>
+                    <div class="step" id="step3">
+                        <div class="step-circle">
+                            <i class="fas fa-check"></i>
+                        </div>
+                        <div class="step-label">Complete</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="form-card">
+                <form id="registrationForm" method="POST" action="/submit_registration" enctype="multipart/form-data">
+                    <!-- Step 1: Personal Information -->
+                    <div class="form-step active" id="formStep1">
+                        <h3 class="section-title">
+                            <i class="fas fa-user"></i>
+                            Personal Information
+                        </h3>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user"></i>First Name<span class="required">*</span>
+                                    </label>
+                                    <input type="text" name="name" id="firstName" class="form-control" placeholder="Enter first name" required>
+                                    <div class="invalid-feedback">Please enter your first name</div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        <i class="fas fa-user"></i>Last Name<span class="required">*</span>
+                                    </label>
+                                    <input type="text" name="lastname" id="lastName" class="form-control" placeholder="Enter last name" required>
+                                    <div class="invalid-feedback">Please enter your last name</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-id-card"></i>National ID (NIC)<span class="required">*</span>
+                            </label>
+                            <input type="text" name="nic" id="nic" class="form-control" placeholder="e.g., 42201-1234567-1" maxlength="15" required>
+                            <div class="invalid-feedback">Please enter a valid NIC number</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-envelope"></i>Email Address (Account Email)<span class="required">*</span>
+                            </label>
+                            <input type="email" name="email" id="email" class="form-control" value="{{ user_email }}" readonly style="background-color: #e9ecef; cursor: not-allowed;">
+                            <small class="text-muted"><i class="fas fa-info-circle"></i> This is your account email and cannot be changed</small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-graduation-cap"></i>Program<span class="required">*</span>
+                            </label>
+                            <select name="program" id="program" class="form-select" required>
+                                <option value="">Select Your Program</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Software Engineering">Software Engineering</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                                <option value="Business Administration">Business Administration</option>
+                                <option value="Electrical Engineering">Electrical Engineering</option>
+                                <option value="Civil Engineering">Civil Engineering</option>
+                                <option value="Mechanical Engineering">Mechanical Engineering</option>
+                                <option value="Education">Education</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <div class="invalid-feedback">Please select your program</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-phone"></i>Contact Number<span class="required">*</span>
+                            </label>
+                            <input type="tel" name="contact" id="contact" class="form-control" placeholder="03XX-XXXXXXX" maxlength="12" required>
+                            <div class="invalid-feedback">Please enter a valid contact number</div>
+                        </div>
+
+                        <div class="btn-group-custom">
+                            <button type="button" class="btn-custom btn-primary-custom" onclick="nextStep()">
+                                Continue to Face Capture <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Face Capture -->
+                    <div class="form-step" id="formStep2">
+                        <h3 class="section-title">
+                            <i class="fas fa-camera"></i>
+                            Face Capture
+                        </h3>
+
+                        <div class="camera-instructions">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>Important Instructions:</strong>
+                                <ul>
+                                    <li>Position your face within the oval guide</li>
+                                    <li>Ensure good lighting on your face</li>
+                                    <li>Remove glasses and face coverings</li>
+                                    <li>Capture 4 images from different angles</li>
+                                    <li>Keep a neutral expression</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="camera-container" id="cameraSection" style="display: none;">
+                            <video id="video" autoplay playsinline></video>
+                            <canvas id="canvas"></canvas>
+                            <div class="camera-overlay">
+                                <div class="face-guide"></div>
+                            </div>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="button" class="btn-start-camera" id="startCameraBtn" onclick="startCamera()">
+                                <i class="fas fa-camera"></i>
+                                Start Camera
+                            </button>
+                            <button type="button" class="btn-capture" id="captureBtn" style="display: none;" onclick="captureImage()">
+                                <i class="fas fa-camera"></i>
+                                Capture Image (<span id="imageCount">0</span>/4)
+                            </button>
+                        </div>
+
+                        <div class="captured-images" id="capturedImages"></div>
+
+                        <!-- Hidden inputs for captured images -->
+                        <input type="hidden" name="image1" id="image1Data">
+                        <input type="hidden" name="image2" id="image2Data">
+                        <input type="hidden" name="image3" id="image3Data">
+                        <input type="hidden" name="image4" id="image4Data">
+
+                        <div class="btn-group-custom">
+                            <button type="button" class="btn-custom btn-secondary-custom" onclick="prevStep()">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="button" class="btn-custom btn-primary-custom" id="reviewBtn" style="display: none;" onclick="nextStep()">
+                                Review & Submit <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Review & Submit -->
+                    <div class="form-step" id="formStep3">
+                        <h3 class="section-title">
+                            <i class="fas fa-check-circle"></i>
+                            Review & Submit
+                        </h3>
+
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            Please review your information carefully before submitting. Once submitted, you cannot modify these details.
+                        </div>
+
+                        <div id="reviewContent" class="mb-4">
+                            <!-- Review content will be populated by JavaScript -->
+                        </div>
+
+                        <div class="btn-group-custom">
+                            <button type="button" class="btn-custom btn-secondary-custom" onclick="prevStep()">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </button>
+                            <button type="submit" class="btn-custom btn-success-custom" id="submitBtn">
+                                <i class="fas fa-paper-plane"></i> Submit Registration
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Handle Flash Messages with SweetAlert (Auto-dismiss Toast)
+        document.addEventListener('DOMContentLoaded', function() {
+            const flashMessages = document.querySelectorAll('[data-flash-message]');
+            flashMessages.forEach(function(element) {
+                const category = element.getAttribute('data-flash-category');
+                const message = element.getAttribute('data-flash-message');
+                
+                let icon = 'info';
+                let title = 'Notification';
+                
+                if (category === 'error') {
+                    icon = 'error';
+                    title = 'Error';
+                } else if (category === 'success') {
+                    icon = 'success';
+                    title = 'Success';
+                } else if (category === 'warning') {
+                    icon = 'warning';
+                    title = 'Already Enrolled';
+                } else if (category === 'info') {
+                    icon = 'info';
+                    title = 'Information';
+                }
+                
+                Swal.fire({
+                    icon: icon,
+                    title: title,
+                    text: message,
+                    toast: true,
+                    position: 'top-end',
+                    showConfirmButton: false,
+                    timer: 4000,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.addEventListener('mouseenter', Swal.stopTimer);
+                        toast.addEventListener('mouseleave', Swal.resumeTimer);
+                    }
+                }).then(() => {
+                    if (category === 'warning' && message.includes('already')) {
+                        window.location.href = '/user_dashboard';
+                    }
+                });
+            });
+        });
+
+        let currentStep = 1;
+        let capturedImagesCount = 0;
+        let stream = null;
+        const maxImages = 4;
+
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('sidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            }
+        });
+
+        // Form validation
+        function validateStep(step) {
+            if (step === 1) {
+                const firstName = document.getElementById('firstName');
+                const lastName = document.getElementById('lastName');
+                const nic = document.getElementById('nic');
+                const email = document.getElementById('email');
+                const program = document.getElementById('program');
+                const contact = document.getElementById('contact');
+
+                let isValid = true;
+
+                // Validate first name
+                if (!firstName.value.trim()) {
+                    firstName.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    firstName.classList.remove('is-invalid');
+                    firstName.classList.add('is-valid');
+                }
+
+                // Validate last name
+                if (!lastName.value.trim()) {
+                    lastName.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    lastName.classList.remove('is-invalid');
+                    lastName.classList.add('is-valid');
+                }
+
+                // Validate NIC
+                const nicPattern = /^\d{5}-\d{7}-\d{1}$/;
+                if (!nic.value.match(nicPattern)) {
+                    nic.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    nic.classList.remove('is-invalid');
+                    nic.classList.add('is-valid');
+                }
+
+                // Email is read-only and pre-filled, so always valid
+                email.classList.remove('is-invalid');
+                email.classList.add('is-valid');
+
+                // Validate program
+                if (!program.value) {
+                    program.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    program.classList.remove('is-invalid');
+                    program.classList.add('is-valid');
+                }
+
+                // Validate contact
+                const contactPattern = /^03\d{2}-\d{7}$/;
+                if (!contact.value.match(contactPattern)) {
+                    contact.classList.add('is-invalid');
+                    isValid = false;
+                } else {
+                    contact.classList.remove('is-invalid');
+                    contact.classList.add('is-valid');
+                }
+
+                return isValid;
+            } else if (step === 2) {
+                return capturedImagesCount === maxImages;
+            }
+
+            return true;
+        }
+
+        // Auto-format NIC input
+        document.getElementById('nic').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 5) {
+                value = value.substring(0, 5) + '-' + value.substring(5);
+            }
+            if (value.length > 13) {
+                value = value.substring(0, 13) + '-' + value.substring(13);
+            }
+            e.target.value = value.substring(0, 15);
+        });
+
+        // Auto-format contact input
+        document.getElementById('contact').addEventListener('input', function(e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 4) {
+                value = value.substring(0, 4) + '-' + value.substring(4);
+            }
+            e.target.value = value.substring(0, 12);
+        });
+
+        // Step navigation
+        function nextStep() {
+            if (!validateStep(currentStep)) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Validation Error',
+                    text: 'Please fill in all required fields correctly.',
+                    confirmButtonColor: '#3498db'
+                });
+                return;
+            }
+
+            if (currentStep === 2 && capturedImagesCount < maxImages) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Incomplete Face Capture',
+                    text: `Please capture all ${maxImages} images before proceeding.`,
+                    confirmButtonColor: '#3498db'
+                });
+                return;
+            }
+
+            // Hide current step
+            document.getElementById('formStep' + currentStep).classList.remove('active');
+            document.getElementById('step' + currentStep).classList.remove('active');
+            document.getElementById('step' + currentStep).classList.add('completed');
+
+            // Show next step
+            currentStep++;
+            document.getElementById('formStep' + currentStep).classList.add('active');
+            document.getElementById('step' + currentStep).classList.add('active');
+
+            // If moving to review step, populate review content
+            if (currentStep === 3) {
+                populateReview();
+            }
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function prevStep() {
+            // Hide current step
+            document.getElementById('formStep' + currentStep).classList.remove('active');
+            document.getElementById('step' + currentStep).classList.remove('active');
+
+            // Show previous step
+            currentStep--;
+            document.getElementById('formStep' + currentStep).classList.add('active');
+            document.getElementById('step' + currentStep).classList.add('active');
+            document.getElementById('step' + currentStep).classList.remove('completed');
+
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Camera functions
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    } 
+                });
+                
+                const video = document.getElementById('video');
+                video.srcObject = stream;
+                
+                document.getElementById('cameraSection').style.display = 'block';
+                document.getElementById('startCameraBtn').style.display = 'none';
+                document.getElementById('captureBtn').style.display = 'flex';
+                
+            } catch (error) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Camera Error',
+                    text: 'Could not access camera. Please check permissions.',
+                    confirmButtonColor: '#3498db'
+                });
+            }
+        }
+
+        function captureImage() {
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0);
+
+            const imageData = canvas.toDataURL('image/jpeg');
+            
+            capturedImagesCount++;
+            
+            // Store image data
+            document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
+            
+            // Display captured image
+            const capturedImages = document.getElementById('capturedImages');
+            const imageDiv = document.createElement('div');
+            imageDiv.className = 'captured-image';
+            imageDiv.innerHTML = `
+                <img src="${imageData}" alt="Captured ${capturedImagesCount}">
+                <div class="image-label">Image ${capturedImagesCount}</div>
+                <button type="button" class="remove-image" onclick="removeImage(${capturedImagesCount})">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            capturedImages.appendChild(imageDiv);
+            
+            // Update counter
+            document.getElementById('imageCount').textContent = capturedImagesCount;
+            
+            // Check if all images captured
+            if (capturedImagesCount >= maxImages) {
+                stopCamera();
+                document.getElementById('captureBtn').style.display = 'none';
+                document.getElementById('reviewBtn').style.display = 'inline-flex';
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Face Capture Complete!',
+                    text: 'All 4 images captured successfully. You can now proceed to review.',
+                    confirmButtonColor: '#3498db'
+                });
+            }
+        }
+
+        function removeImage(imageNumber) {
+            // This is a simplified version - you might want to implement proper removal logic
+            Swal.fire({
+                icon: 'warning',
+                title: 'Cannot Remove',
+                text: 'To recapture images, please start the camera again.',
+                confirmButtonColor: '#3498db'
+            });
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                document.getElementById('video').srcObject = null;
+            }
+        }
+
+        function populateReview() {
+            const firstName = document.getElementById('firstName').value;
+            const lastName = document.getElementById('lastName').value;
+            const nic = document.getElementById('nic').value;
+            const email = document.getElementById('email').value;
+            const program = document.getElementById('program').value;
+            const contact = document.getElementById('contact').value;
+
+            const reviewContent = `
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-user me-2"></i>Personal Information</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong>Name:</strong> ${firstName} ${lastName}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>NIC:</strong> ${nic}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Email:</strong> ${email}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <strong>Contact:</strong> ${contact}
+                            </div>
+                            <div class="col-md-12 mb-3">
+                                <strong>Program:</strong> ${program}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h5 class="card-title mb-3"><i class="fas fa-camera me-2"></i>Captured Images</h5>
+                        <div class="captured-images" id="reviewImages"></div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('reviewContent').innerHTML = reviewContent;
+
+            // Copy captured images to review
+            const reviewImages = document.getElementById('reviewImages');
+            for (let i = 1; i <= maxImages; i++) {
+                const imageData = document.getElementById(`image${i}Data`).value;
+                if (imageData) {
+                    const imageDiv = document.createElement('div');
+                    imageDiv.className = 'captured-image';
+                    imageDiv.innerHTML = `
+                        <img src="${imageData}" alt="Image ${i}">
+                        <div class="image-label">Image ${i}</div>
+                    `;
+                    reviewImages.appendChild(imageDiv);
+                }
+            }
+        }
+
+        // Form submission
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            Swal.fire({
+                title: 'Submitting Registration',
+                text: 'Please wait...',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            // Submit the form
+            this.submit();
+        });
+
+        // Clean up camera when leaving page
+        window.addEventListener('beforeunload', function() {
+            stopCamera();
+        });
+    </script>
+</body>
+</html>

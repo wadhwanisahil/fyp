@@ -755,16 +755,24 @@
     </div>
   </footer>
 
-  <!-- Flask flash message handler -->
+  <!-- Flask flash message handler (Auto-dismiss Toast) -->
   {% with messages = get_flashed_messages(with_categories=true) %}
     {% if messages %}
       <script>
         {% for category, message in messages %}
           Swal.fire({
             icon: "{{ 'success' if category == 'success' else 'error' if category == 'error' else 'warning' if category == 'warning' else 'info' }}",
-            title: "{{ message }}",
-            showConfirmButton: true,
-            confirmButtonColor: '#3498db'
+            title: "{{ 'Success' if category == 'success' else 'Error' if category == 'error' else 'Notice' if category == 'warning' else 'Information' }}",
+            text: "{{ message }}",
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 4000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+              toast.addEventListener('mouseenter', Swal.stopTimer);
+              toast.addEventListener('mouseleave', Swal.resumeTimer);
+            }
           });
         {% endfor %}
       </script>

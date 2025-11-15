@@ -268,6 +268,110 @@ def logout():
     flash('You have been logged out.', 'info')
     return redirect(url_for('login'))
 
+@app.route('/register', methods=['GET'])
+def register():
+    """Candidate registration page for face enrollment"""
+    if 'user_email' not in session:
+        flash('Please log in first.', 'error')
+        return redirect(url_for('login'))
+    
+    # Check if user has already enrolled
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
+        enrollment_count = cur.fetchone()[0]
+        
+        if enrollment_count > 0:
+            flash('Enrollment already completed! This account has already been enrolled in the system.', 'warning')
+            return redirect(url_for('user_dashboard'))
+    
+    user_name = session.get('user_name', 'User')
+    profile_picture_url = None
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?", 
+                   (session['user_email'],))
+        profile_data = cur.fetchone()
+        
+        if profile_data:
+            user_name = profile_data[0] if profile_data[0] else session['user_name']
+            profile_picture_url = url_for('get_profile_picture') if profile_data[1] is not None else None
+    
+    return render_template('register.html', 
+                          user_name=user_name,
+                          user_email=session['user_email'],
+                          profile_picture=profile_picture_url)
+
+@app.route('/submit_registration', methods=['POST'])
+def submit_registration():
+    """Handle candidate registration submission with face images"""
+    if 'user_email' not in session:
+        flash('Please log in first.', 'error')
+        return redirect(url_for('login'))
+    
+    # Check if user has already enrolled before processing submission
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
+        enrollment_count = cur.fetchone()[0]
+        
+        if enrollment_count > 0:
+            flash('Enrollment already exists! This account has already been enrolled in the system.', 'error')
+            return redirect(url_for('user_dashboard'))
+    
+    try:
+        # Get form data
+        name = request.form.get('name')
+        lastname = request.form.get('lastname')
+        nic = request.form.get('nic')
+        # Use logged-in user's email instead of form email to prevent duplicates
+        email = session['user_email']
+        program = request.form.get('program')
+        contact = request.form.get('contact')
+        
+        # Get base64 encoded images
+        image1 = request.form.get('image1')
+        image2 = request.form.get('image2')
+        image3 = request.form.get('image3')
+        image4 = request.form.get('image4')
+        
+        # Convert base64 images to binary
+        import base64
+        
+        def base64_to_binary(base64_string):
+            if base64_string and ',' in base64_string:
+                return base64.b64decode(base64_string.split(',')[1])
+            return None
+        
+        image1_binary = base64_to_binary(image1)
+        image2_binary = base64_to_binary(image2)
+        image3_binary = base64_to_binary(image3)
+        image4_binary = base64_to_binary(image4)
+        
+        # Validate all images are present
+        if not all([image1_binary, image2_binary, image3_binary, image4_binary]):
+            flash('All 4 face images are required.', 'error')
+            return redirect(url_for('register'))
+        
+        # Insert into database
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute('''INSERT INTO users 
+                          (name, lastname, nic, email, program, contact, image1, image2, image3, image4) 
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                       (name, lastname, nic, email, program, contact, 
+                        image1_binary, image2_binary, image3_binary, image4_binary))
+            conn.commit()
+        
+        flash('Registration completed successfully! Your face data has been enrolled.', 'success')
+        return redirect(url_for('user_dashboard'))
+        
+    except Exception as e:
+        flash(f'An error occurred during registration. Please try again.', 'error')
+        print(f"Registration error: {e}")
+        return redirect(url_for('register'))
+
 @app.route('/feedback', methods=['GET'])
 def feedback():
     """Feedback page"""

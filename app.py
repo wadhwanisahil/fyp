@@ -50,6 +50,23 @@ def init_db():
             contact_email TEXT,
             submitted_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )''')
+        
+        # Table for user profiles
+        cur.execute('''CREATE TABLE IF NOT EXISTS user_profiles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT UNIQUE NOT NULL,
+            full_name TEXT,
+            date_of_birth TEXT,
+            gender TEXT,
+            phone TEXT,
+            address TEXT,
+            city TEXT,
+            country TEXT,
+            bio TEXT,
+            profile_picture BLOB,
+            updated_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_email) REFERENCES accounts(email)
+        )''')
 
         conn.commit()
 
@@ -326,6 +343,122 @@ def submit_feedback():
         flash(f'An error occurred while submitting your feedback. Please try again.', 'error')
         print(f"Feedback submission error: {e}")  # Log error for debugging
         return redirect(url_for('feedback'))
+
+@app.route('/user_profile', methods=['GET', 'POST'])
+def user_profile():
+    """User profile page"""
+    if 'user_email' not in session:
+        flash('Please log in first.', 'error')
+        return redirect(url_for('login'))
+    
+    user_email = session['user_email']
+    
+    if request.method == 'POST':
+        try:
+            # Get form data
+            full_name = request.form.get('full_name', '').strip()
+            date_of_birth = request.form.get('date_of_birth', '').strip()
+            gender = request.form.get('gender', '').strip()
+            phone = request.form.get('phone', '').strip()
+            address = request.form.get('address', '').strip()
+            city = request.form.get('city', '').strip()
+            country = request.form.get('country', '').strip()
+            bio = request.form.get('bio', '').strip()
+            
+            # Handle profile picture upload
+            profile_picture = None
+            if 'profile_picture' in request.files:
+                file = request.files['profile_picture']
+                if file and file.filename != '':
+                    profile_picture = file.read()
+            
+            with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+                cur = conn.cursor()
+                
+                # Check if profile exists
+                cur.execute("SELECT * FROM user_profiles WHERE user_email = ?", (user_email,))
+                existing_profile = cur.fetchone()
+                
+                if existing_profile:
+                    # Update existing profile
+                    if profile_picture:
+                        cur.execute('''UPDATE user_profiles 
+                                     SET full_name=?, date_of_birth=?, gender=?, phone=?, 
+                                         address=?, city=?, country=?, bio=?, profile_picture=?,
+                                         updated_on=CURRENT_TIMESTAMP
+                                     WHERE user_email=?''',
+                                   (full_name, date_of_birth, gender, phone, address, city, 
+                                    country, bio, profile_picture, user_email))
+                    else:
+                        cur.execute('''UPDATE user_profiles 
+                                     SET full_name=?, date_of_birth=?, gender=?, phone=?, 
+                                         address=?, city=?, country=?, bio=?,
+                                         updated_on=CURRENT_TIMESTAMP
+                                     WHERE user_email=?''',
+                                   (full_name, date_of_birth, gender, phone, address, city, 
+                                    country, bio, user_email))
+                else:
+                    # Insert new profile
+                    cur.execute('''INSERT INTO user_profiles 
+                                 (user_email, full_name, date_of_birth, gender, phone, 
+                                  address, city, country, bio, profile_picture) 
+                                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                               (user_email, full_name, date_of_birth, gender, phone, 
+                                address, city, country, bio, profile_picture))
+                
+                conn.commit()
+            
+            flash('Profile updated successfully!', 'success')
+            return redirect(url_for('user_profile'))
+            
+        except Exception as e:
+            flash('An error occurred while updating your profile. Please try again.', 'error')
+            print(f"Profile update error: {e}")
+            return redirect(url_for('user_profile'))
+    
+    # GET request - fetch profile data
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT * FROM user_profiles WHERE user_email = ?", (user_email,))
+        profile = cur.fetchone()
+    
+    profile_data = {}
+    if profile:
+        profile_data = {
+            'full_name': profile[2],
+            'date_of_birth': profile[3],
+            'gender': profile[4],
+            'phone': profile[5],
+            'address': profile[6],
+            'city': profile[7],
+            'country': profile[8],
+            'bio': profile[9],
+            'has_picture': profile[10] is not None
+        }
+    
+    return render_template('user_profile.html', 
+                          user_name=session['user_name'],
+                          user_email=user_email,
+                          profile=profile_data)
+
+@app.route('/get_profile_picture')
+def get_profile_picture():
+    """Serve profile picture"""
+    if 'user_email' not in session:
+        return redirect(url_for('login'))
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT profile_picture FROM user_profiles WHERE user_email = ?", 
+                   (session['user_email'],))
+        result = cur.fetchone()
+    
+    if result and result[0]:
+        from flask import Response
+        return Response(result[0], mimetype='image/jpeg')
+    else:
+        # Return default avatar
+        return redirect(url_for('static', filename='images/default-avatar.png'))
 
 # ------------------- Main Execution -------------------
 if __name__ == '__main__':

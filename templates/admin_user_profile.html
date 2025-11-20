@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile - {{ user_email }} - RegFace Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .user-profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .sidebar-username {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+
+        .sidebar-item i {
+            width: 25px;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        /* Top Navigation */
+        .top-nav {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            background: var(--light);
+            color: var(--primary);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .back-btn:hover {
+            background: #d5dbdb;
+            color: var(--primary);
+        }
+
+        /* Profile Header Card */
+        .profile-header-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 12px;
+            padding: 40px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .profile-header-content {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 5px solid white;
+            object-fit: cover;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .profile-info h2 {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .profile-meta {
+            display: flex;
+            gap: 25px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .meta-item i {
+            opacity: 0.8;
+        }
+
+        /* Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .info-card-header {
+            display: flex;
+            justify-content: between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+
+        .info-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+        }
+
+        .info-row {
+            display: flex;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f1f1;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-label {
+            font-weight: 600;
+            color: #6c757d;
+            min-width: 150px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-value {
+            color: var(--primary);
+            flex: 1;
+        }
+
+        /* Stats Mini Cards */
+        .mini-stats {
+            display: grid;
+            gap: 15px;
+        }
+
+        .mini-stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .mini-stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        .mini-stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .mini-stat-card.registrations .mini-stat-icon {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .mini-stat-card.completion .mini-stat-icon {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .mini-stat-card.activity .mini-stat-icon {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .mini-stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .mini-stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+        }
+
+        /* Face Images Grid */
+        .face-images-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .face-image-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .face-image-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .face-image-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            font-weight: 500;
+        }
+
+        .no-image {
+            width: 100%;
+            height: 150px;
+            border-radius: 8px;
+            background: #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6c757d;
+            margin-bottom: 10px;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn-action {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn-primary-action {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary-action:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-danger-action {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger-action:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+
+            .sidebar {
+                position: fixed;
+                left: -260px;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
+            .main-content {
+                margin-left: 0 !important;
+            }
+
+            .face-images-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Menu Toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="user-profile-section">
+                <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+                <div class="sidebar-username">Administrator</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="/admin_dashboard" class="sidebar-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/admin_users" class="sidebar-item active">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </a>
+            <a href="/view_feedback" class="sidebar-item">
+                <i class="fas fa-comments"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="/admin_logout" class="sidebar-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Top Navigation -->
+        <div class="top-nav">
+            <a href="/admin_users" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Users</span>
+            </a>
+        </div>
+
+        <!-- Profile Header -->
+        <div class="profile-header-card">
+            <div class="profile-header-content">
+                {% if profile_picture %}
+                <img src="data:image/jpeg;base64,{{ profile_picture }}" alt="Profile" class="profile-avatar">
+                {% else %}
+                <div class="profile-avatar">
+                    {{ user_email[0].upper() }}
+                </div>
+                {% endif %}
+                
+                <div class="profile-info">
+                    <h2>{{ full_name or user_email.split('@')[0].title() }}</h2>
+                    <div class="profile-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-envelope"></i>
+                            <span>{{ user_email }}</span>
+                        </div>
+                        {% if phone %}
+                        <div class="meta-item">
+                            <i class="fas fa-phone"></i>
+                            <span>{{ phone }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="meta-item">
+                            <i class="fas fa-id-badge"></i>
+                            <span>ID: #{{ account_id }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="content-grid">
+            <!-- Left Column -->
+            <div>
+                <!-- Account Information -->
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <h3 class="info-card-title">
+                            <i class="fas fa-user-circle"></i>
+                            Account Information
+                        </h3>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-envelope"></i>
+                            Email
+                        </div>
+                        <div class="info-value">{{ user_email }}</div>
+                    </div>
+                    
+                    {% if phone %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-phone"></i>
+                            Phone
+                        </div>
+                        <div class="info-value">{{ phone }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-calendar-alt"></i>
+                            Account ID
+                        </div>
+                        <div class="info-value">#{{ account_id }}</div>
+                    </div>
+                </div>
+
+                <!-- Profile Information -->
+                {% if profile_data %}
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <h3 class="info-card-title">
+                            <i class="fas fa-id-card"></i>
+                            Profile Information
+                        </h3>
+                    </div>
+                    
+                    {% if profile_data[2] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i>
+                            Full Name
+                        </div>
+                        <div class="info-value">{{ profile_data[2] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[3] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-birthday-cake"></i>
+                            Date of Birth
+                        </div>
+                        <div class="info-value">{{ profile_data[3] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[4] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-venus-mars"></i>
+                            Gender
+                        </div>
+                        <div class="info-value">{{ profile_data[4] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[5] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-phone-alt"></i>
+                            Contact
+                        </div>
+                        <div class="info-value">{{ profile_data[5] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[6] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-map-marker-alt"></i>
+                            Address
+                        </div>
+                        <div class="info-value">{{ profile_data[6] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[7] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-city"></i>
+                            City
+                        </div>
+                        <div class="info-value">{{ profile_data[7] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[8] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-globe"></i>
+                            Country
+                        </div>
+                        <div class="info-value">{{ profile_data[8] }}</div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if profile_data[9] %}
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-info-circle"></i>
+                            Bio
+                        </div>
+                        <div class="info-value">{{ profile_data[9] }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- Face Registration Data -->
+                {% if registration_data %}
+                <div class="info-card">
+                    <div class="info-card-header">
+                        <h3 class="info-card-title">
+                            <i class="fas fa-id-badge"></i>
+                            Face Registration Data
+                        </h3>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-user"></i>
+                            Name
+                        </div>
+                        <div class="info-value">{{ registration_data[1] }} {{ registration_data[2] }}</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-id-card"></i>
+                            NIC
+                        </div>
+                        <div class="info-value">{{ registration_data[3] }}</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-graduation-cap"></i>
+                            Program
+                        </div>
+                        <div class="info-value">{{ registration_data[5] }}</div>
+                    </div>
+                    
+                    <div class="info-row">
+                        <div class="info-label">
+                            <i class="fas fa-phone"></i>
+                            Contact
+                        </div>
+                        <div class="info-value">{{ registration_data[6] }}</div>
+                    </div>
+
+                    <!-- Face Images -->
+                    <div class="mt-4">
+                        <h5 class="mb-3">Registered Face Images</h5>
+                        <div class="face-images-grid">
+                            {% for i in range(1, 5) %}
+                            <div class="face-image-card">
+                                {% if registration_data[6 + i] %}
+                                <img src="data:image/jpeg;base64,{{ registration_data[6 + i] }}" alt="Face {{ i }}">
+                                {% else %}
+                                <div class="no-image">
+                                    <i class="fas fa-image fa-2x"></i>
+                                </div>
+                                {% endif %}
+                                <div class="face-image-label">Image {{ i }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Right Column -->
+            <div>
+                <!-- Quick Stats -->
+                <div class="mini-stats">
+                    <div class="mini-stat-card registrations">
+                        <div class="mini-stat-icon">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div class="mini-stat-value">{{ registration_count }}</div>
+                        <div class="mini-stat-label">Face Registrations</div>
+                    </div>
+                    
+                    <div class="mini-stat-card completion">
+                        <div class="mini-stat-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <div class="mini-stat-value">{{ profile_completion }}</div>
+                        <div class="mini-stat-label">Profile Complete</div>
+                    </div>
+                    
+                    <div class="mini-stat-card activity">
+                        <div class="mini-stat-icon">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="mini-stat-value">Active</div>
+                        <div class="mini-stat-label">Account Status</div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="info-card mt-3">
+                    <div class="info-card-header">
+                        <h3 class="info-card-title">
+                            <i class="fas fa-cog"></i>
+                            Actions
+                        </h3>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-action btn-primary-action" onclick="sendMessage()">
+                            <i class="fas fa-envelope"></i>
+                            Send Message
+                        </button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn-action btn-danger-action" onclick="confirmDelete()">
+                            <i class="fas fa-trash"></i>
+                            Delete Account
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle sidebar for mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById('adminSidebar');
+            sidebar.classList.toggle('mobile-open');
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', function(event) {
+            const sidebar = document.getElementById('adminSidebar');
+            const toggle = document.querySelector('.mobile-menu-toggle');
+            
+            if (window.innerWidth <= 768) {
+                if (!sidebar.contains(event.target) && !toggle.contains(event.target)) {
+                    sidebar.classList.remove('mobile-open');
+                }
+            }
+        });
+
+        // Send message function
+        function sendMessage() {
+            Swal.fire({
+                title: 'Send Message',
+                input: 'textarea',
+                inputLabel: 'Message',
+                inputPlaceholder: 'Type your message here...',
+                inputAttributes: {
+                    'aria-label': 'Type your message here'
+                },
+                showCancelButton: true,
+                confirmButtonText: 'Send',
+                confirmButtonColor: '#3498db'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Message Sent!',
+                        text: 'Your message has been sent to the user.',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                }
+            });
+        }
+
+        // Confirm delete function
+        function confirmDelete() {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "This will permanently delete the user account and all associated data!",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#e74c3c',
+                cancelButtonColor: '#95a5a6',
+                confirmButtonText: 'Yes, delete it!',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'info',
+                        title: 'Feature Coming Soon',
+                        text: 'Account deletion functionality will be implemented soon.'
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

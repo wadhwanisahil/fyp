@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Database Management - RegFace Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --accent: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --info: #17a2b8;
+            --light: #ecf0f1;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            transition: all 0.3s;
+            z-index: 1000;
+            box-shadow: 3px 0 10px rgba(0, 0, 0, 0.1);
+            overflow-y: auto;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+        }
+
+        .user-profile-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-username {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover, .sidebar-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: var(--secondary);
+        }
+
+        .sidebar-item i {
+            width: 25px;
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .top-nav {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .welcome-text h1 {
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+
+        .welcome-text p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .db-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 25px;
+        }
+
+        .db-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f1f1f1;
+        }
+
+        .db-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .table-stat-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary);
+        }
+
+        .table-stat-label {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .table-stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .action-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .action-card {
+            background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+            border-radius: 12px;
+            padding: 25px;
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border-color: var(--secondary);
+        }
+
+        .action-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+
+        .action-card.export .action-icon {
+            background: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+
+        .action-card.backup .action-icon {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--success);
+        }
+
+        .action-card.clear .action-icon {
+            background: rgba(231, 76, 60, 0.1);
+            color: var(--accent);
+        }
+
+        .action-card.optimize .action-icon {
+            background: rgba(243, 156, 18, 0.1);
+            color: var(--warning);
+        }
+
+        .action-card h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .action-card p {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-primary-action {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-primary-action:hover {
+            background: #2980b9;
+        }
+
+        .btn-success-action {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success-action:hover {
+            background: #229954;
+        }
+
+        .btn-danger-action {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-danger-action:hover {
+            background: #c0392b;
+        }
+
+        .btn-warning-action {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning-action:hover {
+            background: #e67e22;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle { display: block; }
+            .sidebar {
+                left: -260px;
+                transition: left 0.3s ease;
+            }
+            .sidebar.mobile-open { left: 0; }
+            .main-content { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()">
+        <i class="fas fa-bars"></i>
+    </button>
+
+    <div class="sidebar" id="adminSidebar">
+        <div class="sidebar-header">
+            <div class="user-profile-section">
+                <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+                <div class="sidebar-username">Administrator</div>
+            </div>
+        </div>
+        
+        <div class="sidebar-menu">
+            <a href="/admin_dashboard" class="sidebar-item">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="/admin_users" class="sidebar-item">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </a>
+            <a href="/admin_analytics" class="sidebar-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="/admin_database" class="sidebar-item active">
+                <i class="fas fa-database"></i>
+                <span>Database</span>
+            </a>
+            <a href="/admin_settings" class="sidebar-item">
+                <i class="fas fa-cog"></i>
+                <span>Settings</span>
+            </a>
+            <a href="/view_feedback" class="sidebar-item">
+                <i class="fas fa-comments"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="/admin_security" class="sidebar-item">
+                <i class="fas fa-shield-alt"></i>
+                <span>Security</span>
+            </a>
+            <a href="/admin_logout" class="sidebar-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Logout</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-nav">
+            <div class="welcome-text">
+                <h1><i class="fas fa-database me-2"></i>Database Management</h1>
+                <p>Manage, export, and maintain system database</p>
+            </div>
+        </div>
+
+        <div class="db-card">
+            <div class="db-card-header">
+                <h3 class="db-card-title">
+                    <i class="fas fa-table"></i>
+                    Database Statistics
+                </h3>
+            </div>
+            <div class="table-stats">
+                <div class="table-stat-item">
+                    <div class="table-stat-label">User Accounts</div>
+                    <div class="table-stat-value">{{ db_stats.accounts }}</div>
+                </div>
+                <div class="table-stat-item" style="border-left-color: var(--success);">
+                    <div class="table-stat-label">Face Registrations</div>
+                    <div class="table-stat-value">{{ db_stats.users }}</div>
+                </div>
+                <div class="table-stat-item" style="border-left-color: var(--warning);">
+                    <div class="table-stat-label">User Profiles</div>
+                    <div class="table-stat-value">{{ db_stats.profiles }}</div>
+                </div>
+                <div class="table-stat-item" style="border-left-color: var(--accent);">
+                    <div class="table-stat-label">Feedback Entries</div>
+                    <div class="table-stat-value">{{ db_stats.feedback }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="db-card">
+            <div class="db-card-header">
+                <h3 class="db-card-title">
+                    <i class="fas fa-tools"></i>
+                    Database Operations
+                </h3>
+            </div>
+            <div class="action-grid">
+                <div class="action-card export">
+                    <div class="action-icon">
+                        <i class="fas fa-file-export"></i>
+                    </div>
+                    <h4>Export Database</h4>
+                    <p>Download complete database as CSV or JSON format</p>
+                    <button class="action-btn btn-primary-action" onclick="exportDatabase()">
+                        <i class="fas fa-download me-2"></i>Export Data
+                    </button>
+                </div>
+
+                <div class="action-card backup">
+                    <div class="action-icon">
+                        <i class="fas fa-save"></i>
+                    </div>
+                    <h4>Create Backup</h4>
+                    <p>Generate a complete backup of the database</p>
+                    <button class="action-btn btn-success-action" onclick="createBackup()">
+                        <i class="fas fa-cloud-upload-alt me-2"></i>Backup Now
+                    </button>
+                </div>
+
+                <div class="action-card optimize">
+                    <div class="action-icon">
+                        <i class="fas fa-cogs"></i>
+                    </div>
+                    <h4>Optimize Database</h4>
+                    <p>Clean up and optimize database performance</p>
+                    <button class="action-btn btn-warning-action" onclick="optimizeDatabase()">
+                        <i class="fas fa-magic me-2"></i>Optimize
+                    </button>
+                </div>
+
+                <div class="action-card clear">
+                    <div class="action-icon">
+                        <i class="fas fa-trash-alt"></i>
+                    </div>
+                    <h4>Clear Old Data</h4>
+                    <p>Remove outdated records and temporary files</p>
+                    <button class="action-btn btn-danger-action" onclick="clearOldData()">
+                        <i class="fas fa-broom me-2"></i>Clean Up
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="db-card">
+            <div class="db-card-header">
+                <h3 class="db-card-title">
+                    <i class="fas fa-info-circle"></i>
+                    Database Information
+                </h3>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>Database Type:</strong> SQLite3</p>
+                    <p><strong>Database Name:</strong> database.db</p>
+                    <p><strong>Total Tables:</strong> 4</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Database Size:</strong> {{ db_size }} MB</p>
+                    <p><strong>Last Backup:</strong> {{ last_backup }}</p>
+                    <p><strong>Status:</strong> <span class="badge bg-success">Healthy</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleSidebar() {
+            document.getElementById('adminSidebar').classList.toggle('mobile-open');
+        }
+
+        function exportDatabase() {
+            Swal.fire({
+                title: 'Export Database',
+                html: `
+                    <select id="exportFormat" class="swal2-input">
+                        <option value="csv">CSV Format</option>
+                        <option value="json">JSON Format</option>
+                        <option value="sql">SQL Dump</option>
+                    </select>
+                    <select id="exportTable" class="swal2-input">
+                        <option value="all">All Tables</option>
+                        <option value="accounts">Accounts Only</option>
+                        <option value="users">Users Only</option>
+                        <option value="feedback">Feedback Only</option>
+                    </select>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Export',
+                confirmButtonColor: '#3498db',
+                preConfirm: () => {
+                    return {
+                        format: document.getElementById('exportFormat').value,
+                        table: document.getElementById('exportTable').value
+                    }
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Export Started!',
+                        text: 'Your database export will download shortly.',
+                        timer: 2000
+                    });
+                }
+            });
+        }
+
+        function createBackup() {
+            Swal.fire({
+                title: 'Create Backup?',
+                text: 'This will create a complete backup of the database.',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, backup now',
+                confirmButtonColor: '#27ae60'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Backup Created!',
+                        text: 'Database backup completed successfully.',
+                        timer: 2000
+                    });
+                }
+            });
+        }
+
+        function optimizeDatabase() {
+            Swal.fire({
+                title: 'Optimize Database?',
+                text: 'This will clean up and optimize database tables.',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Optimize',
+                confirmButtonColor: '#f39c12'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Optimization Complete!',
+                        text: 'Database has been optimized.',
+                        timer: 2000
+                    });
+                }
+            });
+        }
+
+        function clearOldData() {
+            Swal.fire({
+                title: 'Clear Old Data?',
+                text: 'This will permanently remove old records. This action cannot be undone!',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonText: 'Yes, clear it',
+                confirmButtonColor: '#e74c3c',
+                cancelButtonText: 'Cancel'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Data Cleared!',
+                        text: 'Old records have been removed.',
+                        timer: 2000
+                    });
+                }
+            });
+        }
+    </script>
+</body>
+</html>

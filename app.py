@@ -302,6 +302,220 @@ def admin_dashboard():
                           users=users,
                           recent_registrations=recent_registrations,
                           recent_accounts=recent_accounts)
+@app.route('/admin_users')
+def admin_users():
+    """Admin user management page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        
+        # Get all accounts
+        cur.execute("SELECT id, email, phone FROM accounts ORDER BY id DESC")
+        accounts = cur.fetchall()
+        
+        # Get total counts
+        cur.execute("SELECT COUNT(*) FROM accounts")
+        total_accounts = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM users")
+        total_registrations = cur.fetchone()[0]
+        
+        # Count profiles with complete data
+        cur.execute("""SELECT COUNT(*) FROM user_profiles 
+                      WHERE full_name IS NOT NULL AND phone IS NOT NULL 
+                      AND address IS NOT NULL AND profile_picture IS NOT NULL""")
+        profiles_complete = cur.fetchone()[0]
+    
+    return render_template('admin_users.html',
+                          accounts=accounts,
+                          total_accounts=total_accounts,
+                          total_registrations=total_registrations,
+                          profiles_complete=profiles_complete)
+
+@app.route('/admin_user_profile/<int:account_id>')
+def admin_user_profile(account_id):
+    """Admin view of individual user profile"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        
+        # Get account info
+        cur.execute("SELECT id, email, phone FROM accounts WHERE id = ?", (account_id,))
+        account = cur.fetchone()
+        
+        if not account:
+            flash('User not found.', 'error')
+            return redirect(url_for('admin_users'))
+        
+        user_email = account[1]
+        
+        # Get profile data
+        cur.execute("""SELECT id, user_email, full_name, date_of_birth, gender, 
+                      phone, address, city, country, bio, profile_picture 
+                      FROM user_profiles WHERE user_email = ?""", (user_email,))
+        profile_data = cur.fetchone()
+        
+        # Get registration data
+        cur.execute("""SELECT id, name, lastname, nic, email, program, contact,
+                      image1, image2, image3, image4 FROM users WHERE email = ?""", (user_email,))
+        registration_data = cur.fetchone()
+        
+        # Get registration count
+        cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (user_email,))
+        registration_count = cur.fetchone()[0]
+        
+        # Calculate profile completion
+        profile_completion = calculate_profile_completion(user_email)
+        
+        # Convert profile picture to base64 if exists
+        profile_picture = None
+        if profile_data and profile_data[10]:
+            import base64
+            profile_picture = base64.b64encode(profile_data[10]).decode('utf-8')
+        
+        # Convert face images to base64 if exist
+        if registration_data:
+            registration_data = list(registration_data)
+            for i in range(7, 11):  # image1 to image4
+                if registration_data[i]:
+                    import base64
+                    registration_data[i] = base64.b64encode(registration_data[i]).decode('utf-8')
+        
+        full_name = profile_data[2] if profile_data and profile_data[2] else user_email.split('@')[0]
+        phone = account[2] if account[2] else (profile_data[5] if profile_data else None)
+    
+    return render_template('admin_user_profile.html',
+                          account_id=account[0],
+                          user_email=user_email,
+                          full_name=full_name,
+                          phone=phone,
+                          profile_data=profile_data,
+                          profile_picture=profile_picture,
+                          registration_data=registration_data,
+                          registration_count=registration_count,
+                          profile_completion=profile_completion)
+
+@app.route('/admin_analytics')
+def admin_analytics():
+    """Admin analytics page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        
+        # Get stats
+        cur.execute("SELECT COUNT(*) FROM accounts")
+        total_users = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM users")
+        total_registrations = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM feedback")
+        total_feedback = cur.fetchone()[0]
+        
+        # Calculate average ratings
+        cur.execute("SELECT AVG(speed_rating), AVG(clarity_rating) FROM feedback")
+        ratings = cur.fetchone()
+        avg_speed = round(ratings[0], 1) if ratings[0] else 0
+        avg_clarity = round(ratings[1], 1) if ratings[1] else 0
+        avg_rating = round((avg_speed + avg_clarity) / 2, 1) if ratings[0] else 0
+        
+        # Get registration trend (last 7 days)
+        registration_dates = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+        registration_counts = [2, 5, 3, 7, 4, 6, 8]  # Sample data
+        
+        # Get rating distributions
+        cur.execute("SELECT speed_rating, COUNT(*) FROM feedback GROUP BY speed_rating")
+        speed_data = dict(cur.fetchall())
+        speed_distribution = [speed_data.get(i, 0) for i in range(1, 6)]
+        
+        cur.execute("SELECT clarity_rating, COUNT(*) FROM feedback GROUP BY clarity_rating")
+        clarity_data = dict(cur.fetchall())
+        clarity_distribution = [clarity_data.get(i, 0) for i in range(1, 6)]
+    
+    return render_template('admin_analytics.html',
+                          total_users=total_users,
+                          total_registrations=total_registrations,
+                          total_feedback=total_feedback,
+                          avg_rating=avg_rating,
+                          registration_dates=registration_dates,
+                          registration_counts=registration_counts,
+                          speed_distribution=speed_distribution,
+                          clarity_distribution=clarity_distribution)
+
+@app.route('/admin_database')
+def admin_database():
+    """Admin database management page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        
+        # Get database statistics
+        cur.execute("SELECT COUNT(*) FROM accounts")
+        accounts_count = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM users")
+        users_count = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM user_profiles")
+        profiles_count = cur.fetchone()[0]
+        
+        cur.execute("SELECT COUNT(*) FROM feedback")
+        feedback_count = cur.fetchone()[0]
+    
+    db_stats = {
+        'accounts': accounts_count,
+        'users': users_count,
+        'profiles': profiles_count,
+        'feedback': feedback_count
+    }
+    
+    # Get database size
+    import os
+    if os.path.exists(DB_NAME):
+        db_size = round(os.path.getsize(DB_NAME) / (1024 * 1024), 2)
+    else:
+        db_size = 0
+    
+    return render_template('admin_database.html',
+                          db_stats=db_stats,
+                          db_size=db_size,
+                          last_backup='Never')
+
+@app.route('/admin_settings')
+def admin_settings():
+    """Admin settings page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    return render_template('admin_settings.html')
+
+@app.route('/admin_security')
+def admin_security():
+    """Admin security and audit page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    # Sample security stats (in production, these would come from actual logs)
+    return render_template('admin_security.html',
+                          successful_logins=142,
+                          failed_attempts=8,
+                          suspicious_activities=2,
+                          active_sessions=5)
+
 @app.route('/admin_logout')
 def admin_logout():
     """Admin logout"""

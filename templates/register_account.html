@@ -828,6 +828,29 @@
           </button>
         </form>
 
+        <!-- Divider -->
+        <div style="text-align: center; margin: 20px 0; position: relative;">
+          <hr style="border-top: 1px solid #e9ecef;">
+          <span style="position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: white; padding: 0 10px; color: #6c757d; font-size: 0.9rem;">OR</span>
+        </div>
+
+        <!-- Google Sign-In Button -->
+        <div id="g_id_onload"
+             data-client_id="748986890066-a71ef4qj6bqlhk2ptkfc9dg9v41sv6aj.apps.googleusercontent.com"
+             data-callback="handleGoogleSignup"
+             data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin" 
+             data-type="standard"
+             data-size="large"
+             data-theme="outline"
+             data-text="signup_with"
+             data-shape="pill"
+             data-logo_alignment="left"
+             data-width="100%"
+             style="margin-bottom: 15px;">
+        </div>
+
         <div class="login-link">
           Already have an account? <a href="/login">Sign in here</a>
         </div>
@@ -997,6 +1020,41 @@
       });
     });
 
+    // Google Sign-Up Handler
+    function handleGoogleSignup(response) {
+      fetch('/google_login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          credential: response.credential
+        })
+      })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          window.location.href = data.redirect;
+        } else {
+          Swal.fire({
+            icon: 'error',
+            title: 'Signup Failed',
+            text: data.error || 'Unable to signup with Google',
+            confirmButtonColor: '#3498db'
+          });
+        }
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: 'An error occurred during Google signup',
+          confirmButtonColor: '#3498db'
+        });
+      });
+    }
+
     // Navbar scroll effect
     window.addEventListener('scroll', function() {
       const navbar = document.querySelector('.navbar');
@@ -1021,6 +1079,9 @@
     });
   </script>
 
+  <!-- Google Sign-In Library -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

@@ -1,14 +1,34 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
 import sqlite3
 import os
 import cv2
 import time
 import hashlib
+import secrets
+import string
+from datetime import datetime, timedelta
+from flask_mail import Mail, Message
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
+import json
 
 # ------------------- App Configuration -------------------
 app = Flask(__name__)
 app.secret_key = "regface_secret_key"
 DB_NAME = "database.db"
+
+# Flask-Mail Configuration (Gmail)
+app.config['MAIL_SERVER'] = 'smtp.gmail.com'
+app.config['MAIL_PORT'] = 587
+app.config['MAIL_USE_TLS'] = True
+app.config['MAIL_USERNAME'] = 'memonhuzaifa740@gmail.com'  # Your Gmail
+app.config['MAIL_PASSWORD'] = 'abyp xyrp zjng nhrj'  # App-specific password
+app.config['MAIL_DEFAULT_SENDER'] = 'memonhuzaifa740@gmail.com'
+
+mail = Mail(app)
+
+# Google OAuth Configuration
+GOOGLE_CLIENT_ID = '748986890066-a71ef4qj6bqlhk2ptkfc9dg9v41sv6aj.apps.googleusercontent.com'  # Replace with your Google Client ID
 
 # ------------------- Database Setup -------------------
 def init_db():
@@ -36,8 +56,25 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             email TEXT UNIQUE NOT NULL,
             phone TEXT,
-            password TEXT NOT NULL
+            password TEXT,
+            google_id TEXT,
+            auth_method TEXT DEFAULT 'email'
         )''')
+        
+        # Migration: Add new columns to existing accounts table
+        try:
+            cur.execute("PRAGMA table_info(accounts)")
+            columns = [column[1] for column in cur.fetchall()]
+            
+            if 'google_id' not in columns:
+                cur.execute("ALTER TABLE accounts ADD COLUMN google_id TEXT")
+                print("Added google_id column to accounts table")
+            
+            if 'auth_method' not in columns:
+                cur.execute("ALTER TABLE accounts ADD COLUMN auth_method TEXT DEFAULT 'email'")
+                print("Added auth_method column to accounts table")
+        except Exception as e:
+            print(f"Migration info: {e}")
         
         # 🆕 NEW: Table for feedback submission
         cur.execute('''CREATE TABLE IF NOT EXISTS feedback (
@@ -67,8 +104,63 @@ def init_db():
             updated_on TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (user_email) REFERENCES accounts(email)
         )''')
+        
+        # 🆕 NEW: Table for password reset tokens
+        cur.execute('''CREATE TABLE IF NOT EXISTS password_reset_tokens (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT NOT NULL,
+            token TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            expires_at TIMESTAMP NOT NULL,
+            used BOOLEAN DEFAULT 0
+        )''')
 
         conn.commit()
+
+# ------------------- Helper Functions -------------------
+def generate_reset_code():
+    """Generate a 6-digit reset code"""
+    return ''.join(secrets.choice(string.digits) for _ in range(6))
+
+def send_reset_email(email, reset_code):
+    """Send password reset email with code"""
+    try:
+        msg = Message(
+            subject='RegFace - Password Reset Code',
+            recipients=[email],
+            html=f'''
+            <html>
+                <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                    <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                        <h2 style="color: #2c3e50; text-align: center;">
+                            <span style="color: #3498db;">RegFace</span> Password Reset
+                        </h2>
+                        <p style="color: #555; font-size: 16px;">Hello,</p>
+                        <p style="color: #555; font-size: 16px;">
+                            You requested to reset your password. Use the code below to reset your password:
+                        </p>
+                        <div style="text-align: center; margin: 30px 0;">
+                            <div style="background-color: #3498db; color: white; font-size: 32px; font-weight: bold; padding: 20px; border-radius: 10px; letter-spacing: 5px;">
+                                {reset_code}
+                            </div>
+                        </div>
+                        <p style="color: #555; font-size: 14px;">
+                            This code will expire in 15 minutes. If you didn't request this, please ignore this email.
+                        </p>
+                        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                        <p style="color: #999; font-size: 12px; text-align: center;">
+                            This is an automated message from RegFace. Please do not reply to this email.
+                        </p>
+                    </div>
+                </body>
+            </html>
+            '''
+        )
+        mail.send(msg)
+        return True
+    except Exception as e:
+        print(f"Error sending email: {e}")
+        return False
 
 @app.route('/')
 def index():
@@ -141,6 +233,138 @@ def login():
             flash('Invalid credentials. Please try again.', 'error')
     
     return render_template('login.html')
+
+@app.route('/forgot_password', methods=['GET', 'POST'])
+def forgot_password():
+    """Forgot password - send reset code"""
+    if request.method == 'POST':
+        email = request.form['email']
+        
+        # Check if email exists
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute("SELECT * FROM accounts WHERE email = ?", (email,))
+            user = cur.fetchone()
+            
+            if user:
+                # Generate reset code
+                reset_code = generate_reset_code()
+                expires_at = datetime.now() + timedelta(minutes=15)
+                
+                # Store reset token
+                cur.execute('''INSERT INTO password_reset_tokens (email, token, expires_at) 
+                              VALUES (?, ?, ?)''', (email, reset_code, expires_at))
+                conn.commit()
+                
+                # Send email
+                if send_reset_email(email, reset_code):
+                    flash('Password reset code has been sent to your email!', 'success')
+                    return redirect(url_for('reset_password', email=email))
+                else:
+                    flash('Error sending email. Please try again later.', 'error')
+            else:
+                flash('Email not found. Please check and try again.', 'error')
+    
+    return render_template('forgot_password.html')
+
+@app.route('/reset_password', methods=['GET', 'POST'])
+def reset_password():
+    """Reset password with code"""
+    email = request.args.get('email', '')
+    
+    if request.method == 'POST':
+        email = request.form['email']
+        code = request.form['code']
+        new_password = request.form['new_password']
+        confirm_password = request.form['confirm_password']
+        
+        if new_password != confirm_password:
+            flash('Passwords do not match!', 'error')
+            return redirect(url_for('reset_password', email=email))
+        
+        # Verify code
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute('''SELECT * FROM password_reset_tokens 
+                          WHERE email = ? AND token = ? AND used = 0 AND expires_at > ?''',
+                       (email, code, datetime.now()))
+            token = cur.fetchone()
+            
+            if token:
+                # Update password
+                cur.execute("UPDATE accounts SET password = ? WHERE email = ?", 
+                           (new_password, email))
+                
+                # Mark token as used
+                cur.execute("UPDATE password_reset_tokens SET used = 1 WHERE id = ?", 
+                           (token[0],))
+                conn.commit()
+                
+                flash('Password reset successful! Please login with your new password.', 'success')
+                return redirect(url_for('login'))
+            else:
+                flash('Invalid or expired code. Please try again.', 'error')
+    
+    return render_template('reset_password.html', email=email)
+
+@app.route('/google_login', methods=['POST'])
+def google_login():
+    """Handle Google OAuth login"""
+    try:
+        token = request.json.get('credential')
+        
+        # Verify the token
+        idinfo = id_token.verify_oauth2_token(
+            token, 
+            google_requests.Request(), 
+            GOOGLE_CLIENT_ID
+        )
+        
+        # Get user info
+        google_id = idinfo['sub']
+        email = idinfo['email']
+        name = idinfo.get('name', email.split('@')[0])
+        
+        # Check if user exists
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            
+            # Get column names to handle both old and new schema
+            cur.execute("PRAGMA table_info(accounts)")
+            columns = [column[1] for column in cur.fetchall()]
+            
+            cur.execute("SELECT * FROM accounts WHERE email = ?", (email,))
+            user = cur.fetchone()
+            
+            if not user:
+                # Create new account with Google auth (no password required for Google login)
+                if 'google_id' in columns and 'auth_method' in columns:
+                    cur.execute('''INSERT INTO accounts (email, phone, password, google_id, auth_method) 
+                                  VALUES (?, ?, ?, ?, ?)''', (email, None, None, google_id, 'google'))
+                else:
+                    # Fallback for old schema - just create with email
+                    cur.execute('''INSERT INTO accounts (email, phone, password) 
+                                  VALUES (?, ?, ?)''', (email, None, 'google_auth_' + google_id[:10]))
+                conn.commit()
+            else:
+                # Update google_id if columns exist and not set
+                if 'google_id' in columns and 'auth_method' in columns:
+                    cur.execute("UPDATE accounts SET google_id = ?, auth_method = ? WHERE email = ?",
+                               (google_id, 'google', email))
+                    conn.commit()
+        
+        # Set session
+        session['user_email'] = email
+        session['user_name'] = name
+        session['auth_method'] = 'google'
+        
+        return jsonify({'success': True, 'redirect': url_for('user_dashboard')})
+        
+    except Exception as e:
+        import traceback
+        print(f"Google login error: {e}")
+        print(traceback.format_exc())
+        return jsonify({'success': False, 'error': str(e)}), 400
 
 @app.route('/admin_login', methods=['GET', 'POST'])
 def admin_login():

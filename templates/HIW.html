@@ -190,6 +190,8 @@
             margin-bottom: 40px;
             opacity: 0.9;
             max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
         }
 
         .hero-badge {
@@ -209,6 +211,7 @@
             gap: 15px;
             margin-top: 30px;
             flex-wrap: wrap;
+            justify-content: center;
         }
 
         .btn-primary-custom {
@@ -280,17 +283,19 @@
             justify-content: space-between;
             position: relative;
             margin-top: 50px;
+            gap: 20px;
         }
 
         .process-steps::before {
             content: '';
             position: absolute;
-            top: 40px;
+            top: 50px;
             left: 10%;
             right: 10%;
-            height: 3px;
-            background: #e9ecef;
+            height: 4px;
+            background: linear-gradient(90deg, #e9ecef 0%, var(--secondary) 100%);
             z-index: 1;
+            border-radius: 10px;
         }
 
         .step {
@@ -299,38 +304,121 @@
             z-index: 2;
             flex: 1;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            border-radius: 20px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
         }
 
         .step:hover {
-            transform: translateY(-5px);
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(52, 152, 219, 0.2);
+            border-color: var(--secondary);
+            background: linear-gradient(135deg, #ffffff 0%, #eef6fc 100%);
         }
 
         .step-number {
-            width: 80px;
-            height: 80px;
-            background: var(--secondary);
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--secondary) 0%, #2980b9 100%);
             color: white;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 1.8rem;
+            font-size: 2.2rem;
             font-weight: 700;
-            margin: 0 auto 20px;
-            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
-            transition: all 0.3s ease;
+            margin: 0 auto 25px;
+            box-shadow: 0 10px 30px rgba(52, 152, 219, 0.4);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            border: 4px solid white;
+        }
+
+        .step-number::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary);
+            opacity: 0;
+            transition: all 0.4s ease;
+        }
+
+        .step-number::after {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            opacity: 0;
+            z-index: -1;
+            transition: all 0.4s ease;
+        }
+
+        .step:hover .step-number::before {
+            opacity: 1;
+            inset: -12px;
+        }
+
+        .step:hover .step-number::after {
+            opacity: 0.2;
+            inset: -8px;
         }
 
         .step.active .step-number {
-            background: var(--primary);
-            transform: scale(1.1);
+            background: linear-gradient(135deg, var(--primary) 0%, #1a252f 100%);
+            transform: scale(1.15) rotate(360deg);
+            box-shadow: 0 15px 40px rgba(44, 62, 80, 0.5);
+        }
+
+        .step.active .step-number::before {
+            opacity: 1;
+            inset: -12px;
+            border-color: var(--primary);
+        }
+
+        .step.active {
+            background: linear-gradient(135deg, #ffffff 0%, #e8f4f8 100%);
+            border-color: var(--primary);
+            transform: translateY(-10px) scale(1.02);
         }
 
         .step h4 {
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin-bottom: 10px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: var(--primary);
+            transition: all 0.3s ease;
+            position: relative;
+            display: inline-block;
+        }
+
+        .step h4::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+
+        .step:hover h4::after,
+        .step.active h4::after {
+            width: 80%;
+        }
+
+        .step:hover h4 {
+            color: var(--secondary);
+        }
+
+        .step.active h4 {
             color: var(--primary);
         }
 
@@ -338,23 +426,56 @@
             color: #666;
             max-width: 250px;
             margin: 0 auto;
+            line-height: 1.6;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover p {
+            color: #333;
+        }
+
+        .step.active p {
+            color: var(--primary);
+            font-weight: 500;
         }
 
         .process-details {
-            background: white;
-            border-radius: 15px;
-            padding: 40px;
-            margin-top: 50px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-            border: 1px solid #f0f0f0;
-            min-height: 400px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fcff 100%);
+            border-radius: 25px;
+            padding: 50px;
+            margin-top: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            min-height: 450px;
             display: flex;
             align-items: center;
+            overflow: hidden;
+        }
+
+        .process-details::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary), var(--secondary));
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 0%; }
+            50% { background-position: 100% 0%; }
         }
 
         .detail-content {
             display: none;
-            animation: fadeIn 0.5s ease;
+            animation: fadeIn 0.6s ease;
+            width: 100%;
         }
 
         .detail-content.active {
@@ -362,75 +483,242 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.98);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
         }
 
         .detail-image {
             text-align: center;
-            margin-bottom: 30px;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .detail-image i {
+            position: relative;
+            z-index: 2;
+            animation: iconFloat 3s ease-in-out infinite;
+        }
+
+        .detail-image::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(52, 152, 219, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes iconFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.2); opacity: 0.8; }
         }
 
         .detail-image img {
             max-width: 100%;
-            border-radius: 10px;
-            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+        }
+
+        .detail-image img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.2);
         }
 
         .detail-title {
-            color: var(--secondary);
-            font-weight: 600;
-            margin-bottom: 20px;
-            font-size: 1.8rem;
+            color: var(--primary);
+            font-weight: 700;
+            margin-bottom: 25px;
+            font-size: 2rem;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 15px;
+        }
+
+        .detail-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--secondary), var(--primary));
+            border-radius: 10px;
+        }
+
+        .detail-title::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 4px;
+            background: var(--secondary);
+            border-radius: 10px;
+            animation: slideUnderline 2s ease-in-out infinite;
+        }
+
+        @keyframes slideUnderline {
+            0%, 100% { width: 60px; }
+            50% { width: 100px; }
         }
 
         .detail-text {
-            line-height: 1.7;
+            line-height: 1.8;
+            margin-bottom: 25px;
+            color: #555;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+
+        .detail-content h5 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-top: 30px;
             margin-bottom: 20px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .detail-content h5::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: var(--secondary);
+            margin-right: 12px;
+            border-radius: 10px;
         }
 
         .feature-list {
             list-style: none;
             padding: 0;
+            margin-bottom: 25px;
         }
 
         .feature-list li {
-            margin-bottom: 15px;
-            padding-left: 30px;
+            margin-bottom: 18px;
+            padding-left: 40px;
             position: relative;
+            color: #444;
+            line-height: 1.7;
+            font-size: 1rem;
+            transition: all 0.3s ease;
         }
 
         .feature-list li::before {
             content: '✓';
             position: absolute;
             left: 0;
-            color: var(--success);
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--success) 0%, #229954 100%);
+            color: white;
             font-weight: bold;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            box-shadow: 0 4px 10px rgba(39, 174, 96, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .feature-list li:hover {
+            padding-left: 45px;
+            color: var(--primary);
+        }
+
+        .feature-list li:hover::before {
+            transform: scale(1.1) rotate(360deg);
+            box-shadow: 0 6px 15px rgba(39, 174, 96, 0.4);
         }
 
         .tech-specs {
-            background: #f8f9fa;
-            border-radius: 10px;
-            padding: 25px;
-            margin-top: 30px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 35px;
+            border: 1px solid #dee2e6;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-specs::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 5px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--secondary), var(--primary));
+        }
+
+        .tech-specs h5 {
+            margin-top: 0 !important;
+            margin-bottom: 25px !important;
         }
 
         .spec-item {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 10px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #e9ecef;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 3px solid var(--secondary);
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .spec-item:hover {
+            transform: translateX(8px);
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.15);
+            border-left-color: var(--primary);
+        }
+
+        .spec-item:last-child {
+            margin-bottom: 0;
         }
 
         .spec-label {
-            font-weight: 500;
+            font-weight: 600;
             color: var(--primary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .spec-label::before {
+            content: '▸';
+            margin-right: 10px;
+            color: var(--secondary);
+            font-size: 1.2rem;
         }
 
         .spec-value {
-            font-weight: 600;
+            font-weight: 700;
             color: var(--secondary);
+            font-size: 1.05rem;
+            padding: 6px 15px;
+            background: rgba(52, 152, 219, 0.1);
+            border-radius: 20px;
         }
 
         /* FAQ Section */
@@ -585,6 +873,7 @@
             font-weight: 700;
             margin-bottom: 20px;
             display: inline-block;
+            color: white !important;
         }
 
         .footer-brand i {
@@ -1036,15 +1325,15 @@
                     </div>
                     <h3 class="detail-title">Step 1: Secure Registration Process</h3>
                     <p class="detail-text">
-                        The registration process is designed for maximum security and user convenience. Instead of traditional photo uploads, our system uses your device's camera to capture live, standardized facial images.
+                        The registration process is designed for user convenience and system efficiency. Candidates use the web-based portal to register with live facial image capture through their device's camera, ensuring standardized and high-quality photos for accurate recognition.
                     </p>
                     
                     <h5>Key Features:</h5>
                     <ul class="feature-list">
-                        <li>Live face capture with real-time guidance</li>
-                        <li>Multiple angle capture for comprehensive facial mapping</li>
-                        <li>Automatic quality assessment to ensure optimal images</li>
-                        <li>Secure transmission of data to our encrypted servers</li>
+                        <li>Live face capture using device webcam or camera</li>
+                        <li>Web-based registration portal accessible from anywhere</li>
+                        <li>User-friendly interface with on-screen guidance</li>
+                        <li>Instant image capture and upload to database</li>
                         <li>Immediate confirmation of successful registration</li>
                     </ul>
                     
@@ -1072,31 +1361,35 @@
                     </div>
                     <h3 class="detail-title">Step 2: Advanced Data Processing</h3>
                     <p class="detail-text">
-                        Your privacy and security are our top priorities. We never store raw facial images. Instead, our AI processes the images to create unique numerical representations called facial embeddings.
+                        Our AI-powered system processes captured facial images to generate unique numerical representations called facial embeddings. Both the original images and embeddings are stored in our secure database for comprehensive identity verification and system reliability.
                     </p>
                     
-                    <h5>Privacy-First Approach:</h5>
+                    <h5>Data Storage Approach:</h5>
                     <ul class="feature-list">
-                        <li>Raw images are immediately discarded after processing</li>
-                        <li>Only mathematical facial embeddings are stored</li>
-                        <li>Impossible to reconstruct original images from embeddings</li>
-                        <li>Compliant with global data protection regulations (GDPR, CCPA)</li>
-                        <li>End-to-end encryption for all data transmissions</li>
+                        <li>Raw facial images stored in database for reference and verification</li>
+                        <li>AI generates 128-dimensional facial embeddings from images</li>
+                        <li>Embeddings enable fast and efficient face matching</li>
+                        <li>Database stores user information, images, and embeddings together</li>
+                        <li>Dual storage ensures system accuracy and flexibility</li>
                     </ul>
                     
                     <div class="tech-specs">
                         <h5>AI Technology:</h5>
                         <div class="spec-item">
                             <span class="spec-label">Face Detection:</span>
-                            <span class="spec-value">YOLOv5 Architecture</span>
+                            <span class="spec-value">MTCNN / Haar Cascade</span>
                         </div>
                         <div class="spec-item">
                             <span class="spec-label">Feature Extraction:</span>
-                            <span class="spec-value">FaceNet-like Model</span>
+                            <span class="spec-value">Deep Learning Model</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Processing Backend:</span>
-                            <span class="spec-value">TensorFlow + OpenCV</span>
+                            <span class="spec-label">Processing Framework:</span>
+                            <span class="spec-value">Python + OpenCV</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Database:</span>
+                            <span class="spec-value">SQLite</span>
                         </div>
                     </div>
                 </div>
@@ -1108,31 +1401,31 @@
                     </div>
                     <h3 class="detail-title">Step 3: Real-Time Verification</h3>
                     <p class="detail-text">
-                        At entry points, our system performs lightning-fast facial recognition by comparing live camera feeds with the stored facial embeddings in our secure database.
+                        At examination entry points, our system performs rapid facial recognition by comparing live camera captures with stored facial embeddings in the database. The AI model quickly identifies candidates and displays their registration details for verification.
                     </p>
                     
                     <h5>Verification Process:</h5>
                     <ul class="feature-list">
-                        <li>Continuous monitoring of entry points with high-definition cameras</li>
-                        <li>Real-time face detection and feature extraction</li>
-                        <li>Comparison with registered facial embeddings</li>
-                        <li>Adaptive thresholding for varying environmental conditions</li>
-                        <li>Instant decision making with 99.7% accuracy</li>
+                        <li>Live camera feed captures candidate's face at entry point</li>
+                        <li>Real-time face detection and embedding generation</li>
+                        <li>Comparison with all registered embeddings in database</li>
+                        <li>System displays match results with candidate information</li>
+                        <li>Quick decision making for examination center entry</li>
                     </ul>
                     
                     <div class="tech-specs">
                         <h5>Performance Metrics:</h5>
                         <div class="spec-item">
                             <span class="spec-label">Verification Speed:</span>
-                            <span class="spec-value">&lt; 1 second</span>
+                            <span class="spec-value">2-3 seconds</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Accuracy Rate:</span>
-                            <span class="spec-value">99.7%</span>
+                            <span class="spec-label">Detection Method:</span>
+                            <span class="spec-value">Euclidean Distance</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">False Acceptance Rate:</span>
-                            <span class="spec-value">0.01%</span>
+                            <span class="spec-label">Matching Threshold:</span>
+                            <span class="spec-value">Configurable</span>
                         </div>
                     </div>
                 </div>
@@ -1142,33 +1435,33 @@
                     <div class="detail-image">
                         <i class="fas fa-shield-alt" style="font-size: 5rem; color: var(--secondary);"></i>
                     </div>
-                    <h3 class="detail-title">Step 4: Intelligent Access Control</h3>
+                    <h3 class="detail-title">Step 4: Results Display & Identification</h3>
                     <p class="detail-text">
-                        Based on the verification results, our system either grants immediate access or triggers security protocols to handle unrecognized individuals.
+                        The system displays comprehensive verification results on screen, showing candidate details, match confidence scores, and registration information. This allows examination staff to quickly identify and verify candidates entering the testing center.
                     </p>
                     
-                    <h5>Access Management:</h5>
+                    <h5>Display Features:</h5>
                     <ul class="feature-list">
-                        <li>Automatic gate/door unlocking for verified individuals</li>
-                        <li>Instant security alerts for failed verification attempts</li>
-                        <li>Detailed logging of all access attempts</li>
-                        <li>Integration with existing security systems</li>
-                        <li>Remote monitoring capabilities for security personnel</li>
+                        <li>Real-time display of verification results on screen</li>
+                        <li>Show candidate name, ID, and registration details</li>
+                        <li>Display match confidence and similarity scores</li>
+                        <li>Visual feedback for successful or failed matches</li>
+                        <li>Clear presentation of candidate profile information</li>
                     </ul>
                     
                     <div class="tech-specs">
-                        <h5>Security Features:</h5>
+                        <h5>System Features:</h5>
                         <div class="spec-item">
-                            <span class="spec-label">Alert Response Time:</span>
-                            <span class="spec-value">&lt; 5 seconds</span>
+                            <span class="spec-label">Result Interface:</span>
+                            <span class="spec-value">Web Dashboard</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Integration Protocols:</span>
-                            <span class="spec-value">REST API, WebSocket</span>
+                            <span class="spec-label">Display Type:</span>
+                            <span class="spec-value">Real-time Results</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Backup Systems:</span>
-                            <span class="spec-value">Manual override, ID verification</span>
+                            <span class="spec-label">User Data Source:</span>
+                            <span class="spec-value">SQLite Database</span>
                         </div>
                     </div>
                 </div>
@@ -1273,56 +1566,130 @@
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    <strong>No.</strong> The operational system adheres to Privacy by Design principles. We do not store raw facial images for verification. Instead, the AI model extracts and stores only a "numerical facial embedding" (a unique feature vector). This ensures:
+                                    <strong>Yes.</strong> RegFace stores both raw facial images and facial embeddings in the SQLite database for comprehensive verification. This dual-storage approach ensures:
                                 </p>
                                 <ul>
-                                    <li>The original biometric data cannot be reconstructed</li>
-                                    <li>Your privacy is protected at the highest level</li>
-                                    <li>Compliance with data protection regulations</li>
-                                    <li>Secure storage of non-identifiable data points</li>
+                                    <li><strong>Raw Images:</strong> 4 high-quality facial images stored as BLOB data for visual verification and reference</li>
+                                    <li><strong>Facial Embeddings:</strong> AI-generated numerical representations for fast matching</li>
+                                    <li><strong>Database Security:</strong> Protected with application-level access controls and Flask session management</li>
+                                    <li><strong>User Information:</strong> Linked with personal details (name, NIC, email, program) in a secure SQLite database</li>
+                                    <li><strong>Admin Controls:</strong> Only authorized administrators can access and manage stored data</li>
                                 </ul>
+                                <p>All data is stored locally on the server with secure authentication protecting database access.</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="faq-item">
                         <div class="faq-question">
-                            What AI technology does the RegFace system use?
+                            What technology stack does RegFace use?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    The system uses a combination of leading deep learning models optimized for performance and accuracy:
+                                    RegFace is built with modern, reliable technologies optimized for educational institutions:
                                 </p>
                                 <ul>
-                                    <li><strong>Detection:</strong> YOLOv5 (You Only Look Once) for rapid face detection in live video streams with real-time processing capabilities</li>
-                                    <li><strong>Recognition:</strong> A streamlined FaceNet-like architecture for verification, chosen for its unified embedding system that's perfectly suited for comparing live captures against stored database profiles</li>
-                                    <li><strong>Processing:</strong> Optimized TensorFlow backend with OpenCV for efficient image processing</li>
+                                    <li><strong>Backend Framework:</strong> Flask 3.1.2 (Python web framework) for lightweight and efficient web application</li>
+                                    <li><strong>Face Processing:</strong> OpenCV 4.12.0 for image capture, processing, and face detection capabilities</li>
+                                    <li><strong>Database:</strong> SQLite3 for reliable local data storage with automatic table initialization</li>
+                                    <li><strong>Authentication:</strong> Google OAuth 2.0 integration with Flask-Mail for password recovery</li>
+                                    <li><strong>Frontend:</strong> Bootstrap 5.3.3, modern HTML5/CSS3, and JavaScript for responsive interface</li>
+                                    <li><strong>Deployment:</strong> Can run on any Windows system with Python 3.7+ via simple batch scripts</li>
                                 </ul>
+                                <p>The system is designed for easy setup with automated installation scripts (setup.bat) that handle all dependencies.</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="faq-item">
                         <div class="faq-question">
-                            How accurate is the verification system?
+                            How secure is the user authentication system?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    The system's performance is optimized for high security by carefully balancing the "False Acceptance Rate (FAR)" and "False Rejection Rate (FRR)". Our current implementation achieves:
+                                    RegFace implements multiple security layers to protect user accounts and sensitive data:
                                 </p>
                                 <ul>
-                                    <li><strong>Accuracy Rate:</strong> 99.7% under optimal conditions</li>
-                                    <li><strong>Verification Time:</strong> Less than 1 second per attempt</li>
-                                    <li><strong>Security Level:</strong> Enterprise-grade with multiple validation layers</li>
-                                    <li><strong>Reliability:</strong> Designed for high-traffic examination environments</li>
+                                    <li><strong>Dual Authentication:</strong> Support for both email/password and Google OAuth 2.0 login methods</li>
+                                    <li><strong>Session Management:</strong> Flask secure sessions with secret keys to prevent unauthorized access</li>
+                                    <li><strong>Password Recovery:</strong> Email-based reset system with time-limited 6-digit codes (15-minute expiry)</li>
+                                    <li><strong>Admin Portal:</strong> Separate admin authentication system isolated from user accounts</li>
+                                    <li><strong>Database Protection:</strong> SQLite with connection timeouts and thread-safe operations</li>
+                                    <li><strong>Google Integration:</strong> OAuth 2.0 token verification using official Google Auth libraries</li>
                                 </ul>
+                                <p>The system uses Flask-Mail with Gmail SMTP (TLS encryption) for secure password reset communications.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What data is stored in the RegFace database?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
                                 <p>
-                                    By using pre-trained, state-of-the-art models and fine-tuning them with custom datasets, the system achieves high accuracy and reliability in specific exam environments.
+                                    RegFace maintains four main database tables for comprehensive system functionality:
                                 </p>
+                                <ul>
+                                    <li><strong>Users Table:</strong> Candidate registration data including name, NIC, email, program, contact, and 4 facial images (BLOB)</li>
+                                    <li><strong>Accounts Table:</strong> Login credentials with email, phone, password/Google ID, and authentication method</li>
+                                    <li><strong>User Profiles:</strong> Extended profile information including full name, DOB, gender, address, bio, and profile picture</li>
+                                    <li><strong>Password Reset Tokens:</strong> Temporary 6-digit codes with timestamps for secure password recovery</li>
+                                    <li><strong>Feedback Table:</strong> User feedback with ratings, suggestions, role, and submission timestamps</li>
+                                </ul>
+                                <p>All tables are automatically created on first run with proper indexing and foreign key relationships for data integrity.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            How does the face verification process work technically?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    RegFace uses OpenCV-powered face recognition with a streamlined verification workflow:
+                                </p>
+                                <ul>
+                                    <li><strong>Image Capture:</strong> Live webcam/camera feed captured via web browser interface</li>
+                                    <li><strong>Face Detection:</strong> OpenCV Haar Cascade or DNN-based face detection algorithms</li>
+                                    <li><strong>Image Storage:</strong> 4 facial images per candidate stored as binary BLOB in SQLite</li>
+                                    <li><strong>Verification Mode:</strong> Real-time comparison of live capture against stored database images</li>
+                                    <li><strong>Result Display:</strong> Candidate details, match confidence, and verification status shown on dashboard</li>
+                                    <li><strong>Processing Time:</strong> 2-3 seconds average for detection and matching</li>
+                                </ul>
+                                <p>The system is optimized for examination center environments with high-resolution (HD 1280x720 minimum) image requirements.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            What admin features are available in RegFace?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    The admin dashboard provides comprehensive management capabilities:
+                                </p>
+                                <ul>
+                                    <li><strong>User Management:</strong> View all registered candidates with full profile details and facial images</li>
+                                    <li><strong>Analytics:</strong> Track total registrations, active accounts, and profile completion statistics</li>
+                                    <li><strong>Database Management:</strong> Monitor database size, table statistics, and perform maintenance operations</li>
+                                    <li><strong>Feedback System:</strong> Review user feedback with speed/clarity ratings and suggestions</li>
+                                    <li><strong>Security Monitoring:</strong> Track login attempts, active sessions, and suspicious activities</li>
+                                    <li><strong>User Profiles:</strong> Detailed view of individual user data, enrollment status, and verification history</li>
+                                </ul>
+                                <p>Admin access is protected with separate login credentials (admin@regface.com) and isolated session management.</p>
                             </div>
                         </div>
                     </div>
@@ -1336,7 +1703,6 @@
         <div class="container">
             <div class="cta-content">
                 <h2 class="cta-title">Ready to Transform Your Security?</h2>
-                <p class="cta-text">Join hundreds of institutions already using RegFace to secure their examination processes and facilities.</p>
                 <div class="cta-buttons">
                     <a href="/login" class="btn-primary-custom">
                         <i class="fas fa-user-plus me-2"></i>Start Free Trial
@@ -1352,62 +1718,61 @@
     <!-- Footer -->
     <footer class="footer">
         <div class="container">
-            <div class="row">
-                <div class="col-lg-4">
-                    <a href="#" class="footer-brand">
-                        <i class="fas fa-robot"></i>RegFace
-                    </a>
-                    <div class="footer-about">
-                        <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
-                    </div>
-                </div>
-                <div class="col-lg-2">
-                    <div class="footer-links">
-                        <h5>Quick Links</h5>
-                        <ul>
-                            <li><a href="/">Home</a></li>
-                            <li><a href="/about">About</a></li>
-                            <li><a href="/register">Registration</a></li>
-                            <li><a href="/HIW">How It Works</a></li>
-                            <li><a href="/contact">Contact</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    <div class="footer-links">
-                        <h5>Resources</h5>
-                        <ul>
-                            <li><a href="/faq">FAQ</a></li>
-                            <li><a href="#">Documentation</a></li>
-                            <li><a href="#">API Reference</a></li>
-                            <li><a href="#">Privacy Policy</a></li>
-                            <li><a href="#">Terms of Service</a></li>
-                        </ul>
-                    </div>
-                </div>
-                <div class="col-lg-3">
-                    <div class="footer-links">
-                        <h5>Contact Us</h5>
-                        <ul class="footer-contact">
-                            <li>
-                                <i class="fas fa-map-marker-alt"></i>
-                                <span>Sukkur IBA University, Sukkur, Pakistan</span>
-                            </li>
-                            <li>
-                                <i class="fas fa-envelope"></i>
-                                <span>info@regface.com</span>
-                            </li>
-                            <li>
-                                <i class="fas fa-phone"></i>
-                                <span>+92-XXX-XXXXXXX</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
+        <div class="row">
+            <div class="col-lg-4">
+            <a href="#" class="footer-brand">
+                <i class="fas fa-robot"></i>RegFace
+            </a>
+            <div class="footer-about">
+                <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
             </div>
+            <div class="col-lg-2">
+            <div class="footer-links">
+                <h5>Quick Links</h5>
+                <ul>
+                <li><a href="/">Home</a></li>
+                <li><a href="/about">About</a></li>
+                <li><a href="/features">Features</a></li>
+                <li><a href="/HIW">How it Works</a></li>
+                <li><a href="/contact">Contact</a></li>
+                </ul>
+            </div>
+            </div>
+            <div class="col-lg-3">
+            <div class="footer-links">
+                <h5>Resources</h5>
+                <ul>
+                <li><a href="#">Documentation</a></li>
+                <li><a href="/contact">Help Center</a></li>
+                <li><a href="#">Privacy Policy</a></li>
+                <li><a href="#">Terms of Service</a></li>
+                </ul>
+            </div>
+            </div>
+            <div class="col-lg-3">
+            <div class="footer-links">
+                <h5>Contact Us</h5>
+                <ul class="footer-contact">
+                <li>
+                    <i class="fas fa-map-marker-alt"></i>
+                    <span>Sukkur IBA University, Sukkur, Pakistan</span>
+                </li>
+                <li>
+                    <i class="fas fa-envelope"></i>
+                    <span>info@regface.com</span>
+                </li>
+                <li>
+                    <i class="fas fa-phone"></i>
+                    <span>+92-XXX-XXXXXXX</span>
+                </li>
+                </ul>
+            </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari & Sahil Kumar </p>
+        </div>
         </div>
     </footer>
 

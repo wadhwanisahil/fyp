@@ -359,49 +359,7 @@
       transform: translateY(-3px);
     }
 
-    /* Contact Table */
-    .contact-table-container {
-      background: white;
-      border-radius: 15px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      overflow: hidden;
-      margin-top: 30px;
-    }
 
-    .contact-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .contact-table th {
-      background: var(--primary);
-      color: white;
-      padding: 20px;
-      text-align: left;
-      font-weight: 600;
-      font-size: 1.1rem;
-    }
-
-    .contact-table td {
-      padding: 20px;
-      border-bottom: 1px solid #f0f0f0;
-      transition: all 0.3s ease;
-    }
-
-    .contact-table tr:hover td {
-      background: #f8f9fa;
-    }
-
-    .contact-table a {
-      color: var(--secondary);
-      text-decoration: none;
-      transition: all 0.3s ease;
-    }
-
-    .contact-table a:hover {
-      color: var(--primary);
-      text-decoration: underline;
-    }
 
     /* CTA Section */
     .cta-section {
@@ -476,6 +434,7 @@
       font-weight: 700;
       margin-bottom: 20px;
       display: inline-block;
+      color: white !important;
     }
 
     .footer-brand i {
@@ -638,16 +597,7 @@
         font-size: 0.9rem;
       }
       
-      .contact-table {
-        display: block;
-        overflow-x: auto;
-        font-size: 0.9rem;
-      }
 
-      .contact-table th,
-      .contact-table td {
-        padding: 10px 12px;
-      }
     }
 
     @media (max-width: 576px) {
@@ -718,14 +668,7 @@
         font-size: 0.9rem;
       }
 
-      .contact-table {
-        font-size: 0.85rem;
-      }
 
-      .contact-table th,
-      .contact-table td {
-        padding: 8px 10px;
-      }
       
       .cta-title {
         font-size: 1.8rem;
@@ -896,7 +839,7 @@
               <i class="fas fa-door-open"></i>
             </div>
             <h3>Real-Time Verification</h3>
-            <p>AI-powered verification gates provide instant, contactless access using advanced FaceNet architecture with millisecond response times and 99.7% accuracy rate.</p>
+            <p>AI-powered verification gates provide instant, contactless access using advanced FaceNet architecture with millisecond response times and --% accuracy rate.</p>
           </div>
         </div>
       </div>
@@ -926,7 +869,8 @@
               <i class="fas fa-brain"></i>
             </div>
             <h3>AI Architecture</h3>
-            <p>Combines YOLOv5 for fast face detection with FaceNet-like models for high-accuracy recognition and verification.</p>
+            <!-- <p>Combines YOLOv5 for fast face detection with FaceNet-like models for high-accuracy recognition and verification.</p> -->
+            <p>Powered by advanced machine learning algorithms and deep learning models to deliver fast, accurate, and reliable facial recognition capabilities.</p> 
           </div>
         </div>
         <div class="col-lg-4 mb-4">
@@ -935,7 +879,7 @@
               <i class="fas fa-user-shield"></i>
             </div>
             <h3>Privacy First</h3>
-            <p>Stores only numerical facial embeddings, never raw images, ensuring complete biometric data protection and regulatory compliance.</p>
+            <p>All facial data, including raw images and numerical embeddings, is stored securely in our database, ensuring complete biometric data protection and regulatory compliance.</p>
           </div>
         </div>
       </div>
@@ -951,19 +895,19 @@
       </div>
       <div class="team-grid">
         <div class="team-card">
-          <img src="https://images.unsplash.com/photo-1494790108755-2616b612b786?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="Sanjina Kumari" class="team-avatar">
+          <img src="static\images\sanjina.png" alt="Sanjina Kumari" class="team-avatar">
           <h4 class="team-name">Sanjina Kumari</h4>
-          <p class="team-role">Full Stack Developer</p>
+          <p class="team-role">Front End Developer</p>
           <p class="team-id">CMS-ID: 023-22-0243</p>
-          <p class="team-bio">Specialized in frontend development and user experience design with expertise in React and Flask frameworks.</p>
+          <p class="team-bio">Specialized in frontend development and user experience design with expertise in Flask frameworks.</p>
           <div class="team-social">
-            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.linkedin.com/in/sanjina-kumari-70ab21368/" target="blank"><i class="fab fa-linkedin-in"></i></a>
             <a href="#"><i class="fab fa-github"></i></a>
             <a href="#"><i class="fab fa-twitter"></i></a>
           </div>
         </div>
         <div class="team-card">
-          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80" alt="Sahil Kumar" class="team-avatar">
+          <img src="static\images\SahIL.jpg" alt="Sahil Kumar" class="team-avatar">
           <h4 class="team-name">Sahil Kumar</h4>
           <p class="team-role">Team Lead & AI Developer</p>
           <p class="team-id">CMS-ID: 023-22-0242</p>
@@ -975,60 +919,17 @@
           </div>
         </div>
         <div class="team-card">
-          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80" alt="Muhammad Huzaifa" class="team-avatar">
+          <img src="static\images\Huzaifa.jpg" alt="Muhammad Huzaifa" class="team-avatar">
           <h4 class="team-name">Muhammad Huzaifa</h4>
           <p class="team-role">Backend Developer</p>
           <p class="team-id">CMS-ID: 023-22-0232</p>
           <p class="team-bio">Specialized in database architecture and server-side development with expertise in Python and SQL.</p>
           <div class="team-social">
-            <a href="#"><i class="fab fa-linkedin-in"></i></a>
-            <a href="#"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/muhammad-huzaifa-b68518364" target="blank"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://www.github.com/MHuzaifaMemon" target="blank"><i class="fab fa-github"></i></a>
             <a href="#"><i class="fab fa-twitter"></i></a>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Contact Section -->
-  <section class="content-section">
-    <div class="container">
-      <div class="section-title">
-        <h2>Contact Information</h2>
-        <p>Get in touch with our team for inquiries, support, or collaboration opportunities</p>
-      </div>
-      <div class="contact-table-container">
-        <table class="contact-table">
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Contact Number</th>
-              <th>Email Address</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>General Inquiry</strong></td>
-              <td>N/A</td>
-              <td><a href="mailto:regface.team@gmail.com">regface.team@gmail.com</a></td>
-            </tr>
-            <tr>
-              <td>Sanjina Kumari</td>
-              <td>+92-3142416855</td>
-              <td><a href="mailto:sanjinakumari334@gmail.com">sanjinakumari334@gmail.com</a></td>
-            </tr>
-            <tr>
-              <td>Sahil Kumar</td>
-              <td>+92-3023696337</td>
-              <td><a href="mailto:sahilkumar@gmail.com">sahilkumar@gmail.com</a></td>
-            </tr>
-            <tr>
-              <td>Muhammad Huzaifa</td>
-              <td>+92-3147780058</td>
-              <td><a href="mailto:MuhammadHuzaifa@gmail.com">MuhammadHuzaifa@gmail.com</a></td>
-            </tr>
-          </tbody>
-        </table>
       </div>
     </div>
   </section>
@@ -1038,7 +939,6 @@
     <div class="container">
       <div class="cta-content">
         <h2 class="cta-title">Ready to Get Started?</h2>
-        <p class="cta-text">Join the institutions already transforming their security with RegFace's advanced facial recognition technology.</p>
         <a href="/register" class="btn-register">
           <i class="fas fa-user-plus me-2"></i>Start Registration
         </a>
@@ -1051,7 +951,7 @@
     <div class="container">
       <div class="row">
         <div class="col-lg-4">
-          <a href="/" class="footer-brand">
+          <a href="#" class="footer-brand">
             <i class="fas fa-robot"></i>RegFace
           </a>
           <div class="footer-about">
@@ -1064,8 +964,8 @@
             <ul>
               <li><a href="/">Home</a></li>
               <li><a href="/about">About</a></li>
-              <li><a href="/register">Registration</a></li>
-              <li><a href="/faq">FAQ</a></li>
+              <li><a href="/features">Features</a></li>
+              <li><a href="/HIW">How it Works</a></li>
               <li><a href="/contact">Contact</a></li>
             </ul>
           </div>
@@ -1075,8 +975,7 @@
             <h5>Resources</h5>
             <ul>
               <li><a href="#">Documentation</a></li>
-              <li><a href="#">API Reference</a></li>
-              <li><a href="#">Help Center</a></li>
+              <li><a href="/contact">Help Center</a></li>
               <li><a href="#">Privacy Policy</a></li>
               <li><a href="#">Terms of Service</a></li>
             </ul>
@@ -1103,7 +1002,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari & Sahil Kumar </p>
       </div>
     </div>
   </footer>

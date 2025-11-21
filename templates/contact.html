@@ -572,6 +572,7 @@
       font-weight: 700;
       margin-bottom: 20px;
       display: inline-block;
+      color: white !important;
     }
 
     .footer-brand i {
@@ -936,20 +937,20 @@
         <!-- Contact Form -->
         <div class="contact-form">
           <h3 class="mb-4" style="color: var(--primary);">Send us a Message</h3>
-          <form action="mailto:regface.support@gmail.com" method="post" enctype="text/plain">
+          <form id="contactForm">
             <div class="form-group">
               <label class="form-label">Your Name</label>
-              <input type="text" name="name" class="form-control" placeholder="Enter your full name" required>
+              <input type="text" name="name" id="name" class="form-control" placeholder="Enter your full name" required>
             </div>
             
             <div class="form-group">
               <label class="form-label">Email Address</label>
-              <input type="email" name="email" class="form-control" placeholder="Enter your email address" required>
+              <input type="email" name="email" id="email" class="form-control" placeholder="Enter your email address" required>
             </div>
             
             <div class="form-group">
               <label class="form-label">Subject</label>
-              <select name="subject" class="form-control" required>
+              <select name="subject" id="subject" class="form-control" required>
                 <option value="">Select an issue type</option>
                 <option value="Technical Issue">Technical Issue</option>
                 <option value="Registration Problem">Registration Problem</option>
@@ -962,10 +963,10 @@
             
             <div class="form-group">
               <label class="form-label">Message</label>
-              <textarea name="message" class="form-control" rows="6" placeholder="Describe your issue in detail..." required></textarea>
+              <textarea name="message" id="message" class="form-control" rows="6" placeholder="Describe your issue in detail..." required></textarea>
             </div>
             
-            <button type="submit" class="btn-submit">
+            <button type="submit" class="btn-submit" id="submitBtn">
               <i class="fas fa-paper-plane me-2"></i>Send Message
             </button>
           </form>
@@ -981,7 +982,7 @@
             </div>
             <div class="contact-details">
               <h4>Email Support</h4>
-              <p>regface.support@gmail.com</p>
+              <p>memonhuzaifa740@gmail.com</p>
               <small>We typically respond within 24 hours</small>
             </div>
           </div>
@@ -997,16 +998,7 @@
             </div>
           </div>
 
-          <div class="contact-method">
-            <div class="contact-icon">
-              <i class="fas fa-comments"></i>
-            </div>
-            <div class="contact-details">
-              <h4>Live Chat</h4>
-              <p>Available on website</p>
-              <small>Instant support during office hours</small>
-            </div>
-          </div>
+          
 
           <div class="contact-method">
             <div class="contact-icon">
@@ -1019,86 +1011,18 @@
             </div>
           </div>
 
-          <div class="support-hours">
-            <h5><i class="fas fa-clock me-2"></i>Support Hours</h5>
-            <p class="mb-1"><strong>Monday - Friday:</strong> 9:00 AM - 6:00 PM</p>
-            <p class="mb-1"><strong>Saturday:</strong> 10:00 AM - 2:00 PM</p>
-            <p class="mb-0"><strong>Sunday:</strong> Closed</p>
-          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Map Section -->
-  <section class="map-section">
-    <div class="container">
-      <div class="section-title">
-        <h2>Find Us</h2>
-        <p>Visit our office at Sukkur IBA University</p>
-      </div>
-      <div class="map-container">
-        <iframe 
-          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3477.9999999999995!2d68.8487!3d27.7139!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3935a5d0632b3b7d%3A0x1c4e1e9b0c9b0c9b!2sSukkur%20IBA%20University!5e0!3m2!1sen!2s!4v1620000000000!5m2!1sen!2s" 
-          width="100%" 
-          height="100%" 
-          style="border:0;" 
-          allowfullscreen="" 
-          loading="lazy">
-        </iframe>
-      </div>
-    </div>
-  </section>
-
-  <!-- FAQ Preview -->
-  <section class="faq-preview">
-    <div class="container">
-      <div class="section-title">
-        <h2>Common Questions</h2>
-        <p>Quick answers to frequently asked questions</p>
-      </div>
-      <div class="row">
-        <div class="col-lg-6">
-          <div class="faq-item">
-            <div class="faq-question">
-              How long does support response take?
-              <span class="icon">&#9660;</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-content">
-                <p>We typically respond to all support queries within 24 hours during business days. For urgent issues, please use our phone support during business hours.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-6">
-          <div class="faq-item">
-            <div class="faq-question">
-              Do you provide technical documentation?
-              <span class="icon">&#9660;</span>
-            </div>
-            <div class="faq-answer">
-              <div class="faq-answer-content">
-                <p>Yes, we provide comprehensive technical documentation, API references, and integration guides for all our products. Contact us for access to these resources.</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="text-center mt-4">
-        <a href="/HIW" class="btn-primary-custom">
-          <i class="fas fa-question-circle me-2"></i>View All FAQs
-        </a>
-      </div>
-    </div>
-  </section>
+  
 
   <!-- CTA Section -->
   <section class="cta-section">
     <div class="container">
       <div class="cta-content">
         <h2 class="cta-title">Ready to Get Started?</h2>
-        <p class="cta-text">Join hundreds of institutions already using RegFace to secure their examination processes and facilities.</p>
         <div class="cta-buttons">
           <a href="/register" class="btn-primary-custom">
             <i class="fas fa-user-plus me-2"></i>Start Free Trial
@@ -1129,8 +1053,8 @@
             <ul>
               <li><a href="/">Home</a></li>
               <li><a href="/about">About</a></li>
-              <li><a href="/register">Registration</a></li>
-              <li><a href="/HIW">How It Works</a></li>
+              <li><a href="/features">Features</a></li>
+              <li><a href="/HIW">How it Works</a></li>
               <li><a href="/contact">Contact</a></li>
             </ul>
           </div>
@@ -1139,9 +1063,8 @@
           <div class="footer-links">
             <h5>Resources</h5>
             <ul>
-              <li><a href="/faq">FAQ</a></li>
               <li><a href="#">Documentation</a></li>
-              <li><a href="#">API Reference</a></li>
+              <li><a href="/contact">Help Center</a></li>
               <li><a href="#">Privacy Policy</a></li>
               <li><a href="#">Terms of Service</a></li>
             </ul>
@@ -1168,10 +1091,11 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari & Sahil Kumar </p>
       </div>
     </div>
   </footer>
+
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
@@ -1232,30 +1156,77 @@
     });
 
     // Form submission handling
-    document.querySelector('form').addEventListener('submit', function(e) {
+    document.getElementById('contactForm').addEventListener('submit', async function(e) {
       e.preventDefault();
-      const submitBtn = this.querySelector('.btn-submit');
+      
+      const submitBtn = document.getElementById('submitBtn');
       const originalText = submitBtn.innerHTML;
+      
+      // Get form data
+      const formData = new FormData(this);
       
       // Show loading state
       submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Sending...';
       submitBtn.disabled = true;
       
-      // Simulate form submission
-      setTimeout(() => {
-        submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Message Sent!';
-        submitBtn.style.background = 'var(--success)';
-        submitBtn.style.borderColor = 'var(--success)';
+      try {
+        // Submit form via AJAX
+        const response = await fetch('/contact', {
+          method: 'POST',
+          body: formData
+        });
         
-        // Reset form after success
+        const result = await response.json();
+        
+        if (result.success) {
+          // Success state
+          submitBtn.innerHTML = '<i class="fas fa-check me-2"></i>Message Sent!';
+          submitBtn.style.background = 'var(--success)';
+          submitBtn.style.borderColor = 'var(--success)';
+          
+          // Show success message
+          alert(result.message);
+          
+          // Reset form after success
+          setTimeout(() => {
+            this.reset();
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            submitBtn.style.background = '';
+            submitBtn.style.borderColor = '';
+          }, 2000);
+        } else {
+          // Error state
+          submitBtn.innerHTML = '<i class="fas fa-times me-2"></i>Failed';
+          submitBtn.style.background = 'var(--accent)';
+          submitBtn.style.borderColor = 'var(--accent)';
+          
+          alert(result.message || 'Failed to send message. Please try again.');
+          
+          // Reset button after error
+          setTimeout(() => {
+            submitBtn.innerHTML = originalText;
+            submitBtn.disabled = false;
+            submitBtn.style.background = '';
+            submitBtn.style.borderColor = '';
+          }, 2000);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        submitBtn.innerHTML = '<i class="fas fa-times me-2"></i>Failed';
+        submitBtn.style.background = 'var(--accent)';
+        submitBtn.style.borderColor = 'var(--accent)';
+        
+        alert('An error occurred. Please try again or contact us directly at memonhuzaifa740@gmail.com');
+        
+        // Reset button after error
         setTimeout(() => {
-          this.reset();
           submitBtn.innerHTML = originalText;
           submitBtn.disabled = false;
           submitBtn.style.background = '';
           submitBtn.style.borderColor = '';
         }, 2000);
-      }, 1500);
+      }
     });
   </script>
 </body>

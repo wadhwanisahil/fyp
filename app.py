@@ -182,9 +182,79 @@ def hiw():
     """How It Works page"""
     return render_template('HIW.html')
 
-@app.route('/contact')
+@app.route('/contact', methods=['GET', 'POST'])
 def contact():
     """Contact page"""
+    if request.method == 'POST':
+        try:
+            # Get form data
+            name = request.form.get('name', '').strip()
+            email = request.form.get('email', '').strip()
+            subject = request.form.get('subject', '').strip()
+            message = request.form.get('message', '').strip()
+            
+            # Validate required fields
+            if not all([name, email, subject, message]):
+                return jsonify({'success': False, 'message': 'All fields are required.'}), 400
+            
+            # Send email to support
+            try:
+                msg = Message(
+                    subject=f'Contact Form: {subject}',
+                    recipients=['memonhuzaifa740@gmail.com'],
+                    html=f'''
+                    <html>
+                        <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                            <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                <h2 style="color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px;">
+                                    <span style="color: #3498db;">RegFace</span> Contact Form Submission
+                                </h2>
+                                <div style="margin: 20px 0;">
+                                    <p style="color: #555; font-size: 16px; margin: 10px 0;">
+                                        <strong style="color: #2c3e50;">From:</strong> {name}
+                                    </p>
+                                    <p style="color: #555; font-size: 16px; margin: 10px 0;">
+                                        <strong style="color: #2c3e50;">Email:</strong> {email}
+                                    </p>
+                                    <p style="color: #555; font-size: 16px; margin: 10px 0;">
+                                        <strong style="color: #2c3e50;">Subject:</strong> {subject}
+                                    </p>
+                                </div>
+                                <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #3498db; margin: 20px 0;">
+                                    <p style="color: #2c3e50; font-size: 14px; margin: 0 0 10px 0;"><strong>Message:</strong></p>
+                                    <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 0;">{message}</p>
+                                </div>
+                                <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                                <p style="color: #999; font-size: 12px; text-align: center; margin: 0;">
+                                    This message was sent from the RegFace contact form.<br>
+                                    Reply directly to {email} to respond to the sender.
+                                </p>
+                            </div>
+                        </body>
+                    </html>
+                    '''
+                )
+                mail.send(msg)
+                
+                return jsonify({
+                    'success': True, 
+                    'message': 'Thank you for contacting us! Your message has been sent successfully. We\'ll get back to you within 24 hours.'
+                }), 200
+                
+            except Exception as e:
+                print(f"Error sending contact email: {e}")
+                return jsonify({
+                    'success': False, 
+                    'message': 'Sorry, there was an error sending your message. Please try again or contact us directly at memonhuzaifa740@gmail.com.'
+                }), 500
+                
+        except Exception as e:
+            print(f"Contact form error: {e}")
+            return jsonify({
+                'success': False, 
+                'message': 'An error occurred. Please try again.'
+            }), 500
+    
     return render_template('contact.html')
 
 @app.route('/help')
@@ -521,11 +591,13 @@ def admin_dashboard():
         recent_accounts = cur.fetchall()
     
     return render_template('admin_dashboard.html',
-                          total_registrations=total_registrations,
+                          total_registrations=total_registrations,           
                           total_accounts=total_accounts,
                           users=users,
                           recent_registrations=recent_registrations,
                           recent_accounts=recent_accounts)
+
+
 @app.route('/admin_users')
 def admin_users():
     """Admin user management page"""

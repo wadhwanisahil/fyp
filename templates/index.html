@@ -392,17 +392,19 @@
       justify-content: space-between;
       position: relative;
       margin-top: 50px;
+      gap: 20px;
     }
 
     .process-steps::before {
       content: '';
       position: absolute;
-      top: 40px;
+      top: 50px;
       left: 10%;
       right: 10%;
-      height: 3px;
-      background: #e9ecef;
+      height: 4px;
+      background: linear-gradient(90deg, #e9ecef 0%, var(--secondary) 100%);
       z-index: 1;
+      border-radius: 10px;
     }
 
     .step {
@@ -410,98 +412,113 @@
       position: relative;
       z-index: 2;
       flex: 1;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      padding: 30px 20px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 20px;
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+      border: 2px solid transparent;
+    }
+
+    .step:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 15px 40px rgba(52, 152, 219, 0.2);
+      border-color: var(--secondary);
+      background: linear-gradient(135deg, #ffffff 0%, #eef6fc 100%);
     }
 
     .step-number {
-      width: 80px;
-      height: 80px;
-      background: var(--secondary);
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, var(--secondary) 0%, #2980b9 100%);
       color: white;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.8rem;
+      font-size: 2.2rem;
       font-weight: 700;
-      margin: 0 auto 20px;
-      box-shadow: 0 10px 20px rgba(52, 152, 219, 0.3);
+      margin: 0 auto 25px;
+      box-shadow: 0 10px 30px rgba(52, 152, 219, 0.4);
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      border: 4px solid white;
+    }
+
+    .step-number::before {
+      content: '';
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px solid var(--secondary);
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+
+    .step-number::after {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), #2980b9);
+      opacity: 0;
+      z-index: -1;
+      transition: all 0.4s ease;
+    }
+
+    .step:hover .step-number::before {
+      opacity: 1;
+      inset: -12px;
+    }
+
+    .step:hover .step-number::after {
+      opacity: 0.2;
+      inset: -8px;
     }
 
     .step h4 {
-      font-size: 1.3rem;
-      font-weight: 600;
-      margin-bottom: 10px;
+      font-size: 1.4rem;
+      font-weight: 700;
+      margin-bottom: 12px;
       color: var(--primary);
+      transition: all 0.3s ease;
+      position: relative;
+      display: inline-block;
+    }
+
+    .step h4::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--secondary), var(--primary));
+      transition: width 0.3s ease;
+      border-radius: 10px;
+    }
+
+    .step:hover h4::after {
+      width: 80%;
+    }
+
+    .step:hover h4 {
+      color: var(--secondary);
     }
 
     .step p {
       color: #666;
       max-width: 250px;
       margin: 0 auto;
+      line-height: 1.6;
+      font-size: 0.95rem;
+      transition: all 0.3s ease;
     }
 
-    /* Testimonials */
-    .testimonials {
-      background: #f8f9fa;
-      padding: 100px 0;
-    }
-
-    .testimonial-card {
-      background: white;
-      border-radius: 15px;
-      padding: 30px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      margin: 15px;
-      position: relative;
-    }
-
-    .testimonial-card::before {
-      content: '"';
-      position: absolute;
-      top: 20px;
-      right: 30px;
-      font-size: 5rem;
-      color: #f0f0f0;
-      font-family: Georgia, serif;
-      line-height: 1;
-    }
-
-    .testimonial-text {
-      font-style: italic;
-      margin-bottom: 20px;
-      color: #555;
-      line-height: 1.7;
-    }
-
-    .testimonial-author {
-      display: flex;
-      align-items: center;
-    }
-
-    .author-avatar {
-      width: 50px;
-      height: 50px;
-      border-radius: 50%;
-      overflow: hidden;
-      margin-right: 15px;
-    }
-
-    .author-avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .author-info h5 {
-      margin: 0;
-      font-weight: 600;
-      color: var(--primary);
-    }
-
-    .author-info p {
-      margin: 0;
-      font-size: 0.9rem;
-      color: #666;
+    .step:hover p {
+      color: #333;
     }
 
     /* CTA Section */
@@ -544,6 +561,10 @@
       opacity: 0.9;
     }
 
+    .cta-content .cta-buttons {
+      justify-content: center;
+    }
+
     /* Footer */
     .footer {
       background: var(--primary);
@@ -556,6 +577,7 @@
       font-weight: 700;
       margin-bottom: 20px;
       display: inline-block;
+      color: white !important;
     }
 
     .footer-brand i {
@@ -736,10 +758,6 @@
         font-size: 0.95rem;
       }
 
-      .testimonial-card {
-        padding: 25px;
-      }
-
       .feature-card h3 {
         font-size: 1.3rem;
       }
@@ -819,18 +837,6 @@
 
       .step p {
         font-size: 0.9rem;
-      }
-
-      .testimonial-text {
-        font-size: 0.95rem;
-      }
-
-      .author-info h5 {
-        font-size: 0.95rem;
-      }
-
-      .author-info p {
-        font-size: 0.85rem;
       }
       
       .cta-title {
@@ -915,7 +921,7 @@
             <span class="hero-badge">
               <i class="fas fa-shield-alt me-2"></i>Secure & Accurate
             </span>
-            <h1 class="hero-title">AI-Powered Face Recognition for Secure Access</h1>
+            <h1 class="hero-title">An AI Based Facial Recognition System for Automated Entry in Testing Centers</h1>
             <p class="hero-subtitle">Revolutionizing security and efficiency in examination centers with cutting-edge facial recognition technology that ensures --% accuracy.</p>
             <div class="cta-buttons">
               <a href="/login" class="btn-primary-custom">
@@ -995,21 +1001,7 @@
             <i class="fas fa-database"></i>
           </div>
           <h3>Secure Data Storage</h3>
-          <p>We store only numerical facial embeddings, never raw images, ensuring complete biometric data protection and privacy compliance.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <i class="fas fa-mobile-alt"></i>
-          </div>
-          <h3>Easy Integration</h3>
-          <p>Seamlessly integrate with existing examination systems through our comprehensive API and user-friendly admin dashboard.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <i class="fas fa-chart-line"></i>
-          </div>
-          <h3>Advanced Analytics</h3>
-          <p>Gain valuable insights with detailed reports on verification attempts, success rates, and system performance metrics.</p>
+          <p>All facial data, including raw images and numerical embeddings, is stored securely in our database, ensuring complete biometric data protection and regulatory compliance.</p>
         </div>
         <div class="feature-card">
           <div class="feature-icon">
@@ -1064,66 +1056,11 @@
     </div>
   </section>
 
-  <!-- Testimonials -->
-  <section class="testimonials">
-    <div class="container">
-      <div class="section-title">
-        <h2>What Our Clients Say</h2>
-        <p>Hear from institutions that have transformed their security with RegFace.</p>
-      </div>
-      <div class="row">
-        <div class="col-lg-4">
-          <div class="testimonial-card">
-            <p class="testimonial-text">"RegFace has revolutionized how we manage examination security. The system is incredibly accurate and has significantly reduced verification times."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">
-                <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="John Smith">
-              </div>
-              <div class="author-info">
-                <h5>John Smith</h5>
-                <p>Exam Center Director</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="testimonial-card">
-            <p class="testimonial-text">"Implementation was seamless, and the support team was exceptional. Our candidates appreciate the quick and contactless verification process."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">
-                <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah Johnson">
-              </div>
-              <div class="author-info">
-                <h5>Sarah Johnson</h5>
-                <p>University Administrator</p>
-              </div>
-            </div>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="testimonial-card">
-            <p class="testimonial-text">"The privacy-focused design gave us confidence that we're protecting candidate data while maintaining the highest security standards."</p>
-            <div class="testimonial-author">
-              <div class="author-avatar">
-                <img src="https://randomuser.me/api/portraits/men/67.jpg" alt="Michael Brown">
-              </div>
-              <div class="author-info">
-                <h5>Michael Brown</h5>
-                <p>IT Security Manager</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <!-- CTA Section -->
   <section class="cta-section">
     <div class="container">
       <div class="cta-content">
         <h2 class="cta-title">Ready to Transform Your Security?</h2>
-        <p class="cta-text">Join hundreds of institutions already using RegFace to secure their examination processes and facilities.</p>
         <div class="cta-buttons">
           <a href="/login" class="btn-primary-custom">
             <i class="fas fa-user-plus me-2"></i>Start Free Trial
@@ -1152,11 +1089,11 @@
           <div class="footer-links">
             <h5>Quick Links</h5>
             <ul>
-              <li><a href="#">Home</a></li>
-              <li><a href="#">About</a></li>
-              <li><a href="#">Features</a></li>
-              <li><a href="#">Pricing</a></li>
-              <li><a href="#">Contact</a></li>
+              <li><a href="/">Home</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/features">Features</a></li>
+              <li><a href="/HIW">How it Works</a></li>
+              <li><a href="/contact">Contact</a></li>
             </ul>
           </div>
         </div>
@@ -1165,8 +1102,7 @@
             <h5>Resources</h5>
             <ul>
               <li><a href="#">Documentation</a></li>
-              <li><a href="#">API Reference</a></li>
-              <li><a href="#">Help Center</a></li>
+              <li><a href="/contact">Help Center</a></li>
               <li><a href="#">Privacy Policy</a></li>
               <li><a href="#">Terms of Service</a></li>
             </ul>
@@ -1193,7 +1129,7 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <p>&copy; 2025 RegFace. All rights reserved. Developed by Sanjina Kumari, Sahil Kumar & Muhammad Huzaifa</p>
+        <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari & Sahil Kumar </p>
       </div>
     </div>
   </footer>
@@ -1212,7 +1148,7 @@
 
     // Animation on scroll
     function animateOnScroll() {
-      const elements = document.querySelectorAll('.feature-card, .step, .testimonial-card');
+      const elements = document.querySelectorAll('.feature-card, .step');
       
       elements.forEach(element => {
         const elementTop = element.getBoundingClientRect().top;
@@ -1227,7 +1163,7 @@
 
     // Initialize animation states
     document.addEventListener('DOMContentLoaded', function() {
-      const elements = document.querySelectorAll('.feature-card, .step, .testimonial-card');
+      const elements = document.querySelectorAll('.feature-card, .step');
       elements.forEach(element => {
         element.style.opacity = '0';
         element.style.transform = 'translateY(30px)';

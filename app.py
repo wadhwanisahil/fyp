@@ -408,6 +408,7 @@ def google_login():
             
             if not user:
                 # Create new account with Google auth (no password required for Google login)
+                is_new_account = True
                 if 'google_id' in columns and 'auth_method' in columns:
                     cur.execute('''INSERT INTO accounts (email, phone, password, google_id, auth_method) 
                                   VALUES (?, ?, ?, ?, ?)''', (email, None, None, google_id, 'google'))
@@ -416,6 +417,51 @@ def google_login():
                     cur.execute('''INSERT INTO accounts (email, phone, password) 
                                   VALUES (?, ?, ?)''', (email, None, 'google_auth_' + google_id[:10]))
                 conn.commit()
+                
+                # Send welcome email for new Google account
+                try:
+                    msg = Message(
+                        subject='Welcome to RegFace!',
+                        recipients=[email],
+                        html=f'''
+                        <html>
+                            <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                                <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                    <h2 style="color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px;">
+                                        Welcome to <span style="color: #3498db;">RegFace</span>!
+                                    </h2>
+                                    <p style="color: #555; font-size: 16px; margin-top: 20px;">Hi {name},</p>
+                                    <p style="color: #555; font-size: 16px;">
+                                        Your account has been successfully created using Google Sign-In. Welcome aboard!
+                                    </p>
+                                    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #3498db; margin: 20px 0;">
+                                        <h3 style="color: #3498db; margin-top: 0;">✓ Account Created</h3>
+                                        <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Email:</strong> {email}</p>
+                                        <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Sign-in Method:</strong> Google OAuth</p>
+                                    </div>
+                                    <p style="color: #555; font-size: 16px;">
+                                        You can now access all RegFace services. To complete your experience, please enroll your facial recognition data.
+                                    </p>
+                                    <div style="text-align: center; margin: 30px 0;">
+                                        <a href="http://localhost:5000/user_dashboard" style="display: inline-block; background-color: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                            Go to Dashboard
+                                        </a>
+                                    </div>
+                                    <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                                    <p style="color: #999; font-size: 12px; text-align: center;">
+                                        Thank you for choosing RegFace!<br>
+                                        This is an automated message. Please do not reply.<br>
+                                        Need help? Contact us at <a href="mailto:regface4@gmail.com" style="color: #3498db;">regface4@gmail.com</a>
+                                    </p>
+                                </div>
+                            </body>
+                        </html>
+                        '''
+                    )
+                    mail.send(msg)
+                    print(f"Welcome email sent to {email} (Google Sign-in)")
+                except Exception as email_error:
+                    print(f"Error sending welcome email: {email_error}")
             else:
                 # Update google_id if columns exist and not set
                 if 'google_id' in columns and 'auth_method' in columns:
@@ -488,7 +534,57 @@ def register_account():
                        (email, phone, password))
             conn.commit()
         
-        flash('Account created successfully! Please login.', 'success')
+        # Send welcome email for new manual registration
+        try:
+            msg = Message(
+                subject='Welcome to RegFace!',
+                recipients=[email],
+                html=f'''
+                <html>
+                    <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                        <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h2 style="color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px;">
+                                Welcome to <span style="color: #3498db;">RegFace</span>!
+                            </h2>
+                            <p style="color: #555; font-size: 16px; margin-top: 20px;">Hello,</p>
+                            <p style="color: #555; font-size: 16px;">
+                                Your account has been successfully created! Welcome to RegFace - your advanced facial recognition platform.
+                            </p>
+                            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #27ae60; margin: 20px 0;">
+                                <h3 style="color: #27ae60; margin-top: 0;">✓ Account Created Successfully</h3>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Email:</strong> {email}</p>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Phone:</strong> {phone}</p>
+                            </div>
+                            <p style="color: #555; font-size: 16px;">
+                                You can now log in and start using RegFace services. Don't forget to complete your facial recognition enrollment to access all features!
+                            </p>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="http://localhost:5000/login" style="display: inline-block; background-color: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    Login Now
+                                </a>
+                            </div>
+                            <div style="background-color: #fff3cd; padding: 15px; border-radius: 5px; border-left: 4px solid #f39c12; margin: 20px 0;">
+                                <p style="color: #856404; font-size: 14px; margin: 0;">
+                                    <strong>🔒 Security Tip:</strong> Keep your login credentials secure and never share them with anyone.
+                                </p>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                            <p style="color: #999; font-size: 12px; text-align: center;">
+                                Thank you for choosing RegFace!<br>
+                                This is an automated message. Please do not reply.<br>
+                                Need help? Contact us at <a href="mailto:regface4@gmail.com" style="color: #3498db;">regface4@gmail.com</a>
+                            </p>
+                        </div>
+                    </body>
+                </html>
+                '''
+            )
+            mail.send(msg)
+            print(f"Welcome email sent to {email}")
+        except Exception as email_error:
+            print(f"Error sending welcome email: {email_error}")
+        
+        flash('Account created successfully! Please check your email and login.', 'success')
         return redirect(url_for('login'))
     
     return render_template('register_account.html')
@@ -923,7 +1019,59 @@ def submit_registration():
                         image1_binary, image2_binary, image3_binary, image4_binary))
             conn.commit()
         
-        flash('Registration completed successfully! Your face data has been enrolled.', 'success')
+        # Send confirmation email
+        try:
+            msg = Message(
+                subject='RegFace - Registration Successful',
+                recipients=[email],
+                html=f'''
+                <html>
+                    <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                        <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h2 style="color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px;">
+                                <span style="color: #3498db;">RegFace</span> Registration Confirmation
+                            </h2>
+                            <p style="color: #555; font-size: 16px; margin-top: 20px;">Dear {name} {lastname},</p>
+                            <p style="color: #555; font-size: 16px;">
+                                Congratulations! Your registration with RegFace has been completed successfully.
+                            </p>
+                            <div style="background-color: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #27ae60; margin: 20px 0;">
+                                <h3 style="color: #27ae60; margin-top: 0;">✓ Registration Details</h3>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Name:</strong> {name} {lastname}</p>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>NIC:</strong> {nic}</p>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Email:</strong> {email}</p>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Program:</strong> {program}</p>
+                                <p style="color: #555; font-size: 14px; margin: 5px 0;"><strong>Contact:</strong> {contact}</p>
+                            </div>
+                            <p style="color: #555; font-size: 16px;">
+                                Your facial recognition data has been securely enrolled in our system. You can now use our face recognition services.
+                            </p>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="http://localhost:5000/user_dashboard" style="display: inline-block; background-color: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    Go to Dashboard
+                                </a>
+                            </div>
+                            <p style="color: #555; font-size: 14px;">
+                                If you have any questions or need assistance, please don't hesitate to contact our support team.
+                            </p>
+                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                            <p style="color: #999; font-size: 12px; text-align: center;">
+                                Thank you for choosing RegFace!<br>
+                                This is an automated message from RegFace. Please do not reply to this email.<br>
+                                For support, contact us at <a href="mailto:regface4@gmail.com" style="color: #3498db;">regface4@gmail.com</a>
+                            </p>
+                        </div>
+                    </body>
+                </html>
+                '''
+            )
+            mail.send(msg)
+            print(f"Confirmation email sent to {email}")
+        except Exception as email_error:
+            print(f"Error sending confirmation email: {email_error}")
+            # Don't fail the registration if email fails
+        
+        flash('Registration completed successfully! Your face data has been enrolled. A confirmation email has been sent.', 'success')
         return redirect(url_for('user_dashboard'))
         
     except Exception as e:

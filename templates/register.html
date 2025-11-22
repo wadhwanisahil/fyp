@@ -1434,33 +1434,131 @@
             }, 100); // Check every 100ms
         }
 
-        function captureImageAuto() {
+        async function captureImageAuto() {
             const video = document.getElementById('video');
             const canvas = document.getElementById('canvas');
             const context = canvas.getContext('2d');
 
-            canvas.width = video.videoWidth;
-            canvas.height = video.videoHeight;
-            context.drawImage(video, 0, 0);
+            try {
+                // Detect face again to get exact position for cropping
+                const predictions = await faceDetectionModel.estimateFaces(video, false);
+                
+                if (predictions.length > 0) {
+                    const face = predictions[0];
+                    
+                    // Get face bounding box
+                    const faceBox = {
+                        x: face.topLeft[0],
+                        y: face.topLeft[1],
+                        width: face.bottomRight[0] - face.topLeft[0],
+                        height: face.bottomRight[1] - face.topLeft[1]
+                    };
 
-            const imageData = canvas.toDataURL('image/jpeg');
-            
-            capturedImagesCount++;
-            
-            // Store image data
-            document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
-            
-            // Display captured image with direction label
-            const capturedImages = document.getElementById('capturedImages');
-            const imageDiv = document.createElement('div');
-            imageDiv.className = 'captured-image';
-            const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
-                                  captureSequence[currentCaptureIndex].slice(1);
-            imageDiv.innerHTML = `
-                <img src="${imageData}" alt="Captured ${capturedImagesCount}">
-                <div class="image-label">${directionLabel}</div>
-            `;
-            capturedImages.appendChild(imageDiv);
+                    // Calculate padding for professional headshot look (40% padding on each side)
+                    // This ensures we capture face plus some context without excessive zoom
+                    const paddingPercent = 0.4;
+                    const paddingX = faceBox.width * paddingPercent;
+                    const paddingY = faceBox.height * paddingPercent;
+
+                    // Calculate crop region with padding
+                    let cropX = Math.max(0, faceBox.x - paddingX);
+                    let cropY = Math.max(0, faceBox.y - paddingY);
+                    let cropWidth = Math.min(video.videoWidth - cropX, faceBox.width + (paddingX * 2));
+                    let cropHeight = Math.min(video.videoHeight - cropY, faceBox.height + (paddingY * 2));
+
+                    // Make it square for consistent professional headshots
+                    const size = Math.max(cropWidth, cropHeight);
+                    
+                    // Center the square crop around the face
+                    const faceCenterX = faceBox.x + faceBox.width / 2;
+                    const faceCenterY = faceBox.y + faceBox.height / 2;
+                    
+                    cropX = Math.max(0, faceCenterX - size / 2);
+                    cropY = Math.max(0, faceCenterY - size / 2);
+                    
+                    // Ensure crop doesn't exceed video boundaries
+                    if (cropX + size > video.videoWidth) {
+                        cropX = video.videoWidth - size;
+                    }
+                    if (cropY + size > video.videoHeight) {
+                        cropY = video.videoHeight - size;
+                    }
+
+                    // Set canvas to store high-quality square face image
+                    const outputSize = 512; // High quality output
+                    canvas.width = outputSize;
+                    canvas.height = outputSize;
+
+                    // Draw the cropped face region to canvas
+                    context.drawImage(
+                        video,
+                        cropX, cropY, size, size,  // Source rectangle (from video)
+                        0, 0, outputSize, outputSize  // Destination rectangle (on canvas)
+                    );
+
+                    const imageData = canvas.toDataURL('image/jpeg', 0.95); // High quality JPEG
+                    
+                    capturedImagesCount++;
+                    
+                    // Store image data
+                    document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
+                    
+                    // Display captured image with direction label
+                    const capturedImages = document.getElementById('capturedImages');
+                    const imageDiv = document.createElement('div');
+                    imageDiv.className = 'captured-image';
+                    const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
+                                          captureSequence[currentCaptureIndex].slice(1);
+                    imageDiv.innerHTML = `
+                        <img src="${imageData}" alt="Captured ${capturedImagesCount}">
+                        <div class="image-label">${directionLabel}</div>
+                    `;
+                    capturedImages.appendChild(imageDiv);
+                    
+                } else {
+                    // Fallback: if face detection fails during capture, use full frame
+                    console.warn('Face not detected during capture, using full frame');
+                    canvas.width = video.videoWidth;
+                    canvas.height = video.videoHeight;
+                    context.drawImage(video, 0, 0);
+                    
+                    const imageData = canvas.toDataURL('image/jpeg', 0.95);
+                    capturedImagesCount++;
+                    document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
+                    
+                    const capturedImages = document.getElementById('capturedImages');
+                    const imageDiv = document.createElement('div');
+                    imageDiv.className = 'captured-image';
+                    const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
+                                          captureSequence[currentCaptureIndex].slice(1);
+                    imageDiv.innerHTML = `
+                        <img src="${imageData}" alt="Captured ${capturedImagesCount}">
+                        <div class="image-label">${directionLabel}</div>
+                    `;
+                    capturedImages.appendChild(imageDiv);
+                }
+            } catch (error) {
+                console.error('Error during face capture:', error);
+                // Fallback to full frame capture
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0);
+                
+                const imageData = canvas.toDataURL('image/jpeg', 0.95);
+                capturedImagesCount++;
+                document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
+                
+                const capturedImages = document.getElementById('capturedImages');
+                const imageDiv = document.createElement('div');
+                imageDiv.className = 'captured-image';
+                const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
+                                      captureSequence[currentCaptureIndex].slice(1);
+                imageDiv.innerHTML = `
+                    <img src="${imageData}" alt="Captured ${capturedImagesCount}">
+                    <div class="image-label">${directionLabel}</div>
+                `;
+                capturedImages.appendChild(imageDiv);
+            }
             
             // Reset hold counter
             isHolding = false;

@@ -912,11 +912,14 @@
                         <div id="sec1" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
                             <div class="accordion-body">
                                 RegFace prioritizes your privacy and security:<br>
-                                • We store only numerical facial embeddings, NOT actual photos<br>
-                                • All data is encrypted using industry-standard encryption<br>
-                                • Biometric data cannot be reverse-engineered<br>
-                                • We never share your biometric data with third parties<br>
-                                • Regular security audits are performed
+                                • Your facial images are stored securely in our SQLite database<br>
+                                • We store both raw facial images and facial embeddings for accurate recognition<br>
+                                • Four facial images are captured from different angles during enrollment<br>
+                                • Facial embeddings are numerical representations extracted from your images<br>
+                                • All facial data is linked only to your registered email account<br>
+                                • We never share your biometric data with any third parties<br>
+                                • Access to the database is restricted to authorized system administrators only<br>
+                                • All data storage complies with data protection regulations
                             </div>
                         </div>
                     </div>
@@ -929,11 +932,47 @@
                         <div id="sec2" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
                             <div class="accordion-body">
                                 Your personal information access is strictly controlled:<br>
-                                • Only you can view your complete profile<br>
-                                • System administrators can access data only for technical support<br>
-                                • Authorized staff can verify your identity during checks<br>
-                                • All access is logged and monitored<br>
-                                • We never sell your data
+                                • Only you can view and edit your complete profile information<br>
+                                • System administrators can access data only for technical support and troubleshooting<br>
+                                • Admins can view registration details for verification purposes only<br>
+                                • All administrative access is logged and monitored for security<br>
+                                • We never sell, rent, or share your personal data with external parties<br>
+                                • You have the right to request data deletion at any time
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec3">
+                                Will I receive email confirmations for my activities?
+                            </button>
+                        </h2>
+                        <div id="sec3" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                            <div class="accordion-body">
+                                Yes! RegFace sends email confirmations to keep you informed:<br>
+                                • Welcome email when you create a new account (manual or Google sign-up)<br>
+                                • Confirmation email after completing facial registration enrollment<br>
+                                • Password reset codes when you request to reset your password<br>
+                                • All emails are sent from our official email: regface4@gmail.com<br>
+                                • Check your inbox and spam folder for these important notifications
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec4">
+                                Can I use Google Sign-In safely?
+                            </button>
+                        </h2>
+                        <div id="sec4" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
+                            <div class="accordion-body">
+                                Yes, Google Sign-In is completely safe:<br>
+                                • We use Google's official OAuth 2.0 authentication<br>
+                                • Your Google password is never shared with RegFace<br>
+                                • We only receive your name and email from Google<br>
+                                • You can revoke RegFace's access anytime from your Google Account settings<br>
+                                • Google Sign-In eliminates the need to remember another password<br>
+                                • You'll receive a welcome email when creating an account via Google
                             </div>
                         </div>
                     </div>
@@ -977,8 +1016,6 @@
                                 • Mozilla Firefox (version 88+) - Recommended<br>
                                 • Microsoft Edge (version 90+)<br>
                                 • Safari (version 14+) - macOS only<br>
-                                <br>
-                                Note: Internet Explorer is not supported.
                             </div>
                         </div>
                     </div>
@@ -998,7 +1035,7 @@
                 </div>
                 <h4>Email Support</h4>
                 <p>Send us your questions</p>
-                <div class="contact-info">info@regface.com</div>
+                <div class="contact-info">regface4@gmail.com</div>
                 <div class="availability">Response: 24 hours</div>
             </div>
             <div class="support-card">
@@ -1009,15 +1046,6 @@
                 <p>Speak with our team</p>
                 <div class="contact-info">+92-XXX-XXXXXXX</div>
                 <div class="availability">9 AM - 6 PM (Mon-Fri)</div>
-            </div>
-            <div class="support-card">
-                <div class="support-icon">
-                    <i class="fas fa-comments"></i>
-                </div>
-                <h4>Live Chat</h4>
-                <p>Get instant answers</p>
-                <a href="/contact" style="display: inline-block; margin-top: 10px; padding: 8px 20px; background: var(--secondary); color: white; border-radius: 8px; text-decoration: none;">Start Chat</a>
-                <div class="availability" style="margin-top: 10px;">10 AM - 5 PM (Mon-Sat)</div>
             </div>
         </div>
 

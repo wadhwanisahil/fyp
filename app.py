@@ -21,14 +21,14 @@ DB_NAME = "database.db"
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
 app.config['MAIL_PORT'] = 587
 app.config['MAIL_USE_TLS'] = True
-app.config['MAIL_USERNAME'] = 'memonhuzaifa740@gmail.com'  # Your Gmail
-app.config['MAIL_PASSWORD'] = 'abyp xyrp zjng nhrj'  # App-specific password
-app.config['MAIL_DEFAULT_SENDER'] = 'memonhuzaifa740@gmail.com'
+app.config['MAIL_USERNAME'] = 'regface4@gmail.com'  # Your Gmail
+app.config['MAIL_PASSWORD'] = 'znjl fhdt fwvt eqsb'  # App-specific password
+app.config['MAIL_DEFAULT_SENDER'] = 'regface4@gmail.com'
 
 mail = Mail(app)
 
 # Google OAuth Configuration
-GOOGLE_CLIENT_ID = '748986890066-a71ef4qj6bqlhk2ptkfc9dg9v41sv6aj.apps.googleusercontent.com'  # Replace with your Google Client ID
+GOOGLE_CLIENT_ID = '523490240294-h4udfgeh4u34lfkic1gslmvhg6qjdj8g.apps.googleusercontent.com'  # Professional RegFace email Google Client ID
 
 # ------------------- Database Setup -------------------
 def init_db():
@@ -201,7 +201,7 @@ def contact():
             try:
                 msg = Message(
                     subject=f'Contact Form: {subject}',
-                    recipients=['memonhuzaifa740@gmail.com'],
+                    recipients=['regface4@gmail.com'],
                     html=f'''
                     <html>
                         <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
@@ -245,7 +245,7 @@ def contact():
                 print(f"Error sending contact email: {e}")
                 return jsonify({
                     'success': False, 
-                    'message': 'Sorry, there was an error sending your message. Please try again or contact us directly at memonhuzaifa740@gmail.com.'
+                    'message': 'Sorry, there was an error sending your message. Please try again or contact us directly at regface4@gmail.com.'
                 }), 500
                 
         except Exception as e:

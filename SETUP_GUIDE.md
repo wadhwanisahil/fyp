@@ -43,14 +43,14 @@ To enable the forgot password feature, you need to set up Gmail with an App Pass
 Open `app.py` and replace these lines (around line 18-19):
 
 ```python
-app.config['MAIL_USERNAME'] = 'memonhuzaifa740@gmail.com'  # Your Gmail
+app.config['MAIL_USERNAME'] = 'regface4@gmail.com'  # Your Gmail
 app.config['MAIL_PASSWORD'] = 'your_app_password_here'  # Paste the 16-char password here
 ```
 
 **Example:**
 ```python
-app.config['MAIL_USERNAME'] = 'memonhuzaifa740@gmail.com'
-app.config['MAIL_PASSWORD'] = 'abcd efgh ijkl mnop'  # No spaces in actual usage
+app.config['MAIL_USERNAME'] = 'regface4@gmail.com'
+app.config['MAIL_PASSWORD'] = 'znjl fhdt fwvt eqsb'  # Your actual app password
 ```
 
 ### 3. Configure Google OAuth (Optional but Recommended)
@@ -196,6 +196,6 @@ If you encounter any issues, check:
 1. All credentials are correctly configured
 2. Required packages are installed
 3. Database has proper permissions
-4. Firewall/antivirus not blocking connections
+3. Firewall/antivirus not blocking connections
 
-For additional help, contact: memonhuzaifa740@gmail.com
+For additional help, contact: regface4@gmail.com

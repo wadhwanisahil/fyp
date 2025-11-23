@@ -272,6 +272,8 @@
             border-radius: 12px;
             padding: 25px;
             box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            max-height: 450px;
+            overflow: hidden;
         }
 
         .chart-header {
@@ -286,6 +288,11 @@
             font-weight: 600;
             color: var(--primary);
             margin: 0;
+        }
+
+        .chart-card canvas {
+            max-height: 320px !important;
+            width: 100% !important;
         }
 
         /* Users Table */
@@ -420,6 +427,129 @@
             background: #219653;
             transform: translateY(-2px);
             color: white;
+        }
+
+        /* Activity List Styles */
+        .activity-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 15px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.3s;
+        }
+
+        .activity-item:hover {
+            background: #f8f9fa;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            margin-right: 15px;
+            flex-shrink: 0;
+            background: #f8f9fa;
+        }
+
+        .activity-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .activity-text {
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .activity-text strong {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .activity-text span {
+            display: block;
+            font-size: 0.9rem;
+        }
+
+        /* Recent Users List */
+        .recent-users-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .recent-user-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid #f1f1f1;
+            transition: background 0.3s;
+        }
+
+        .recent-user-item:hover {
+            background: #f8f9fa;
+        }
+
+        .recent-user-item:last-child {
+            border-bottom: none;
+        }
+
+        .user-avatar-small {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--secondary), var(--primary));
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .user-info-small {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name-small {
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-email-small {
+            font-size: 0.85rem;
+            color: #6c757d;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .auth-badge {
+            flex-shrink: 0;
+        }
+
+        .auth-badge .badge {
+            font-size: 0.75rem;
+            padding: 5px 10px;
         }
 
         /* Flash Messages */
@@ -573,13 +703,9 @@
                 <i class="fas fa-chart-bar"></i>
                 <span>Analytics</span>
             </a>
-            <a href="/admin_database" class="sidebar-item">
-                <i class="fas fa-database"></i>
-                <span>Database</span>
-            </a>
-            <a href="/admin_settings" class="sidebar-item">
-                <i class="fas fa-cog"></i>
-                <span>Settings</span>
+            <a href="/admin_ai_engine" class="sidebar-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Engine</span>
             </a>
             <a href="/view_feedback" class="sidebar-item">
                 <i class="fas fa-comments"></i>
@@ -601,8 +727,8 @@
         <!-- Top Navigation -->
         <div class="top-nav">
             <div class="welcome-text">
-                <h1>Admin Dashboard</h1>
-                <p>Manage candidate registrations and verifications</p>
+                <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
+                <p>Monitor system activity, user accounts, and feedback analytics</p>
             </div>
         </div>
 
@@ -610,8 +736,8 @@
         <div class="stats-grid">
             <div class="stat-card users">
                 <div class="stat-info">
-                    <h3>{{ users|length }}</h3>
-                    <p>Total Users</p>
+                    <h3>{{ total_accounts }}</h3>
+                    <p>Total Accounts</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-users"></i>
@@ -620,31 +746,31 @@
             
             <div class="stat-card pending">
                 <div class="stat-info">
-                    <h3>0</h3>
-                    <p>Pending Verification</p>
+                    <h3>{{ total_enrollments }}</h3>
+                    <p>Face Enrollments</p>
                 </div>
                 <div class="stat-icon">
-                    <i class="fas fa-clock"></i>
+                    <i class="fas fa-id-card"></i>
                 </div>
             </div>
             
             <div class="stat-card verified">
                 <div class="stat-info">
-                    <h3>0</h3>
-                    <p>Verified Today</p>
+                    <h3>{{ total_feedback }}</h3>
+                    <p>Feedback Received</p>
                 </div>
                 <div class="stat-icon">
-                    <i class="fas fa-check-circle"></i>
+                    <i class="fas fa-comments"></i>
                 </div>
             </div>
             
             <div class="stat-card accuracy">
                 <div class="stat-info">
-                    <h3>99.7%</h3>
-                    <p>System Accuracy</p>
+                    <h3>{{ failed_logins_today }}</h3>
+                    <p>Failed Logins Today</p>
                 </div>
                 <div class="stat-icon">
-                    <i class="fas fa-chart-line"></i>
+                    <i class="fas fa-shield-alt"></i>
                 </div>
             </div>
         </div>
@@ -653,23 +779,16 @@
         <div class="charts-section">
             <div class="chart-card">
                 <div class="chart-header">
-                    <h4 class="chart-title">Registration Analytics</h4>
-                    <div class="chart-actions">
-                        <select class="form-select form-select-sm" style="width: auto;">
-                            <option>Last 7 Days</option>
-                            <option>Last 30 Days</option>
-                            <option>Last 90 Days</option>
-                        </select>
-                    </div>
+                    <h4 class="chart-title">Registration Trend (Last 7 Days)</h4>
                 </div>
-                <canvas id="registrationChart" height="250"></canvas>
+                <canvas id="registrationChart"></canvas>
             </div>
             
             <div class="chart-card">
                 <div class="chart-header">
-                    <h4 class="chart-title">Verification Status</h4>
+                    <h4 class="chart-title">User Feedback Ratings</h4>
                 </div>
-                <canvas id="verificationChart" height="250"></canvas>
+                <canvas id="feedbackChart"></canvas>
             </div>
         </div>
 
@@ -684,72 +803,72 @@
             {% endwith %}
         </div>
 
-        <!-- Users Table -->
-        <div class="table-container">
-            <div class="table-header">
-                <h5 class="table-title">Registered Candidates</h5>
-                <div class="table-actions">
-                    <a href="#" class="table-action-btn">
-                        <i class="fas fa-download"></i> Export
-                    </a>
-                    <a href="#" class="table-action-btn">
-                        <i class="fas fa-filter"></i> Filter
-                    </a>
-                    <a href="#" class="table-action-btn">
-                        <i class="fas fa-sync-alt"></i> Refresh
-                    </a>
+        <!-- Recent Activity & Users Section -->
+        <div class="charts-section">
+            <!-- Recent Activity -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title"><i class="fas fa-history me-2"></i>Recent Activity</h4>
+                    <a href="/admin_security" class="table-action-btn">View All</a>
+                </div>
+                <div class="activity-list">
+                    {% if recent_activities %}
+                        {% for activity in recent_activities %}
+                        <div class="activity-item">
+                            <div class="activity-icon {{ 'text-success' if 'success' in activity.type or 'login' in activity.type else 'text-danger' if 'failed' in activity.type else 'text-info' }}">
+                                <i class="fas {{ activity.icon }}"></i>
+                            </div>
+                            <div class="activity-content">
+                                <div class="activity-text">
+                                    <strong>{{ activity.email }}</strong>
+                                    <span class="text-muted">{{ activity.description }}</span>
+                                </div>
+                                <small class="text-muted">{{ activity.time }}</small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-inbox fa-2x mb-2"></i>
+                        <p>No recent activity</p>
+                    </div>
+                    {% endif %}
                 </div>
             </div>
             
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead>
-                        <tr>
-                            <th>User</th>
-                            <th>NIC</th>
-                            <th>Program</th>
-                            <th>Contact</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for user in users %}
-                        <tr>
-                            <td>
-                                <div class="user-info-cell">
-                                    <div class="user-avatar">
-                                        {{ user[1][0] }}{{ user[2][0] }}
-                                    </div>
-                                    <div class="user-details">
-                                        <h6>{{ user[1] }} {{ user[2] }}</h6>
-                                        <p>{{ user[4] }}</p>
-                                    </div>
-                                </div>
-                            </td>
-                            <td>{{ user[3] }}</td>
-                            <td>{{ user[5] }}</td>
-                            <td>{{ user[6] }}</td>
-                            <td>
-                                <span class="status-badge status-pending">Pending</span>
-                            </td>
-                            <td>
-                                <a href="/admin_verify/{{ user[0] }}" class="btn btn-verify">
-                                    <i class="fas fa-check-circle me-1"></i>Verify
-                                </a>
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr>
-                            <td colspan="6" class="text-center py-5">
-                                <i class="fas fa-users fa-3x mb-3 text-muted"></i>
-                                <h5 class="text-muted">No users registered yet</h5>
-                                <p class="text-muted">Users will appear here once they register</p>
-                            </td>
-                        </tr>
+            <!-- Recent Accounts -->
+            <div class="chart-card">
+                <div class="chart-header">
+                    <h4 class="chart-title"><i class="fas fa-user-plus me-2"></i>Recent Accounts</h4>
+                    <a href="/admin_users" class="table-action-btn">View All</a>
+                </div>
+                <div class="recent-users-list">
+                    {% if recent_accounts %}
+                        {% for account in recent_accounts %}
+                        <div class="recent-user-item">
+                            <div class="user-avatar-small">
+                                {{ account[1][0].upper() if account[1] else 'U' }}
+                            </div>
+                            <div class="user-info-small">
+                                <div class="user-name-small">{{ account[4] if account[4] else account[1] }}</div>
+                                <div class="user-email-small">{{ account[1] }}</div>
+                            </div>
+                            <div class="auth-badge">
+                                {% if account[3] == 'google' %}
+                                <span class="badge bg-info"><i class="fab fa-google"></i> Google</span>
+                                {% else %}
+                                <span class="badge bg-secondary"><i class="fas fa-envelope"></i> Email</span>
+                                {% endif %}
+                            </div>
+                        </div>
                         {% endfor %}
-                    </tbody>
-                </table>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-user-slash fa-2x mb-2"></i>
+                        <p>No accounts yet</p>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </div>
@@ -797,67 +916,159 @@
                 });
             });
 
-            // Registration Chart
+            // Registration Trend Chart (Dynamic Data)
+            const registrationData = {{ registration_trend | tojson }};
+            const regDates = registrationData.map(item => {
+                const date = new Date(item[0]);
+                return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+            });
+            const regCounts = registrationData.map(item => item[1]);
+            
+            // Fill missing days with zeros
+            const labels = [];
+            const data = [];
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                const label = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                labels.push(label);
+                
+                const index = registrationData.findIndex(item => item[0] === dateStr);
+                data.push(index >= 0 ? registrationData[index][1] : 0);
+            }
+
             const regCtx = document.getElementById('registrationChart').getContext('2d');
             const registrationChart = new Chart(regCtx, {
                 type: 'line',
                 data: {
-                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    labels: labels,
                     datasets: [{
-                        label: 'Registrations',
-                        data: [12, 19, 8, 15, 22, 18, 25],
+                        label: 'New Accounts',
+                        data: data,
                         borderColor: '#3498db',
                         backgroundColor: 'rgba(52, 152, 219, 0.1)',
-                        borderWidth: 2,
+                        borderWidth: 3,
                         tension: 0.4,
-                        fill: true
+                        fill: true,
+                        pointBackgroundColor: '#3498db',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 5,
+                        pointHoverRadius: 7
                     }]
                 },
                 options: {
                     responsive: true,
+                    maintainAspectRatio: false,
                     plugins: {
                         legend: {
                             display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(44, 62, 80, 0.9)',
+                            padding: 12,
+                            titleFont: {
+                                size: 14,
+                                weight: 'bold'
+                            },
+                            bodyFont: {
+                                size: 13
+                            },
+                            borderColor: '#3498db',
+                            borderWidth: 1
                         }
                     },
                     scales: {
                         y: {
                             beginAtZero: true,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12
+                                }
+                            },
                             grid: {
-                                drawBorder: false
+                                drawBorder: false,
+                                color: 'rgba(0, 0, 0, 0.05)'
                             }
                         },
                         x: {
                             grid: {
                                 display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
                             }
                         }
                     }
                 }
             });
 
-            // Verification Chart
-            const verCtx = document.getElementById('verificationChart').getContext('2d');
-            const verificationChart = new Chart(verCtx, {
-                type: 'doughnut',
+            // Feedback Ratings Chart (Dynamic Data)
+            const feedbackCtx = document.getElementById('feedbackChart').getContext('2d');
+            const feedbackChart = new Chart(feedbackCtx, {
+                type: 'bar',
                 data: {
-                    labels: ['Verified', 'Pending', 'Failed'],
+                    labels: ['Speed Rating', 'Clarity Rating'],
                     datasets: [{
-                        data: [65, 25, 10],
+                        label: 'Average Rating',
+                        data: [{{ avg_speed }}, {{ avg_clarity }}],
                         backgroundColor: [
-                            '#27ae60',
-                            '#f39c12',
-                            '#e74c3c'
+                            'rgba(52, 152, 219, 0.8)',
+                            'rgba(39, 174, 96, 0.8)'
                         ],
-                        borderWidth: 0
+                        borderColor: [
+                            '#3498db',
+                            '#27ae60'
+                        ],
+                        borderWidth: 2,
+                        borderRadius: 8
                     }]
                 },
                 options: {
                     responsive: true,
-                    cutout: '70%',
+                    maintainAspectRatio: false,
                     plugins: {
                         legend: {
-                            position: 'bottom'
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgba(44, 62, 80, 0.9)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Rating: ' + context.parsed.y.toFixed(1) + ' / 5.0';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 5,
+                            ticks: {
+                                stepSize: 1,
+                                font: {
+                                    size: 12
+                                }
+                            },
+                            grid: {
+                                drawBorder: false,
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            },
+                            ticks: {
+                                font: {
+                                    size: 12
+                                }
+                            }
                         }
                     }
                 }

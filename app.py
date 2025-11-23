@@ -358,6 +358,8 @@ def login():
             flash('Login successful!', 'success')
             return redirect(url_for('user_dashboard'))
         else:
+            # Log failed login attempt
+            log_user_activity(email, 'failed_login', f'Failed login attempt for {email}', 'fa-exclamation-triangle')
             flash('Invalid credentials. Please try again.', 'error')
     
     return render_template('login.html')
@@ -552,9 +554,12 @@ def admin_login():
         if email == 'admin@regface.com' and password == 'admin123':
             session['admin_logged_in'] = True
             session['admin_email'] = email
+            log_user_activity(email, 'admin_login', 'Admin logged in successfully', 'fa-user-shield')
             flash('Admin login successful!', 'success')
             return redirect(url_for('admin_dashboard'))
         else:
+            # Log failed admin login attempt
+            log_user_activity(email, 'failed_admin_login', f'Failed admin login attempt for {email}', 'fa-ban')
             flash('Invalid admin credentials.', 'error')
     
     return render_template('admin_login.html')
@@ -743,41 +748,99 @@ def user_dashboard():
 
 @app.route('/admin_dashboard')
 def admin_dashboard():
-    """Admin dashboard after login"""
+    """Admin dashboard after login - Dynamic data"""
     if not session.get('admin_logged_in'):
         flash('Please log in as admin first.', 'error')
         return redirect(url_for('admin_login'))
     
-    # Get admin stats
     with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
         cur = conn.cursor()
         
-        # Get total registrations
-        cur.execute("SELECT COUNT(*) FROM users")
-        total_registrations = cur.fetchone()[0]
-        
-        # Get total accounts
+        # Get total accounts (registered users)
         cur.execute("SELECT COUNT(*) FROM accounts")
         total_accounts = cur.fetchone()[0]
         
-        # Get all users for display in table
-        cur.execute("SELECT id, name, lastname, nic, email, program, contact FROM users ORDER BY id DESC")
-        users = cur.fetchall()
+        # Get total face enrollments
+        cur.execute("SELECT COUNT(*) FROM users")
+        total_enrollments = cur.fetchone()[0]
         
-        # Get recent registrations
-        cur.execute("SELECT name, lastname, email, program FROM users ORDER BY id DESC LIMIT 5")
-        recent_registrations = cur.fetchall()
+        # Get total feedback submissions
+        cur.execute("SELECT COUNT(*) FROM feedback")
+        total_feedback = cur.fetchone()[0]
         
-        # Get recent accounts
-        cur.execute("SELECT email, phone FROM accounts ORDER BY id DESC LIMIT 5")
+        # Get failed login attempts (today)
+        cur.execute("""
+            SELECT COUNT(*) FROM user_activities 
+            WHERE activity_type LIKE '%failed%login%'
+            AND DATE(created_at) = DATE('now')
+        """)
+        failed_logins_today = cur.fetchone()[0]
+        
+        # Get recent user activities (last 5)
+        cur.execute("""
+            SELECT user_email, activity_type, activity_description, 
+                   activity_icon, created_at
+            FROM user_activities 
+            ORDER BY created_at DESC 
+            LIMIT 5
+        """)
+        recent_activities = cur.fetchall()
+        
+        # Format activities with time ago
+        formatted_activities = []
+        for activity in recent_activities:
+            time_ago = get_time_ago(activity[4]) if activity[4] else 'Recently'
+            formatted_activities.append({
+                'email': activity[0],
+                'type': activity[1],
+                'description': activity[2],
+                'icon': activity[3],
+                'time': time_ago
+            })
+        
+        # Get registration trend (last 7 days) from user_activities
+        cur.execute("""
+            SELECT DATE(created_at) as date, COUNT(DISTINCT user_email) as count
+            FROM user_activities
+            WHERE activity_type IN ('account_created', 'login')
+            AND created_at >= datetime('now', '-7 days')
+            GROUP BY DATE(created_at)
+            ORDER BY date
+        """)
+        registration_trend = cur.fetchall()
+        
+        # Get recent accounts with profiles (last 10 for display)
+        cur.execute("""
+            SELECT a.id, a.email, a.phone, a.auth_method,
+                   up.full_name
+            FROM accounts a
+            LEFT JOIN user_profiles up ON a.email = up.user_email
+            ORDER BY a.id DESC
+            LIMIT 10
+        """)
         recent_accounts = cur.fetchall()
+        
+        # Get feedback rating averages
+        cur.execute("""
+            SELECT 
+                AVG(speed_rating) as avg_speed,
+                AVG(clarity_rating) as avg_clarity
+            FROM feedback
+        """)
+        ratings = cur.fetchone()
+        avg_speed = round(ratings[0], 1) if ratings[0] else 0
+        avg_clarity = round(ratings[1], 1) if ratings[1] else 0
     
     return render_template('admin_dashboard.html',
-                          total_registrations=total_registrations,           
                           total_accounts=total_accounts,
-                          users=users,
-                          recent_registrations=recent_registrations,
-                          recent_accounts=recent_accounts)
+                          total_enrollments=total_enrollments,
+                          total_feedback=total_feedback,
+                          failed_logins_today=failed_logins_today,
+                          recent_activities=formatted_activities,
+                          registration_trend=registration_trend,
+                          recent_accounts=recent_accounts,
+                          avg_speed=avg_speed,
+                          avg_clarity=avg_clarity)
 
 
 @app.route('/admin_users')
@@ -989,9 +1052,29 @@ def admin_analytics():
         avg_clarity = round(ratings[1], 1) if ratings[1] else 0
         avg_rating = round((avg_speed + avg_clarity) / 2, 1) if ratings[0] else 0
         
-        # Get registration trend (last 7 days)
-        registration_dates = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-        registration_counts = [2, 5, 3, 7, 4, 6, 8]  # Sample data
+        # Get registration trend (last 7 days) - DYNAMIC DATA
+        from datetime import datetime, timedelta
+        registration_dates = []
+        registration_counts = []
+        
+        for i in range(6, -1, -1):  # Last 7 days
+            date = datetime.now() - timedelta(days=i)
+            day_name = date.strftime('%a')  # Mon, Tue, Wed, etc.
+            date_str = date.strftime('%Y-%m-%d')
+            
+            # Count registrations for this day
+            cur.execute("""
+                SELECT COUNT(*) FROM accounts 
+                WHERE date(id) = date(?)
+            """, (date_str,))
+            count = cur.fetchone()[0]
+            
+            registration_dates.append(day_name)
+            registration_counts.append(count)
+        
+        # If no data, use minimal sample data for visualization
+        if sum(registration_counts) == 0:
+            registration_counts = [0, 0, 0, total_users, 0, 0, 0]
         
         # Get rating distributions
         cur.execute("SELECT speed_rating, COUNT(*) FROM feedback GROUP BY speed_rating")
@@ -1012,9 +1095,18 @@ def admin_analytics():
                           speed_distribution=speed_distribution,
                           clarity_distribution=clarity_distribution)
 
-@app.route('/admin_database')
-def admin_database():
-    """Admin database management page"""
+@app.route('/admin_ai_engine')
+def admin_ai_engine():
+    """Admin AI Engine page"""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+    
+    return render_template('admin_ai_engine.html')
+
+@app.route('/admin_security')
+def admin_security():
+    """Admin security and audit page - Dynamic data"""
     if not session.get('admin_logged_in'):
         flash('Please log in as admin first.', 'error')
         return redirect(url_for('admin_login'))
@@ -1022,60 +1114,64 @@ def admin_database():
     with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
         cur = conn.cursor()
         
-        # Get database statistics
+        # Count successful logins from user_activities
+        cur.execute("""
+            SELECT COUNT(*) FROM user_activities 
+            WHERE (activity_type = 'login' OR activity_type = 'admin_login')
+            AND activity_description LIKE '%Successfully%'
+        """)
+        successful_logins = cur.fetchone()[0]
+        
+        # Count failed login attempts from user_activities
+        cur.execute("""
+            SELECT COUNT(*) FROM user_activities 
+            WHERE activity_type LIKE '%failed%login%'
+        """)
+        failed_attempts = cur.fetchone()[0]
+        
+        # Count suspicious activities (multiple failed attempts from same email in last 24 hours)
+        cur.execute("""
+            SELECT COUNT(DISTINCT user_email) FROM user_activities 
+            WHERE activity_type LIKE '%failed%login%'
+            AND datetime(created_at) >= datetime('now', '-1 day')
+            GROUP BY user_email
+            HAVING COUNT(*) >= 3
+        """)
+        suspicious_result = cur.fetchall()
+        suspicious_activities = len(suspicious_result)
+        
+        # Count total accounts (active sessions approximation)
         cur.execute("SELECT COUNT(*) FROM accounts")
-        accounts_count = cur.fetchone()[0]
+        active_sessions = cur.fetchone()[0]
         
-        cur.execute("SELECT COUNT(*) FROM users")
-        users_count = cur.fetchone()[0]
+        # Get recent security events from user_activities (last 15)
+        cur.execute("""
+            SELECT user_email, activity_type, activity_description, 
+                   activity_icon, created_at
+            FROM user_activities 
+            ORDER BY created_at DESC 
+            LIMIT 15
+        """)
+        recent_activities = cur.fetchall()
         
-        cur.execute("SELECT COUNT(*) FROM user_profiles")
-        profiles_count = cur.fetchone()[0]
-        
-        cur.execute("SELECT COUNT(*) FROM feedback")
-        feedback_count = cur.fetchone()[0]
+        # Format activities with time ago
+        formatted_activities = []
+        for activity in recent_activities:
+            time_ago = get_time_ago(activity[4]) if activity[4] else 'Recently'
+            formatted_activities.append({
+                'email': activity[0],
+                'type': activity[1],
+                'description': activity[2],
+                'icon': activity[3],
+                'time': time_ago
+            })
     
-    db_stats = {
-        'accounts': accounts_count,
-        'users': users_count,
-        'profiles': profiles_count,
-        'feedback': feedback_count
-    }
-    
-    # Get database size
-    import os
-    if os.path.exists(DB_NAME):
-        db_size = round(os.path.getsize(DB_NAME) / (1024 * 1024), 2)
-    else:
-        db_size = 0
-    
-    return render_template('admin_database.html',
-                          db_stats=db_stats,
-                          db_size=db_size,
-                          last_backup='Never')
-
-@app.route('/admin_settings')
-def admin_settings():
-    """Admin settings page"""
-    if not session.get('admin_logged_in'):
-        flash('Please log in as admin first.', 'error')
-        return redirect(url_for('admin_login'))
-    
-    return render_template('admin_settings.html')
-
-@app.route('/admin_security')
-def admin_security():
-    """Admin security and audit page"""
-    if not session.get('admin_logged_in'):
-        flash('Please log in as admin first.', 'error')
-        return redirect(url_for('admin_login'))
-    
-    # Sample security stats (in production, these would come from actual logs)
     return render_template('admin_security.html',
-                          successful_logins=142,
-                          failed_attempts=8,
-                          suspicious_activities=2,
-                          active_sessions=5)
+                          successful_logins=successful_logins,
+                          failed_attempts=failed_attempts,
+                          suspicious_activities=suspicious_activities,
+                          active_sessions=active_sessions,
+                          recent_activities=formatted_activities)
 
 @app.route('/admin_logout')
 def admin_logout():

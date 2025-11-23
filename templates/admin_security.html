@@ -333,13 +333,9 @@
                 <i class="fas fa-chart-bar"></i>
                 <span>Analytics</span>
             </a>
-            <a href="/admin_database" class="sidebar-item">
-                <i class="fas fa-database"></i>
-                <span>Database</span>
-            </a>
-            <a href="/admin_settings" class="sidebar-item">
-                <i class="fas fa-cog"></i>
-                <span>Settings</span>
+            <a href="/admin_ai_engine" class="sidebar-item">
+                <i class="fas fa-brain"></i>
+                <span>AI Engine</span>
             </a>
             <a href="/view_feedback" class="sidebar-item">
                 <i class="fas fa-comments"></i>
@@ -389,15 +385,7 @@
                 </div>
             </div>
             
-            <div class="stat-card warning">
-                <div class="stat-info">
-                    <h3>{{ suspicious_activities }}</h3>
-                    <p>Suspicious Activities</p>
-                </div>
-                <div class="stat-icon" style="background: rgba(243, 156, 18, 0.1); color: var(--warning);">
-                    <i class="fas fa-eye"></i>
-                </div>
-            </div>
+            
             
             <div class="stat-card">
                 <div class="stat-info">
@@ -421,86 +409,30 @@
                 </button>
             </div>
             
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon success">
-                        <i class="fas fa-sign-in-alt"></i>
+            {% if recent_activities %}
+                {% for activity in recent_activities %}
+                <div class="log-item">
+                    <div class="d-flex align-items-center">
+                        <div class="log-icon {% if 'login' in activity.type or 'success' in activity.description.lower() %}success{% elif 'error' in activity.description.lower() or 'failed' in activity.description.lower() %}danger{% else %}warning{% endif %}">
+                            <i class="{{ activity.icon }}"></i>
+                        </div>
+                        <div class="log-details">
+                            <h6>{{ activity.type.replace('_', ' ').title() }}</h6>
+                            <p>{{ activity.description }} ({{ activity.email }})</p>
+                        </div>
                     </div>
-                    <div class="log-details">
-                        <h6>Admin Login Successful</h6>
-                        <p>Administrator logged in from 192.168.1.1</p>
-                    </div>
+                    <div class="log-time">{{ activity.time }}</div>
                 </div>
-                <div class="log-time">2 minutes ago</div>
-            </div>
-
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon success">
-                        <i class="fas fa-user-plus"></i>
-                    </div>
-                    <div class="log-details">
-                        <h6>New User Registration</h6>
-                        <p>user@example.com registered successfully</p>
-                    </div>
+                {% endfor %}
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="fas fa-info-circle me-2"></i>
+                    No recent security events to display.
                 </div>
-                <div class="log-time">15 minutes ago</div>
-            </div>
-
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon danger">
-                        <i class="fas fa-ban"></i>
-                    </div>
-                    <div class="log-details">
-                        <h6>Failed Login Attempt</h6>
-                        <p>Multiple failed login attempts from 203.0.113.0</p>
-                    </div>
-                </div>
-                <div class="log-time">1 hour ago</div>
-            </div>
-
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon warning">
-                        <i class="fas fa-database"></i>
-                    </div>
-                    <div class="log-details">
-                        <h6>Database Backup Created</h6>
-                        <p>Automatic backup completed successfully</p>
-                    </div>
-                </div>
-                <div class="log-time">2 hours ago</div>
-            </div>
-
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon success">
-                        <i class="fas fa-cog"></i>
-                    </div>
-                    <div class="log-details">
-                        <h6>Settings Updated</h6>
-                        <p>System settings were modified by admin</p>
-                    </div>
-                </div>
-                <div class="log-time">3 hours ago</div>
-            </div>
-
-            <div class="log-item">
-                <div class="d-flex align-items-center">
-                    <div class="log-icon success">
-                        <i class="fas fa-camera"></i>
-                    </div>
-                    <div class="log-details">
-                        <h6>Face Enrollment Completed</h6>
-                        <p>User successfully enrolled facial data</p>
-                    </div>
-                </div>
-                <div class="log-time">4 hours ago</div>
-            </div>
+            {% endif %}
         </div>
 
-        <div class="security-card">
+        <!-- <div class="security-card">
             <div class="security-card-header">
                 <h3 class="security-card-title">
                     <i class="fas fa-user-lock"></i>
@@ -523,7 +455,7 @@
                 <strong>Good:</strong> All security measures are currently active.
             </div>
         </div>
-    </div>
+    </div> -->
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>

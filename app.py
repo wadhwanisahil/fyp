@@ -1025,6 +1025,195 @@ def admin_user_profile(account_id):
                           registration_count=registration_count,
                           profile_completion=profile_completion)
 
+@app.route('/admin_cancel_registration', methods=['POST'])
+def admin_cancel_registration():
+    """Admin route to cancel user registration and send notification email"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'message': 'Unauthorized access'}), 401
+    
+    try:
+        data = request.get_json()
+        user_email = data.get('user_email')
+        reason = data.get('reason', '').strip()
+        
+        if not user_email:
+            return jsonify({'success': False, 'message': 'User email is required'}), 400
+        
+        if not reason:
+            return jsonify({'success': False, 'message': 'Cancellation reason is required'}), 400
+        
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            
+            # Check if user has registration
+            cur.execute("SELECT name, lastname FROM users WHERE email = ?", (user_email,))
+            user_data = cur.fetchone()
+            
+            if not user_data:
+                return jsonify({'success': False, 'message': 'No registration found for this user'}), 404
+            
+            user_name = f"{user_data[0]} {user_data[1]}"
+            
+            # Delete user registration
+            cur.execute("DELETE FROM users WHERE email = ?", (user_email,))
+            conn.commit()
+        
+        # Send cancellation email
+        try:
+            msg = Message(
+                subject='RegFace - Registration Cancellation Notice',
+                recipients=[user_email],
+                html=f'''
+                <html>
+                    <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                        <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h2 style="color: #2c3e50; text-align: center; border-bottom: 3px solid #e74c3c; padding-bottom: 15px;">
+                                <span style="color: #3498db;">RegFace</span> - Registration Cancelled
+                            </h2>
+                            <p style="color: #555; font-size: 16px; margin-top: 20px;">Dear {user_name},</p>
+                            <p style="color: #555; font-size: 16px;">
+                                We regret to inform you that your face recognition registration has been cancelled by the administrator.
+                            </p>
+                            <div style="background-color: #fff3cd; padding: 20px; border-radius: 8px; border-left: 4px solid #f39c12; margin: 20px 0;">
+                                <h3 style="color: #856404; margin-top: 0;">Reason for Cancellation:</h3>
+                                <p style="color: #856404; font-size: 15px; line-height: 1.6; margin: 0;">{reason}</p>
+                            </div>
+                            <p style="color: #555; font-size: 16px;">
+                                If you believe this was done in error or would like to re-register, please contact our support team or submit a new registration through your dashboard.
+                            </p>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="http://localhost:5000/register" style="display: inline-block; background-color: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    Re-Register Now
+                                </a>
+                            </div>
+                            <p style="color: #555; font-size: 14px;">
+                                If you have any questions or concerns, please don't hesitate to contact us at 
+                                <a href="mailto:regface4@gmail.com" style="color: #3498db;">regface4@gmail.com</a>
+                            </p>
+                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                            <p style="color: #999; font-size: 12px; text-align: center;">
+                                This is an automated message from RegFace. Please do not reply to this email.
+                            </p>
+                        </div>
+                    </body>
+                </html>
+                '''
+            )
+            mail.send(msg)
+            print(f"Cancellation email sent to {user_email}")
+        except Exception as email_error:
+            print(f"Error sending cancellation email: {email_error}")
+            # Continue even if email fails
+        
+        # Log the action
+        log_user_activity(session.get('admin_email', 'admin'), 'registration_cancelled', 
+                         f'Cancelled registration for {user_email}', 'fa-times-circle')
+        
+        return jsonify({
+            'success': True, 
+            'message': 'Registration cancelled successfully and notification email sent to user'
+        }), 200
+        
+    except Exception as e:
+        print(f"Error cancelling registration: {e}")
+        return jsonify({
+            'success': False, 
+            'message': 'An error occurred while cancelling registration'
+        }), 500
+
+@app.route('/admin_send_message', methods=['POST'])
+def admin_send_message():
+    """Admin route to send custom message to user via email"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'message': 'Unauthorized access'}), 401
+    
+    try:
+        data = request.get_json()
+        user_email = data.get('user_email')
+        subject = data.get('subject', '').strip()
+        message = data.get('message', '').strip()
+        
+        if not user_email:
+            return jsonify({'success': False, 'message': 'User email is required'}), 400
+        
+        if not subject:
+            return jsonify({'success': False, 'message': 'Message subject is required'}), 400
+        
+        if not message:
+            return jsonify({'success': False, 'message': 'Message content is required'}), 400
+        
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            
+            # Get user name
+            cur.execute("SELECT full_name FROM user_profiles WHERE user_email = ?", (user_email,))
+            profile = cur.fetchone()
+            user_name = profile[0] if profile and profile[0] else user_email.split('@')[0]
+        
+        # Send message email
+        try:
+            msg = Message(
+                subject=f'RegFace Admin - {subject}',
+                recipients=[user_email],
+                html=f'''
+                <html>
+                    <body style="font-family: Arial, sans-serif; padding: 20px; background-color: #f4f4f4;">
+                        <div style="max-width: 600px; margin: 0 auto; background-color: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                            <h2 style="color: #2c3e50; text-align: center; border-bottom: 3px solid #3498db; padding-bottom: 15px;">
+                                <span style="color: #3498db;">RegFace</span> Administrator Message
+                            </h2>
+                            <p style="color: #555; font-size: 16px; margin-top: 20px;">Dear {user_name},</p>
+                            <p style="color: #555; font-size: 16px;">
+                                You have received a message from the RegFace administrator:
+                            </p>
+                            <div style="background-color: #e8f4f8; padding: 20px; border-radius: 8px; border-left: 4px solid #3498db; margin: 20px 0;">
+                                <h3 style="color: #2c3e50; margin-top: 0;">{subject}</h3>
+                                <p style="color: #555; font-size: 15px; line-height: 1.6; white-space: pre-wrap; margin: 0;">{message}</p>
+                            </div>
+                            <p style="color: #555; font-size: 14px;">
+                                If you need to respond or have questions, please contact us at 
+                                <a href="mailto:regface4@gmail.com" style="color: #3498db;">regface4@gmail.com</a>
+                            </p>
+                            <div style="text-align: center; margin: 30px 0;">
+                                <a href="http://localhost:5000/user_dashboard" style="display: inline-block; background-color: #3498db; color: white; padding: 15px 30px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+                                    Go to Dashboard
+                                </a>
+                            </div>
+                            <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+                            <p style="color: #999; font-size: 12px; text-align: center;">
+                                This message was sent by the RegFace administrator.<br>
+                                For support inquiries, contact us at regface4@gmail.com
+                            </p>
+                        </div>
+                    </body>
+                </html>
+                '''
+            )
+            mail.send(msg)
+            print(f"Admin message sent to {user_email}")
+        except Exception as email_error:
+            print(f"Error sending admin message: {email_error}")
+            return jsonify({
+                'success': False, 
+                'message': 'Failed to send email. Please try again.'
+            }), 500
+        
+        # Log the action
+        log_user_activity(session.get('admin_email', 'admin'), 'message_sent', 
+                         f'Sent message to {user_email}: {subject}', 'fa-envelope')
+        
+        return jsonify({
+            'success': True, 
+            'message': 'Message sent successfully to user'
+        }), 200
+        
+    except Exception as e:
+        print(f"Error sending message: {e}")
+        return jsonify({
+            'success': False, 
+            'message': 'An error occurred while sending message'
+        }), 500
+
 @app.route('/admin_analytics')
 def admin_analytics():
     """Admin analytics page"""

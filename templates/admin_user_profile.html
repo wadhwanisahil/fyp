@@ -785,9 +785,9 @@
                     </div>
                     
                     <div class="action-buttons">
-                        <button class="btn-action btn-danger-action" onclick="confirmDelete()">
-                            <i class="fas fa-trash"></i>
-                            Delete Account
+                        <button class="btn-action btn-danger-action" onclick="cancelRegistration()">
+                            <i class="fas fa-user-times"></i>
+                            Cancel Registration
                         </button>
                     </div>
                 </div>
@@ -818,46 +818,177 @@
         // Send message function
         function sendMessage() {
             Swal.fire({
-                title: 'Send Message',
-                input: 'textarea',
-                inputLabel: 'Message',
-                inputPlaceholder: 'Type your message here...',
-                inputAttributes: {
-                    'aria-label': 'Type your message here'
-                },
+                title: 'Send Message to User',
+                html: `
+                    <div style="text-align: left;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #2c3e50;">Subject:</label>
+                        <input type="text" id="messageSubject" class="swal2-input" placeholder="Enter message subject" style="margin: 0 0 15px 0; width: 100%;">
+                        
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #2c3e50;">Message:</label>
+                        <textarea id="messageContent" class="swal2-textarea" placeholder="Type your message here..." style="margin: 0; width: 100%; height: 150px;"></textarea>
+                    </div>
+                `,
                 showCancelButton: true,
-                confirmButtonText: 'Send',
-                confirmButtonColor: '#3498db'
+                confirmButtonText: 'Send Message',
+                cancelButtonText: 'Cancel',
+                confirmButtonColor: '#3498db',
+                cancelButtonColor: '#95a5a6',
+                preConfirm: () => {
+                    const subject = document.getElementById('messageSubject').value;
+                    const message = document.getElementById('messageContent').value;
+                    
+                    if (!subject) {
+                        Swal.showValidationMessage('Please enter a subject');
+                        return false;
+                    }
+                    if (!message) {
+                        Swal.showValidationMessage('Please enter a message');
+                        return false;
+                    }
+                    
+                    return { subject: subject, message: message };
+                }
             }).then((result) => {
                 if (result.isConfirmed) {
+                    // Show loading
                     Swal.fire({
-                        icon: 'success',
-                        title: 'Message Sent!',
-                        text: 'Your message has been sent to the user.',
-                        timer: 2000,
-                        showConfirmButton: false
+                        title: 'Sending Message...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    // Send AJAX request
+                    fetch('/admin_send_message', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            user_email: '{{ user_email }}',
+                            subject: result.value.subject,
+                            message: result.value.message
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Message Sent!',
+                                text: data.message,
+                                timer: 3000,
+                                showConfirmButton: true
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Failed',
+                                text: data.message
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while sending the message'
+                        });
                     });
                 }
             });
         }
 
-        // Confirm delete function
-        function confirmDelete() {
+        // Cancel registration function
+        function cancelRegistration() {
+            {% if registration_count == 0 %}
             Swal.fire({
-                title: 'Are you sure?',
-                text: "This will permanently delete the user account and all associated data!",
+                icon: 'info',
+                title: 'No Registration Found',
+                text: 'This user has no face registration to cancel.'
+            });
+            return;
+            {% endif %}
+            
+            Swal.fire({
+                title: 'Cancel User Registration',
+                html: `
+                    <p style="text-align: left; margin-bottom: 15px; color: #555;">
+                        This will delete the user's face enrollment data and send them a cancellation notice.
+                    </p>
+                    <div style="text-align: left;">
+                        <label style="display: block; margin-bottom: 5px; font-weight: 500; color: #2c3e50;">Reason for Cancellation:</label>
+                        <textarea id="cancellationReason" class="swal2-textarea" placeholder="Enter the reason for cancelling this registration..." style="margin: 0; width: 100%; height: 120px;"></textarea>
+                    </div>
+                `,
                 icon: 'warning',
                 showCancelButton: true,
+                confirmButtonText: 'Cancel Registration',
+                cancelButtonText: 'Go Back',
                 confirmButtonColor: '#e74c3c',
                 cancelButtonColor: '#95a5a6',
-                confirmButtonText: 'Yes, delete it!',
-                cancelButtonText: 'Cancel'
+                preConfirm: () => {
+                    const reason = document.getElementById('cancellationReason').value;
+                    
+                    if (!reason || reason.trim() === '') {
+                        Swal.showValidationMessage('Please provide a reason for cancellation');
+                        return false;
+                    }
+                    
+                    return { reason: reason };
+                }
             }).then((result) => {
                 if (result.isConfirmed) {
+                    // Show loading
                     Swal.fire({
-                        icon: 'info',
-                        title: 'Feature Coming Soon',
-                        text: 'Account deletion functionality will be implemented soon.'
+                        title: 'Cancelling Registration...',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+                    
+                    // Send AJAX request
+                    fetch('/admin_cancel_registration', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            user_email: '{{ user_email }}',
+                            reason: result.value.reason
+                        })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Registration Cancelled',
+                                text: data.message,
+                                timer: 3000,
+                                showConfirmButton: true
+                            }).then(() => {
+                                // Reload page to show updated data
+                                window.location.reload();
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Failed',
+                                text: data.message
+                            });
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while cancelling registration'
+                        });
                     });
                 }
             });

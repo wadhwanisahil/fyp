@@ -114,10 +114,67 @@ def init_db():
             expires_at TIMESTAMP NOT NULL,
             used BOOLEAN DEFAULT 0
         )''')
+        
+        # 🆕 NEW: Table for user activities
+        cur.execute('''CREATE TABLE IF NOT EXISTS user_activities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT NOT NULL,
+            activity_type TEXT NOT NULL,
+            activity_description TEXT NOT NULL,
+            activity_icon TEXT NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_email) REFERENCES accounts(email)
+        )''')
 
         conn.commit()
 
 # ------------------- Helper Functions -------------------
+def log_user_activity(user_email, activity_type, activity_description, activity_icon='fa-circle-notch'):
+    """Log user activity to database"""
+    try:
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            # Use datetime.now() to get local time
+            local_time = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            cur.execute('''INSERT INTO user_activities 
+                          (user_email, activity_type, activity_description, activity_icon, created_at) 
+                          VALUES (?, ?, ?, ?, ?)''',
+                       (user_email, activity_type, activity_description, activity_icon, local_time))
+            conn.commit()
+    except Exception as e:
+        print(f"Error logging activity: {e}")
+
+def get_time_ago(timestamp_str):
+    """Convert timestamp to human-readable 'time ago' format"""
+    try:
+        timestamp = datetime.strptime(timestamp_str, '%Y-%m-%d %H:%M:%S')
+        now = datetime.now()
+        diff = now - timestamp
+        
+        seconds = diff.total_seconds()
+        
+        if seconds < 60:
+            return 'Just now'
+        elif seconds < 3600:
+            minutes = int(seconds / 60)
+            return f'{minutes} minute{"s" if minutes != 1 else ""} ago'
+        elif seconds < 86400:
+            hours = int(seconds / 3600)
+            return f'{hours} hour{"s" if hours != 1 else ""} ago'
+        elif seconds < 604800:
+            days = int(seconds / 86400)
+            return f'{days} day{"s" if days != 1 else ""} ago'
+        else:
+            weeks = int(seconds / 604800)
+            return f'{weeks} week{"s" if weeks != 1 else ""} ago'
+    except Exception as e:
+        print(f"Error parsing timestamp '{timestamp_str}': {e}")
+        return 'Recently'
+
+def generate_reset_code():
+    """Generate a 6-digit reset code"""
+    return ''.join(secrets.choice(string.digits) for _ in range(6))
+
 def generate_reset_code():
     """Generate a 6-digit reset code"""
     return ''.join(secrets.choice(string.digits) for _ in range(6))
@@ -297,6 +354,7 @@ def login():
         if user:
             session['user_email'] = email
             session['user_name'] = email.split('@')[0]
+            log_user_activity(email, 'login', 'Successfully logged into account', 'fa-sign-in-alt')
             flash('Login successful!', 'success')
             return redirect(url_for('user_dashboard'))
         else:
@@ -473,6 +531,7 @@ def google_login():
         session['user_email'] = email
         session['user_name'] = name
         session['auth_method'] = 'google'
+        log_user_activity(email, 'login', 'Logged in using Google OAuth', 'fa-sign-in-alt')
         
         return jsonify({'success': True, 'redirect': url_for('user_dashboard')})
         
@@ -533,6 +592,9 @@ def register_account():
             cur.execute("INSERT INTO accounts (email, phone, password) VALUES (?, ?, ?)",
                        (email, phone, password))
             conn.commit()
+            
+            # Log account creation
+            log_user_activity(email, 'account_created', 'Account created successfully', 'fa-user-plus')
         
         # Send welcome email for new manual registration
         try:
@@ -647,13 +709,37 @@ def user_dashboard():
         
         user_name = profile_data[0] if profile_data and profile_data[0] else session['user_name']
         has_profile_picture = profile_data and profile_data[1] is not None
+        
+        # Get recent user activities (last 4)
+        cur.execute("""SELECT activity_type, activity_description, activity_icon, 
+                      created_at
+                      FROM user_activities 
+                      WHERE user_email = ? 
+                      ORDER BY created_at DESC 
+                      LIMIT 4""", (session['user_email'],))
+        activities = cur.fetchall()
+        
+        # Format activities with time ago
+        formatted_activities = []
+        for activity in activities:
+            # Debug: print the raw timestamp
+            print(f"DEBUG - Raw timestamp from DB: '{activity[3]}' (type: {type(activity[3])})")
+            time_ago = get_time_ago(activity[3]) if activity[3] else 'Just now'
+            print(f"DEBUG - Converted to: '{time_ago}'")
+            formatted_activities.append({
+                'type': activity[0],
+                'description': activity[1],
+                'icon': activity[2],
+                'time': time_ago
+            })
     
     return render_template('user_dashboard.html', 
                           user_name=user_name,
                           user_email=session['user_email'],
                           registration_count=registration_count,
                           profile_completion=profile_completion,
-                          profile_picture=url_for('get_profile_picture') if has_profile_picture else None)
+                          profile_picture=url_for('get_profile_picture') if has_profile_picture else None,
+                          recent_activities=formatted_activities)
 
 @app.route('/admin_dashboard')
 def admin_dashboard():
@@ -1172,6 +1258,10 @@ def submit_feedback():
                         contact_email if contact_email else None))
             conn.commit()
         
+        # Log feedback submission (use contact_email if provided, else try session)
+        if 'user_email' in session:
+            log_user_activity(session['user_email'], 'feedback_submitted', 'Submitted feedback to system', 'fa-comment-dots')
+        
         flash('Thank you for your feedback! Your response has been submitted successfully.', 'success')
         return redirect(url_for('feedback'))
         
@@ -1243,6 +1333,9 @@ def user_profile():
                                 address, city, country, bio, profile_picture))
                 
                 conn.commit()
+            
+            # Log profile update activity
+            log_user_activity(user_email, 'profile_update', 'Updated profile information', 'fa-user-edit')
             
             flash('Profile updated successfully!', 'success')
             return redirect(url_for('user_profile'))

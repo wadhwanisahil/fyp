@@ -728,10 +728,6 @@
                     <div class="user-name">{{ user_email or 'user@example.com' }}</div>
                     <div class="user-role">Registered User</div>
                 </div>
-                <a href="/logout" class="logout-btn">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
             </div>
         </div>
 
@@ -803,52 +799,36 @@
             </a>
         </div>
 
-        <!-- System Information -->
+        <!-- Recent Activities -->
         <div class="activity-section">
             <div class="section-header">
-                <h5 class="section-title">Quick Information</h5>
+                <h5 class="section-title">Recent Activities</h5>
             </div>
             
             <ul class="activity-list">
-                <li class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-info-circle"></i>
-                    </div>
-                    <div class="activity-details">
-                        <h5>Account Status</h5>
-                        <p>Your account is active and ready to use</p>
-                    </div>
-                </li>
-                
-                <li class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-shield-alt"></i>
-                    </div>
-                    <div class="activity-details">
-                        <h5>Security</h5>
-                        <p>Your facial data is securely encrypted</p>
-                    </div>
-                </li>
-                
-                <li class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-user-check"></i>
-                    </div>
-                    <div class="activity-details">
-                        <h5>Registration Status</h5>
-                        <p>{% if registration_count > 0 %}Face enrollment completed{% else %}Complete your face registration{% endif %}</p>
-                    </div>
-                </li>
-                
-                <li class="activity-item">
-                    <div class="activity-icon">
-                        <i class="fas fa-headset"></i>
-                    </div>
-                    <div class="activity-details">
-                        <h5>Need Help?</h5>
-                        <p>Our support team is available 24/7 to assist you</p>
-                    </div>
-                </li>
+                {% if recent_activities and recent_activities|length > 0 %}
+                    {% for activity in recent_activities %}
+                    <li class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas {{ activity.icon }}"></i>
+                        </div>
+                        <div class="activity-details">
+                            <h5>{{ activity.description }}</h5>
+                            <p>{{ activity.time }}</p>
+                        </div>
+                    </li>
+                    {% endfor %}
+                {% else %}
+                    <li class="activity-item">
+                        <div class="activity-icon">
+                            <i class="fas fa-info-circle"></i>
+                        </div>
+                        <div class="activity-details">
+                            <h5>No Recent Activities</h5>
+                            <p>Start using the system to see your activities here</p>
+                        </div>
+                    </li>
+                {% endif %}
             </ul>
         </div>
     </div>

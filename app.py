@@ -790,8 +790,14 @@ def admin_users():
     with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
         cur = conn.cursor()
         
-        # Get all accounts
-        cur.execute("SELECT id, email, phone FROM accounts ORDER BY id DESC")
+        # Get all accounts with phone from either accounts or user_profiles table
+        cur.execute("""
+            SELECT a.id, a.email, 
+                   COALESCE(a.phone, up.phone) as phone
+            FROM accounts a
+            LEFT JOIN user_profiles up ON a.email = up.user_email
+            ORDER BY a.id DESC
+        """)
         accounts = cur.fetchall()
         
         # Get total counts
@@ -812,6 +818,83 @@ def admin_users():
                           total_accounts=total_accounts,
                           total_registrations=total_registrations,
                           profiles_complete=profiles_complete)
+
+@app.route('/admin_export_users')
+def admin_export_users():
+    """Export users data to CSV"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+    
+    import csv
+    import io
+    from flask import make_response
+    
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        
+        # Get all user data with joined information
+        cur.execute("""
+            SELECT 
+                a.id,
+                a.email,
+                COALESCE(a.phone, up.phone) as phone,
+                a.auth_method,
+                up.full_name,
+                up.date_of_birth,
+                up.gender,
+                up.address,
+                up.city,
+                up.country,
+                u.name as registration_name,
+                u.lastname,
+                u.nic,
+                u.program,
+                CASE WHEN u.id IS NOT NULL THEN 'Yes' ELSE 'No' END as face_enrolled
+            FROM accounts a
+            LEFT JOIN user_profiles up ON a.email = up.user_email
+            LEFT JOIN users u ON a.email = u.email
+            ORDER BY a.id DESC
+        """)
+        users_data = cur.fetchall()
+    
+    # Create CSV in memory
+    output = io.StringIO()
+    writer = csv.writer(output)
+    
+    # Write header
+    writer.writerow([
+        'Account ID', 'Email', 'Phone', 'Auth Method', 'Full Name', 
+        'Date of Birth', 'Gender', 'Address', 'City', 'Country',
+        'Registration Name', 'Last Name', 'NIC', 'Program', 'Face Enrolled'
+    ])
+    
+    # Write data rows
+    for row in users_data:
+        writer.writerow([
+            row[0],  # Account ID
+            row[1],  # Email
+            row[2] if row[2] else 'N/A',  # Phone
+            row[3] if row[3] else 'email',  # Auth Method
+            row[4] if row[4] else 'N/A',  # Full Name
+            row[5] if row[5] else 'N/A',  # Date of Birth
+            row[6] if row[6] else 'N/A',  # Gender
+            row[7] if row[7] else 'N/A',  # Address
+            row[8] if row[8] else 'N/A',  # City
+            row[9] if row[9] else 'N/A',  # Country
+            row[10] if row[10] else 'N/A',  # Registration Name
+            row[11] if row[11] else 'N/A',  # Last Name
+            row[12] if row[12] else 'N/A',  # NIC
+            row[13] if row[13] else 'N/A',  # Program
+            row[14]  # Face Enrolled
+        ])
+    
+    # Create response
+    output.seek(0)
+    response = make_response(output.getvalue())
+    response.headers['Content-Type'] = 'text/csv'
+    response.headers['Content-Disposition'] = f'attachment; filename=regface_users_{datetime.now().strftime("%Y%m%d_%H%M%S")}.csv'
+    
+    return response
 
 @app.route('/admin_user_profile/<int:account_id>')
 def admin_user_profile(account_id):
@@ -1331,6 +1414,10 @@ def user_profile():
                                  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
                                (user_email, full_name, date_of_birth, gender, phone, 
                                 address, city, country, bio, profile_picture))
+                
+                # Update phone in accounts table if provided
+                if phone:
+                    cur.execute("UPDATE accounts SET phone = ? WHERE email = ?", (phone, user_email))
                 
                 conn.commit()
             

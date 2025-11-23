@@ -134,24 +134,25 @@
             margin: 0;
         }
 
-        .logout-btn {
-            background: var(--accent);
+        .back-btn {
+            background: var(--secondary);
             color: white;
             border: none;
-            padding: 8px 20px;
+            padding: 10px 20px;
             border-radius: 8px;
-            font-weight: 500;
-            transition: all 0.3s;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
         }
 
-        .logout-btn:hover {
-            background: #c0392b;
-            transform: translateY(-2px);
+        .back-btn:hover {
+            background: #2980b9;
             color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3);
         }
 
         /* Stats Cards */
@@ -527,10 +528,9 @@
                 <h1><i class="fas fa-users me-2"></i>User Management</h1>
                 <p>Manage and monitor all registered users</p>
             </div>
-            
-            <a href="/admin_logout" class="logout-btn">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Logout</span>
+            <a href="/admin_dashboard" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Dashboard</span>
             </a>
         </div>
 
@@ -588,7 +588,7 @@
                     <button class="btn btn-outline-primary btn-sm" onclick="location.reload()">
                         <i class="fas fa-sync-alt me-2"></i>Refresh
                     </button>
-                    <button class="btn btn-outline-success btn-sm">
+                    <button class="btn btn-outline-success btn-sm" onclick="exportUsers()">
                         <i class="fas fa-download me-2"></i>Export
                     </button>
                 </div>
@@ -612,12 +612,10 @@
                 </div>
 
                 <div class="user-card-body">
-                    {% if account[2] %}
                     <div class="user-detail-row">
                         <i class="fas fa-phone"></i>
-                        <span>{{ account[2] }}</span>
+                        <span>{{ account[2] if account[2] else 'No phone' }}</span>
                     </div>
-                    {% endif %}
                     
                     <div class="user-detail-row">
                         <i class="fas fa-calendar-alt"></i>
@@ -663,6 +661,54 @@
                 }
             }
         });
+
+        // Export users to CSV
+        function exportUsers() {
+            Swal.fire({
+                title: 'Exporting Users...',
+                text: 'Please wait while we prepare your export',
+                allowOutsideClick: false,
+                showConfirmButton: false,
+                willOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            fetch('/admin_export_users')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Export failed');
+                    }
+                    return response.blob();
+                })
+                .then(blob => {
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.style.display = 'none';
+                    a.href = url;
+                    a.download = 'regface_users_' + new Date().toISOString().split('T')[0] + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    document.body.removeChild(a);
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Export Successful!',
+                        text: 'Users data has been exported to CSV',
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                })
+                .catch(error => {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Export Failed',
+                        text: 'An error occurred while exporting users data'
+                    });
+                    console.error('Export error:', error);
+                });
+        }
 
         // Search functionality
         function searchUsers() {

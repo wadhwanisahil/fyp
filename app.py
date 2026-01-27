@@ -1774,7 +1774,6 @@ def get_profile_picture():
 
 db_initialized = False
 
-@app.before_request
 def setup_database_once():
     global db_initialized
     if not db_initialized:

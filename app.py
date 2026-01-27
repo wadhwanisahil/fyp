@@ -1772,7 +1772,13 @@ def get_profile_picture():
 #     init_db()  # Initialize database tables on startup
 #     app.run(debug=True, host='0.0.0.0', port=5000)
 
-@app.before_first_request
-def setup_database():
-    init_db()
+db_initialized = False
+
+@app.before_request
+def setup_database_once():
+    global db_initialized
+    if not db_initialized:
+        init_db()
+        db_initialized = True
+
 

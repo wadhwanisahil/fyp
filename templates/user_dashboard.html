@@ -699,6 +699,10 @@
                 <i class="fas fa-user-plus"></i>
                 <span>Registration</span>
             </a>
+            <a href="/face_verification" class="sidebar-item">
+                <i class="fas fa-face-smile"></i>
+                <span>Face Verification</span>
+            </a>
             <a href="/feedback" class="sidebar-item">
                 <i class="fas fa-comment-dots"></i>
                 <span>Feedback</span>
@@ -742,6 +746,16 @@
                     <i class="fas fa-user-plus"></i>
                 </div>
             </div>
+
+            <div class="stat-card verification">
+                <div class="stat-info">
+                    <h3>{{ verification_count or 0 }}</h3>
+                    <p>Successful Verifications</p>
+                </div>
+                <div class="stat-icon">
+                    <i class="fas fa-face-smile-beam"></i>
+                </div>
+            </div>
             
             <div class="stat-card profile">
                 <div class="stat-info">
@@ -772,6 +786,14 @@
                 </div>
                 <h4>Face Registration</h4>
                 <p>Enroll your facial data</p>
+            </a>
+
+            <a href="/face_verification" class="action-card">
+                <div class="action-icon">
+                    <i class="fas fa-face-smile"></i>
+                </div>
+                <h4>Face Verification</h4>
+                <p>Verify identity in real time</p>
             </a>
             
             <a href="/user_profile" class="action-card">

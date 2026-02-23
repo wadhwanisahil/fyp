@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, Response
 import sqlite3
 import os
 import cv2
@@ -6,16 +6,26 @@ import time
 import hashlib
 import secrets
 import string
+import base64
+import pickle
 from datetime import datetime, timedelta
 from flask_mail import Mail, Message
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 import json
+import numpy as np
+
+from face_model import FaceRecognitionModel
 
 # ------------------- App Configuration -------------------
 app = Flask(__name__)
 app.secret_key = "regface_secret_key"
 DB_NAME = "database.db"
+FACE_MODEL_TYPE = os.getenv("FACE_MODEL_TYPE", "FaceNet")
+FACE_MATCH_THRESHOLD = float(os.getenv("FACE_MATCH_THRESHOLD", "0.65"))
+
+_face_model = None
+_face_model_error = None
 
 # Flask-Mail Configuration (Gmail)
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
@@ -48,8 +58,35 @@ def init_db():
             image1 BLOB,
             image2 BLOB,
             image3 BLOB,
-            image4 BLOB
+            image4 BLOB,
+            face_embedding BLOB,
+            embedding_model TEXT,
+            embedding_created_at TIMESTAMP,
+            last_verified_at TIMESTAMP
         )''')
+
+        # Migration: add face-recognition columns to existing users table
+        try:
+            cur.execute("PRAGMA table_info(users)")
+            user_columns = [column[1] for column in cur.fetchall()]
+
+            if 'face_embedding' not in user_columns:
+                cur.execute("ALTER TABLE users ADD COLUMN face_embedding BLOB")
+                print("Added face_embedding column to users table")
+
+            if 'embedding_model' not in user_columns:
+                cur.execute("ALTER TABLE users ADD COLUMN embedding_model TEXT")
+                print("Added embedding_model column to users table")
+
+            if 'embedding_created_at' not in user_columns:
+                cur.execute("ALTER TABLE users ADD COLUMN embedding_created_at TIMESTAMP")
+                print("Added embedding_created_at column to users table")
+
+            if 'last_verified_at' not in user_columns:
+                cur.execute("ALTER TABLE users ADD COLUMN last_verified_at TIMESTAMP")
+                print("Added last_verified_at column to users table")
+        except Exception as e:
+            print(f"Users migration info: {e}")
 
         # Table for login accounts
         cur.execute('''CREATE TABLE IF NOT EXISTS accounts (
@@ -126,9 +163,197 @@ def init_db():
             FOREIGN KEY (user_email) REFERENCES accounts(email)
         )''')
 
+        # Table for face authentication attempts
+        cur.execute('''CREATE TABLE IF NOT EXISTS auth_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT,
+            detected_email TEXT,
+            timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            status TEXT NOT NULL,
+            confidence REAL,
+            image BLOB,
+            model_type TEXT,
+            FOREIGN KEY (user_email) REFERENCES accounts(email),
+            FOREIGN KEY (detected_email) REFERENCES accounts(email)
+        )''')
+
         conn.commit()
 
 # ------------------- Helper Functions -------------------
+def get_face_model():
+    """Lazily initialize the face model once per process."""
+    global _face_model, _face_model_error
+
+    if _face_model is not None:
+        return _face_model
+    if _face_model_error is not None:
+        return None
+
+    try:
+        _face_model = FaceRecognitionModel(model_type=FACE_MODEL_TYPE, device="cpu")
+    except Exception as e:
+        _face_model_error = str(e)
+        print(f"Face model initialization failed: {_face_model_error}")
+        _face_model = None
+
+    return _face_model
+
+
+def decode_base64_image(image_data):
+    """Decode a base64 data URL to raw bytes."""
+    if not image_data:
+        return None
+
+    try:
+        if "," in image_data:
+            image_data = image_data.split(",", 1)[1]
+        return base64.b64decode(image_data)
+    except Exception:
+        return None
+
+
+def image_bytes_to_frame(image_bytes):
+    """Convert raw bytes to an OpenCV image."""
+    if not image_bytes:
+        return None
+    image_array = np.frombuffer(image_bytes, dtype=np.uint8)
+    return cv2.imdecode(image_array, cv2.IMREAD_COLOR)
+
+
+def embedding_to_blob(embedding):
+    """Serialize embedding vector for SQLite storage."""
+    if embedding is None:
+        return None
+    return pickle.dumps(np.asarray(embedding, dtype=np.float32))
+
+
+def blob_to_embedding(blob_data):
+    """Deserialize embedding vector from SQLite storage."""
+    if not blob_data:
+        return None
+
+    try:
+        embedding = pickle.loads(blob_data)
+        return np.asarray(embedding, dtype=np.float32).flatten()
+    except Exception:
+        return None
+
+
+def aggregate_embeddings(embeddings):
+    """Average multiple embeddings and normalize to unit length."""
+    if not embeddings:
+        return None
+
+    vectors = [np.asarray(e, dtype=np.float32).flatten() for e in embeddings if e is not None]
+    if not vectors:
+        return None
+
+    min_len = min(len(v) for v in vectors)
+    if min_len <= 0:
+        return None
+
+    cropped = [v[:min_len] for v in vectors]
+    averaged = np.mean(np.stack(cropped), axis=0)
+    norm = np.linalg.norm(averaged)
+    if norm == 0:
+        return None
+
+    return (averaged / norm).astype(np.float32)
+
+
+def generate_embedding_from_bytes(image_bytes, model):
+    """Generate embedding vector from image bytes."""
+    if model is None:
+        return None
+
+    frame = image_bytes_to_frame(image_bytes)
+    if frame is None:
+        return None
+
+    embedding = model.generate_embedding(frame)
+    if embedding is None:
+        return None
+
+    return np.asarray(embedding, dtype=np.float32).flatten()
+
+
+def build_enrollment_embedding(image_bytes_list, model):
+    """Build one robust enrollment embedding from multiple captures."""
+    embeddings = []
+    for image_bytes in image_bytes_list:
+        embedding = generate_embedding_from_bytes(image_bytes, model)
+        if embedding is not None:
+            embeddings.append(embedding)
+
+    return aggregate_embeddings(embeddings)
+
+
+def resolve_user_context():
+    """Resolve display context for logged-in user sidebar."""
+    user_name = session.get('user_name', 'User')
+    profile_picture_url = None
+
+    if 'user_email' not in session:
+        return user_name, profile_picture_url
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            "SELECT full_name, profile_picture FROM user_profiles WHERE user_email = ?",
+            (session['user_email'],),
+        )
+        profile_data = cur.fetchone()
+
+        if profile_data:
+            user_name = profile_data[0] if profile_data[0] else user_name
+            profile_picture_url = url_for('get_profile_picture') if profile_data[1] is not None else None
+
+    return user_name, profile_picture_url
+
+
+def ensure_stored_user_embedding(cur, user_row, model):
+    """Return user embedding and persist one if missing but images exist."""
+    existing_embedding = blob_to_embedding(user_row['face_embedding'])
+    if existing_embedding is not None:
+        return existing_embedding
+
+    enrollment_embedding = build_enrollment_embedding(
+        [user_row['image1'], user_row['image2'], user_row['image3'], user_row['image4']],
+        model,
+    )
+    if enrollment_embedding is None:
+        return None
+
+    cur.execute(
+        """UPDATE users
+           SET face_embedding = ?, embedding_model = ?, embedding_created_at = ?
+           WHERE id = ?""",
+        (
+            embedding_to_blob(enrollment_embedding),
+            model.get_model_info().get('model_type'),
+            datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+            user_row['id'],
+        ),
+    )
+    return enrollment_embedding
+
+
+def log_auth_attempt(user_email, status, confidence, image_bytes=None, detected_email=None):
+    """Persist face-authentication attempt in auth_logs."""
+    model = get_face_model()
+    model_name = model.get_model_info().get('model_type') if model else 'Unavailable'
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute(
+            """INSERT INTO auth_logs
+               (user_email, detected_email, status, confidence, image, model_type)
+               VALUES (?, ?, ?, ?, ?, ?)""",
+            (user_email, detected_email, status, float(confidence), image_bytes, model_name),
+        )
+        conn.commit()
+
+
 def log_user_activity(user_email, activity_type, activity_description, activity_icon='fa-circle-notch'):
     """Log user activity to database"""
     try:
@@ -170,10 +395,6 @@ def get_time_ago(timestamp_str):
     except Exception as e:
         print(f"Error parsing timestamp '{timestamp_str}': {e}")
         return 'Recently'
-
-def generate_reset_code():
-    """Generate a 6-digit reset code"""
-    return ''.join(secrets.choice(string.digits) for _ in range(6))
 
 def generate_reset_code():
     """Generate a 6-digit reset code"""
@@ -703,6 +924,14 @@ def user_dashboard():
         # Get registration count for this user
         cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
         registration_count = cur.fetchone()[0]
+
+        # Get successful face verifications
+        cur.execute(
+            """SELECT COUNT(*) FROM auth_logs
+               WHERE user_email = ? AND status = 'AUTH_SUCCESS'""",
+            (session['user_email'],)
+        )
+        verification_count = cur.fetchone()[0]
         
         # Calculate profile completion dynamically
         profile_completion = calculate_profile_completion(session['user_email'])
@@ -742,6 +971,7 @@ def user_dashboard():
                           user_name=user_name,
                           user_email=session['user_email'],
                           registration_count=registration_count,
+                          verification_count=verification_count,
                           profile_completion=profile_completion,
                           profile_picture=url_for('get_profile_picture') if has_profile_picture else None,
                           recent_activities=formatted_activities)
@@ -1444,34 +1674,46 @@ def submit_registration():
         image2 = request.form.get('image2')
         image3 = request.form.get('image3')
         image4 = request.form.get('image4')
-        
+
         # Convert base64 images to binary
-        import base64
-        
-        def base64_to_binary(base64_string):
-            if base64_string and ',' in base64_string:
-                return base64.b64decode(base64_string.split(',')[1])
-            return None
-        
-        image1_binary = base64_to_binary(image1)
-        image2_binary = base64_to_binary(image2)
-        image3_binary = base64_to_binary(image3)
-        image4_binary = base64_to_binary(image4)
+        image1_binary = decode_base64_image(image1)
+        image2_binary = decode_base64_image(image2)
+        image3_binary = decode_base64_image(image3)
+        image4_binary = decode_base64_image(image4)
         
         # Validate all images are present
         if not all([image1_binary, image2_binary, image3_binary, image4_binary]):
             flash('All 4 face images are required.', 'error')
+            return redirect(url_for('register'))
+
+        model = get_face_model()
+        if model is None:
+            flash('Face recognition engine is unavailable. Please try again shortly.', 'error')
+            return redirect(url_for('register'))
+
+        enrollment_embedding = build_enrollment_embedding(
+            [image1_binary, image2_binary, image3_binary, image4_binary],
+            model
+        )
+        if enrollment_embedding is None:
+            flash('No valid face could be extracted from the captured photos. Please recapture with better lighting.', 'error')
             return redirect(url_for('register'))
         
         # Insert into database
         with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
             cur = conn.cursor()
             cur.execute('''INSERT INTO users 
-                          (name, lastname, nic, email, program, contact, image1, image2, image3, image4) 
-                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
+                          (name, lastname, nic, email, program, contact, image1, image2, image3, image4,
+                           face_embedding, embedding_model, embedding_created_at) 
+                          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)''',
                        (name, lastname, nic, email, program, contact, 
-                        image1_binary, image2_binary, image3_binary, image4_binary))
+                        image1_binary, image2_binary, image3_binary, image4_binary,
+                        embedding_to_blob(enrollment_embedding),
+                        model.get_model_info().get('model_type'),
+                        datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
             conn.commit()
+
+        log_user_activity(email, 'face_enrolled', 'Completed face enrollment with embedding generation', 'fa-camera')
         
         # Send confirmation email
         try:
@@ -1532,6 +1774,242 @@ def submit_registration():
         flash(f'An error occurred during registration. Please try again.', 'error')
         print(f"Registration error: {e}")
         return redirect(url_for('register'))
+
+
+@app.route('/face_verification')
+def face_verification():
+    """Face verification page for logged-in users."""
+    if 'user_email' not in session:
+        flash('Please log in first.', 'error')
+        return redirect(url_for('login'))
+
+    user_name, profile_picture_url = resolve_user_context()
+    model = get_face_model()
+    model_info = model.get_model_info() if model else {'model_type': 'Unavailable'}
+
+    return render_template(
+        'face_verification.html',
+        user_name=user_name,
+        user_email=session['user_email'],
+        profile_picture=profile_picture_url,
+        model_type=model_info.get('model_type', 'Unavailable'),
+        threshold=FACE_MATCH_THRESHOLD,
+    )
+
+
+@app.route('/api/face_authenticate', methods=['POST'])
+def api_face_authenticate():
+    """Authenticate currently logged-in user via captured face frame."""
+    if 'user_email' not in session:
+        return jsonify({'authenticated': False, 'error': 'Unauthorized'}), 401
+
+    model = get_face_model()
+    if model is None:
+        return jsonify({
+            'authenticated': False,
+            'error': 'Face recognition engine unavailable on server'
+        }), 503
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
+        enrolled_count = cur.fetchone()[0]
+
+    if enrolled_count == 0:
+        return jsonify({
+            'authenticated': False,
+            'confidence': 0.0,
+            'reason': 'No enrollment found for this account. Complete face registration first.'
+        }), 400
+
+    threshold = request.form.get('threshold', type=float)
+    threshold = threshold if threshold is not None else FACE_MATCH_THRESHOLD
+    threshold = max(0.4, min(0.95, threshold))
+
+    image_data = request.form.get('image', '')
+    image_bytes = decode_base64_image(image_data)
+    if image_bytes is None:
+        return jsonify({
+            'authenticated': False,
+            'confidence': 0.0,
+            'error': 'Invalid image payload'
+        }), 400
+
+    frame = image_bytes_to_frame(image_bytes)
+    if frame is None:
+        return jsonify({
+            'authenticated': False,
+            'confidence': 0.0,
+            'error': 'Could not decode image'
+        }), 400
+
+    query_embedding = model.generate_embedding(frame)
+    if query_embedding is None:
+        log_auth_attempt(session['user_email'], 'NO_FACE_DETECTED', 0.0, image_bytes=image_bytes)
+        log_user_activity(
+            session['user_email'],
+            'face_auth_failed',
+            'Face verification failed: no face detected',
+            'fa-user-times'
+        )
+        return jsonify({
+            'authenticated': False,
+            'confidence': 0.0,
+            'reason': 'No face detected. Please align your face inside the frame.'
+        })
+
+    query_embedding = np.asarray(query_embedding, dtype=np.float32).flatten()
+
+    best_match = None
+    best_score = 0.0
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        users = cur.execute(
+            """SELECT id, email, name, lastname, face_embedding, image1, image2, image3, image4
+               FROM users"""
+        ).fetchall()
+
+        for user in users:
+            stored_embedding = ensure_stored_user_embedding(cur, user, model)
+            if stored_embedding is None:
+                continue
+
+            score = model.calculate_similarity(query_embedding, stored_embedding)
+            if score > best_score:
+                best_score = score
+                best_match = user
+
+        conn.commit()
+
+    matched_email = best_match['email'] if best_match else None
+    matched_name = None
+    if best_match:
+        matched_name = " ".join(
+            part for part in [best_match['name'], best_match['lastname']] if part
+        ).strip()
+        if not matched_name:
+            matched_name = matched_email.split('@')[0] if matched_email else 'Unknown'
+
+    is_confident = best_score >= threshold
+    is_owner_match = bool(best_match and matched_email == session['user_email'])
+    authenticated = bool(is_confident and is_owner_match)
+
+    if authenticated:
+        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "UPDATE users SET last_verified_at = ? WHERE email = ?",
+                (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), session['user_email'])
+            )
+            conn.commit()
+
+        log_auth_attempt(
+            session['user_email'],
+            'AUTH_SUCCESS',
+            best_score,
+            image_bytes=image_bytes,
+            detected_email=matched_email
+        )
+        log_user_activity(
+            session['user_email'],
+            'face_auth_success',
+            f'Face verified successfully with confidence {best_score:.3f}',
+            'fa-user-check'
+        )
+        return jsonify({
+            'authenticated': True,
+            'confidence': float(best_score),
+            'threshold': float(threshold),
+            'matched_user': {
+                'email': matched_email,
+                'name': matched_name
+            },
+        })
+
+    fail_status = 'AUTH_FAILED'
+    fail_reason = 'No close match found for this account.'
+    if best_match and is_confident and not is_owner_match:
+        fail_status = 'AUTH_MISMATCH'
+        fail_reason = 'Face matched a different enrolled account.'
+
+    log_auth_attempt(
+        session['user_email'],
+        fail_status,
+        best_score,
+        image_bytes=image_bytes,
+        detected_email=matched_email
+    )
+    log_user_activity(
+        session['user_email'],
+        'face_auth_failed',
+        f'Face verification failed ({fail_status.lower()})',
+        'fa-user-times'
+    )
+
+    return jsonify({
+        'authenticated': False,
+        'confidence': float(best_score),
+        'threshold': float(threshold),
+        'reason': fail_reason,
+        'matched_user': {
+            'email': matched_email,
+            'name': matched_name
+        } if best_match else None,
+    })
+
+
+@app.route('/admin_face_logs')
+def admin_face_logs():
+    """Admin page for reviewing face authentication logs."""
+    if not session.get('admin_logged_in'):
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        logs = cur.execute(
+            """SELECT l.id, l.user_email, l.detected_email, l.timestamp, l.status,
+                      l.confidence, l.model_type, u.name, u.lastname,
+                      CASE WHEN l.image IS NOT NULL THEN 1 ELSE 0 END as has_image
+               FROM auth_logs l
+               LEFT JOIN users u ON l.detected_email = u.email
+               ORDER BY l.timestamp DESC
+               LIMIT 500"""
+        ).fetchall()
+
+        cur.execute("SELECT COUNT(*) FROM auth_logs")
+        total_logs = cur.fetchone()[0]
+
+        cur.execute("SELECT COUNT(*) FROM auth_logs WHERE status = 'AUTH_SUCCESS'")
+        successful_logs = cur.fetchone()[0]
+
+    return render_template(
+        'admin_face_logs.html',
+        logs=logs,
+        total_logs=total_logs,
+        successful_logs=successful_logs,
+        failed_logs=total_logs - successful_logs,
+    )
+
+
+@app.route('/admin_auth_log_image/<int:log_id>')
+def admin_auth_log_image(log_id):
+    """Serve saved authentication snapshot for admins."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        cur = conn.cursor()
+        cur.execute("SELECT image FROM auth_logs WHERE id = ?", (log_id,))
+        result = cur.fetchone()
+
+    if not result or not result[0]:
+        return jsonify({'error': 'Image not found'}), 404
+
+    return Response(result[0], mimetype='image/jpeg')
 
 @app.route('/feedback', methods=['GET'])
 def feedback():
@@ -1761,7 +2239,6 @@ def get_profile_picture():
         result = cur.fetchone()
     
     if result and result[0]:
-        from flask import Response
         return Response(result[0], mimetype='image/jpeg')
     else:
         # Return default avatar

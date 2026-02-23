@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Face Verification - RegFace</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --warning: #f39c12;
+            --sidebar-width: 260px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            background: #f8f9fa;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--primary);
+            color: white;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 25px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+        }
+
+        .sidebar-profile-pic {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-username {
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .sidebar-menu {
+            padding: 16px 0;
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            border-left: 3px solid transparent;
+            transition: 0.25s ease;
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            margin-right: 10px;
+        }
+
+        .sidebar-item:hover,
+        .sidebar-item.active {
+            color: white;
+            background: rgba(255, 255, 255, 0.1);
+            border-left-color: var(--secondary);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .card-block {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 1.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            color: #667085;
+            margin-bottom: 0;
+        }
+
+        .video-wrap {
+            width: 100%;
+            max-width: 720px;
+            margin: 0 auto;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #000;
+            border: 3px solid #d9e2ec;
+        }
+
+        #video {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        #resultBox {
+            border-radius: 12px;
+            padding: 16px;
+            font-weight: 500;
+            margin-top: 16px;
+            background: #eef2f7;
+            color: #334155;
+        }
+
+        #resultBox.success {
+            background: #dff5e8;
+            color: #146c43;
+            border: 1px solid #b3ebcc;
+        }
+
+        #resultBox.fail {
+            background: #fde8ea;
+            color: #9f1239;
+            border: 1px solid #facdd3;
+        }
+
+        #resultBox.warn {
+            background: #fff4df;
+            color: #8a5a00;
+            border: 1px solid #ffe0aa;
+        }
+
+        .status-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            color: #475467;
+            font-size: 0.95rem;
+        }
+
+        .status-chip {
+            background: #eef2ff;
+            border-radius: 999px;
+            padding: 8px 14px;
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 76px;
+            }
+
+            .sidebar-username,
+            .sidebar-item span {
+                display: none;
+            }
+
+            .sidebar-item {
+                justify-content: center;
+            }
+
+            .sidebar-item i {
+                margin-right: 0;
+            }
+
+            .main-content {
+                margin-left: 76px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                padding: 16px;
+            }
+
+            .card-block {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            {% if profile_picture %}
+            <img src="{{ profile_picture }}" alt="Profile" class="sidebar-profile-pic">
+            {% else %}
+            <img src="https://ui-avatars.com/api/?name={{ user_name }}&size=80&background=3498db&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+            {% endif %}
+            <div class="sidebar-username">{{ user_name }}</div>
+        </div>
+        <div class="sidebar-menu">
+            <a href="/user_dashboard" class="sidebar-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+            <a href="/user_profile" class="sidebar-item"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
+            <a href="/register" class="sidebar-item"><i class="fas fa-user-plus"></i><span>Registration</span></a>
+            <a href="/face_verification" class="sidebar-item active"><i class="fas fa-face-smile"></i><span>Face Verification</span></a>
+            <a href="/feedback" class="sidebar-item"><i class="fas fa-comment-dots"></i><span>Feedback</span></a>
+            <a href="/help" class="sidebar-item"><i class="fas fa-question-circle"></i><span>Help & Support</span></a>
+            <a href="/logout" class="sidebar-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="card-block">
+            <h1 class="page-title">Face Verification</h1>
+            <p class="subtitle">
+                Verify your identity in real time using your enrolled face embedding.
+            </p>
+            <div class="status-row">
+                <div class="status-chip"><strong>User:</strong> {{ user_email }}</div>
+                <div class="status-chip"><strong>Model:</strong> {{ model_type }}</div>
+            </div>
+        </div>
+
+        <div class="card-block">
+            <div class="row g-3">
+                <div class="col-lg-4">
+                    <label for="cameraSelect" class="form-label">Camera</label>
+                    <select id="cameraSelect" class="form-select"></select>
+                </div>
+                <div class="col-lg-4">
+                    <label for="threshold" class="form-label">Threshold: <span id="thresholdLabel">{{ threshold }}</span></label>
+                    <input type="range" id="threshold" class="form-range" min="0.4" max="0.95" step="0.01" value="{{ threshold }}">
+                </div>
+                <div class="col-lg-4 d-flex align-items-end gap-2">
+                    <button type="button" id="startBtn" class="btn btn-success w-100">
+                        <i class="fas fa-play me-2"></i>Start
+                    </button>
+                    <button type="button" id="stopBtn" class="btn btn-outline-danger w-100" disabled>
+                        <i class="fas fa-stop me-2"></i>Stop
+                    </button>
+                </div>
+            </div>
+
+            <div class="video-wrap mt-4">
+                <video id="video" autoplay playsinline muted></video>
+                <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+            </div>
+
+            <div id="resultBox">Camera initializing...</div>
+            <div class="status-row">
+                <div class="status-chip"><strong>Frames:</strong> <span id="framesCount">0</span></div>
+                <div class="status-chip"><strong>Status:</strong> <span id="liveStatus">Idle</span></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const cameraSelect = document.getElementById('cameraSelect');
+        const thresholdInput = document.getElementById('threshold');
+        const thresholdLabel = document.getElementById('thresholdLabel');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resultBox = document.getElementById('resultBox');
+        const framesCount = document.getElementById('framesCount');
+        const liveStatus = document.getElementById('liveStatus');
+
+        let stream = null;
+        let running = false;
+        let frameCounter = 0;
+
+        thresholdInput.addEventListener('input', (event) => {
+            thresholdLabel.textContent = Number(event.target.value).toFixed(2);
+        });
+
+        function setResultState(kind, html) {
+            resultBox.classList.remove('success', 'fail', 'warn');
+            if (kind) {
+                resultBox.classList.add(kind);
+            }
+            resultBox.innerHTML = html;
+        }
+
+        async function startCamera(deviceId) {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+
+            const constraints = {
+                video: {
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    deviceId: deviceId ? { exact: deviceId } : undefined
+                }
+            };
+
+            stream = await navigator.mediaDevices.getUserMedia(constraints);
+            video.srcObject = stream;
+        }
+
+        async function loadCameras() {
+            try {
+                const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
+                tempStream.getTracks().forEach(track => track.stop());
+
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const cameras = devices.filter(device => device.kind === 'videoinput');
+
+                cameraSelect.innerHTML = '';
+                cameras.forEach((camera, index) => {
+                    const option = document.createElement('option');
+                    option.value = camera.deviceId;
+                    option.textContent = camera.label || `Camera ${index + 1}`;
+                    cameraSelect.appendChild(option);
+                });
+
+                if (cameras.length === 0) {
+                    setResultState('fail', 'No camera detected on this device.');
+                    liveStatus.textContent = 'Camera unavailable';
+                    return;
+                }
+
+                await startCamera(cameras[0].deviceId);
+                setResultState('', 'Camera ready. Click Start to begin verification.');
+                liveStatus.textContent = 'Ready';
+            } catch (error) {
+                setResultState('fail', `Camera error: ${error.message}`);
+                liveStatus.textContent = 'Camera denied';
+            }
+        }
+
+        cameraSelect.addEventListener('change', async (event) => {
+            try {
+                await startCamera(event.target.value);
+                setResultState('', 'Camera switched successfully.');
+            } catch (error) {
+                setResultState('fail', `Could not switch camera: ${error.message}`);
+            }
+        });
+
+        startBtn.addEventListener('click', () => {
+            if (!video.srcObject) {
+                setResultState('fail', 'Camera stream is not ready.');
+                return;
+            }
+            running = true;
+            startBtn.disabled = true;
+            stopBtn.disabled = false;
+            frameCounter = 0;
+            framesCount.textContent = '0';
+            liveStatus.textContent = 'Verifying';
+            setResultState('warn', 'Verification started. Keep your face centered.');
+            verifyLoop();
+        });
+
+        stopBtn.addEventListener('click', () => {
+            running = false;
+            startBtn.disabled = false;
+            stopBtn.disabled = true;
+            liveStatus.textContent = 'Stopped';
+            setResultState('', 'Verification stopped.');
+        });
+
+        async function verifyLoop() {
+            if (!running) {
+                return;
+            }
+
+            try {
+                const context = canvas.getContext('2d');
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = canvas.toDataURL('image/jpeg', 0.92);
+
+                const formData = new FormData();
+                formData.append('image', imageData);
+                formData.append('threshold', thresholdInput.value);
+
+                const response = await fetch('/api/face_authenticate', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.status === 401) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const payload = await response.json();
+                frameCounter += 1;
+                framesCount.textContent = frameCounter;
+
+                const confidence = Number(payload.confidence || 0).toFixed(3);
+                if (payload.authenticated) {
+                    const name = payload.matched_user ? payload.matched_user.name : 'Unknown';
+                    setResultState(
+                        'success',
+                        `<i class="fas fa-circle-check me-2"></i>Verified as <strong>${name}</strong><br>Confidence: ${confidence}`
+                    );
+                    liveStatus.textContent = 'Verified';
+                } else {
+                    const reason = payload.reason || payload.error || 'Face not verified';
+                    setResultState(
+                        'fail',
+                        `<i class="fas fa-triangle-exclamation me-2"></i>${reason}<br>Confidence: ${confidence}`
+                    );
+                    liveStatus.textContent = 'Not verified';
+                }
+            } catch (error) {
+                setResultState('fail', `Request failed: ${error.message}`);
+                liveStatus.textContent = 'Network error';
+            }
+
+            setTimeout(verifyLoop, 800);
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        loadCameras();
+    </script>
+</body>
+</html>

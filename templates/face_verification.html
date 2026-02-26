@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Face Verification - RegFace</title>
+    <title>Admin Face Verification - RegFace</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -53,10 +53,10 @@
             border-radius: 50%;
             object-fit: cover;
             border: 3px solid rgba(255, 255, 255, 0.2);
+            margin-bottom: 10px;
         }
 
         .sidebar-username {
-            margin-top: 10px;
             font-weight: 600;
         }
 
@@ -207,32 +207,30 @@
 <body>
     <div class="sidebar">
         <div class="sidebar-header">
-            {% if profile_picture %}
-            <img src="{{ profile_picture }}" alt="Profile" class="sidebar-profile-pic">
-            {% else %}
-            <img src="https://ui-avatars.com/api/?name={{ user_name }}&size=80&background=3498db&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
-            {% endif %}
-            <div class="sidebar-username">{{ user_name }}</div>
+            <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+            <div class="sidebar-username">Administrator</div>
         </div>
         <div class="sidebar-menu">
-            <a href="/user_dashboard" class="sidebar-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
-            <a href="/user_profile" class="sidebar-item"><i class="fas fa-user-circle"></i><span>My Profile</span></a>
-            <a href="/register" class="sidebar-item"><i class="fas fa-user-plus"></i><span>Registration</span></a>
-            <a href="/face_verification" class="sidebar-item active"><i class="fas fa-face-smile"></i><span>Face Verification</span></a>
-            <a href="/feedback" class="sidebar-item"><i class="fas fa-comment-dots"></i><span>Feedback</span></a>
-            <a href="/help" class="sidebar-item"><i class="fas fa-question-circle"></i><span>Help & Support</span></a>
-            <a href="/logout" class="sidebar-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            <a href="/admin_dashboard" class="sidebar-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+            <a href="/admin_users" class="sidebar-item"><i class="fas fa-users"></i><span>User Management</span></a>
+            <a href="/admin_analytics" class="sidebar-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+            <a href="/admin_ai_engine" class="sidebar-item"><i class="fas fa-brain"></i><span>AI Engine</span></a>
+            <a href="/view_feedback" class="sidebar-item"><i class="fas fa-comments"></i><span>Feedback</span></a>
+            <a href="/admin_security" class="sidebar-item"><i class="fas fa-shield-alt"></i><span>Security</span></a>
+            <a href="/admin_face_logs" class="sidebar-item"><i class="fas fa-camera"></i><span>Face Logs</span></a>
+            <a href="/admin_face_verification" class="sidebar-item active"><i class="fas fa-face-smile"></i><span>Face Verification</span></a>
+            <a href="/admin_logout" class="sidebar-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
     </div>
 
     <div class="main-content">
         <div class="card-block">
-            <h1 class="page-title">Face Verification</h1>
+            <h1 class="page-title">Admin Face Verification</h1>
             <p class="subtitle">
-                Verify your identity in real time using your enrolled face embedding.
+                Verify candidates at the gate in real time. Face verification is restricted to admin accounts.
             </p>
             <div class="status-row">
-                <div class="status-chip"><strong>User:</strong> {{ user_email }}</div>
+                <div class="status-chip"><strong>Admin:</strong> {{ admin_email }}</div>
                 <div class="status-chip"><strong>Model:</strong> {{ model_type }}</div>
             </div>
         </div>
@@ -327,7 +325,7 @@
                 cameras.forEach((camera, index) => {
                     const option = document.createElement('option');
                     option.value = camera.deviceId;
-                    option.textContent = camera.label || `Camera ${index + 1}`;
+                    option.textContent = camera.label || ('Camera ' + (index + 1));
                     cameraSelect.appendChild(option);
                 });
 
@@ -341,7 +339,7 @@
                 setResultState('', 'Camera ready. Click Start to begin verification.');
                 liveStatus.textContent = 'Ready';
             } catch (error) {
-                setResultState('fail', `Camera error: ${error.message}`);
+                setResultState('fail', 'Camera error: ' + error.message);
                 liveStatus.textContent = 'Camera denied';
             }
         }
@@ -351,7 +349,7 @@
                 await startCamera(event.target.value);
                 setResultState('', 'Camera switched successfully.');
             } catch (error) {
-                setResultState('fail', `Could not switch camera: ${error.message}`);
+                setResultState('fail', 'Could not switch camera: ' + error.message);
             }
         });
 
@@ -366,7 +364,7 @@
             frameCounter = 0;
             framesCount.textContent = '0';
             liveStatus.textContent = 'Verifying';
-            setResultState('warn', 'Verification started. Keep your face centered.');
+            setResultState('warn', 'Verification started. Keep the face centered.');
             verifyLoop();
         });
 
@@ -397,8 +395,15 @@
                     body: formData
                 });
 
-                if (response.status === 401) {
-                    window.location.href = '/login';
+                if (response.status === 401 || response.status === 403) {
+                    setResultState('fail', 'Admin session required. Redirecting to admin login...');
+                    running = false;
+                    startBtn.disabled = false;
+                    stopBtn.disabled = true;
+                    liveStatus.textContent = 'Unauthorized';
+                    setTimeout(() => {
+                        window.location.href = '/admin_login';
+                    }, 1200);
                     return;
                 }
 
@@ -408,22 +413,29 @@
 
                 const confidence = Number(payload.confidence || 0).toFixed(3);
                 if (payload.authenticated) {
-                    const name = payload.matched_user ? payload.matched_user.name : 'Unknown';
+                    const userName = payload.matched_user ? payload.matched_user.name : 'Unknown';
+                    const userEmail = payload.matched_user ? payload.matched_user.email : 'N/A';
                     setResultState(
                         'success',
-                        `<i class="fas fa-circle-check me-2"></i>Verified as <strong>${name}</strong><br>Confidence: ${confidence}`
+                        '<i class="fas fa-circle-check me-2"></i>Verified candidate: <strong>' +
+                            userName + '</strong> (' + userEmail + ')<br>Confidence: ' + confidence
                     );
                     liveStatus.textContent = 'Verified';
                 } else {
                     const reason = payload.reason || payload.error || 'Face not verified';
+                    let maybeMatch = '';
+                    if (payload.matched_user) {
+                        maybeMatch = '<br>Closest match: ' + payload.matched_user.name + ' (' + payload.matched_user.email + ')';
+                    }
                     setResultState(
                         'fail',
-                        `<i class="fas fa-triangle-exclamation me-2"></i>${reason}<br>Confidence: ${confidence}`
+                        '<i class="fas fa-triangle-exclamation me-2"></i>' +
+                            reason + maybeMatch + '<br>Confidence: ' + confidence
                     );
                     liveStatus.textContent = 'Not verified';
                 }
             } catch (error) {
-                setResultState('fail', `Request failed: ${error.message}`);
+                setResultState('fail', 'Request failed: ' + error.message);
                 liveStatus.textContent = 'Network error';
             }
 

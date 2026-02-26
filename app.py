@@ -925,10 +925,10 @@ def user_dashboard():
         cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
         registration_count = cur.fetchone()[0]
 
-        # Get successful face verifications
+        # Get successful face verifications for this candidate
         cur.execute(
             """SELECT COUNT(*) FROM auth_logs
-               WHERE user_email = ? AND status = 'AUTH_SUCCESS'""",
+               WHERE detected_email = ? AND status = 'AUTH_SUCCESS'""",
             (session['user_email'],)
         )
         verification_count = cur.fetchone()[0]
@@ -1777,21 +1777,22 @@ def submit_registration():
 
 
 @app.route('/face_verification')
+@app.route('/admin_face_verification')
 def face_verification():
-    """Face verification page for logged-in users."""
-    if 'user_email' not in session:
-        flash('Please log in first.', 'error')
-        return redirect(url_for('login'))
+    """Face verification page restricted to admins."""
+    if not session.get('admin_logged_in'):
+        if 'user_email' in session:
+            flash('Face verification is managed by admin accounts only.', 'warning')
+            return redirect(url_for('user_dashboard'))
+        flash('Please log in as admin first.', 'error')
+        return redirect(url_for('admin_login'))
 
-    user_name, profile_picture_url = resolve_user_context()
     model = get_face_model()
     model_info = model.get_model_info() if model else {'model_type': 'Unavailable'}
 
     return render_template(
         'face_verification.html',
-        user_name=user_name,
-        user_email=session['user_email'],
-        profile_picture=profile_picture_url,
+        admin_email=session.get('admin_email', 'admin@regface.com'),
         model_type=model_info.get('model_type', 'Unavailable'),
         threshold=FACE_MATCH_THRESHOLD,
     )
@@ -1799,9 +1800,14 @@ def face_verification():
 
 @app.route('/api/face_authenticate', methods=['POST'])
 def api_face_authenticate():
-    """Authenticate currently logged-in user via captured face frame."""
-    if 'user_email' not in session:
-        return jsonify({'authenticated': False, 'error': 'Unauthorized'}), 401
+    """Authenticate a captured face against enrolled users (admin-only)."""
+    if not session.get('admin_logged_in'):
+        return jsonify({
+            'authenticated': False,
+            'error': 'Admin authorization required'
+        }), 403
+
+    admin_email = session.get('admin_email', 'admin@regface.com')
 
     model = get_face_model()
     if model is None:
@@ -1809,18 +1815,6 @@ def api_face_authenticate():
             'authenticated': False,
             'error': 'Face recognition engine unavailable on server'
         }), 503
-
-    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
-        cur = conn.cursor()
-        cur.execute("SELECT COUNT(*) FROM users WHERE email = ?", (session['user_email'],))
-        enrolled_count = cur.fetchone()[0]
-
-    if enrolled_count == 0:
-        return jsonify({
-            'authenticated': False,
-            'confidence': 0.0,
-            'reason': 'No enrollment found for this account. Complete face registration first.'
-        }), 400
 
     threshold = request.form.get('threshold', type=float)
     threshold = threshold if threshold is not None else FACE_MATCH_THRESHOLD
@@ -1845,11 +1839,11 @@ def api_face_authenticate():
 
     query_embedding = model.generate_embedding(frame)
     if query_embedding is None:
-        log_auth_attempt(session['user_email'], 'NO_FACE_DETECTED', 0.0, image_bytes=image_bytes)
+        log_auth_attempt(admin_email, 'NO_FACE_DETECTED', 0.0, image_bytes=image_bytes)
         log_user_activity(
-            session['user_email'],
+            admin_email,
             'face_auth_failed',
-            'Face verification failed: no face detected',
+            'Admin verification failed: no face detected',
             'fa-user-times'
         )
         return jsonify({
@@ -1870,6 +1864,21 @@ def api_face_authenticate():
             """SELECT id, email, name, lastname, face_embedding, image1, image2, image3, image4
                FROM users"""
         ).fetchall()
+
+        if not users:
+            log_auth_attempt(admin_email, 'AUTH_FAILED', 0.0, image_bytes=image_bytes)
+            log_user_activity(
+                admin_email,
+                'face_auth_failed',
+                'Admin verification failed: no enrolled candidates found',
+                'fa-user-times'
+            )
+            return jsonify({
+                'authenticated': False,
+                'confidence': 0.0,
+                'threshold': float(threshold),
+                'reason': 'No enrolled users found. Complete user face registration first.'
+            }), 400
 
         for user in users:
             stored_embedding = ensure_stored_user_embedding(cur, user, model)
@@ -1892,32 +1901,37 @@ def api_face_authenticate():
         if not matched_name:
             matched_name = matched_email.split('@')[0] if matched_email else 'Unknown'
 
-    is_confident = best_score >= threshold
-    is_owner_match = bool(best_match and matched_email == session['user_email'])
-    authenticated = bool(is_confident and is_owner_match)
+    authenticated = bool(best_match and best_score >= threshold)
 
     if authenticated:
         with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
             cur = conn.cursor()
             cur.execute(
                 "UPDATE users SET last_verified_at = ? WHERE email = ?",
-                (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), session['user_email'])
+                (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), matched_email)
             )
             conn.commit()
 
         log_auth_attempt(
-            session['user_email'],
+            admin_email,
             'AUTH_SUCCESS',
             best_score,
             image_bytes=image_bytes,
             detected_email=matched_email
         )
         log_user_activity(
-            session['user_email'],
+            admin_email,
             'face_auth_success',
-            f'Face verified successfully with confidence {best_score:.3f}',
+            f'Admin verified {matched_email} with confidence {best_score:.3f}',
             'fa-user-check'
         )
+        if matched_email:
+            log_user_activity(
+                matched_email,
+                'face_verified_by_admin',
+                f'Identity verified by admin with confidence {best_score:.3f}',
+                'fa-user-check'
+            )
         return jsonify({
             'authenticated': True,
             'confidence': float(best_score),
@@ -1929,22 +1943,21 @@ def api_face_authenticate():
         })
 
     fail_status = 'AUTH_FAILED'
-    fail_reason = 'No close match found for this account.'
-    if best_match and is_confident and not is_owner_match:
-        fail_status = 'AUTH_MISMATCH'
-        fail_reason = 'Face matched a different enrolled account.'
+    fail_reason = 'No enrolled face passed the confidence threshold.'
+    if best_match:
+        fail_reason = 'Detected face matched an enrolled user below the confidence threshold.'
 
     log_auth_attempt(
-        session['user_email'],
+        admin_email,
         fail_status,
         best_score,
         image_bytes=image_bytes,
         detected_email=matched_email
     )
     log_user_activity(
-        session['user_email'],
+        admin_email,
         'face_auth_failed',
-        f'Face verification failed ({fail_status.lower()})',
+        f'Admin verification failed ({fail_status.lower()})',
         'fa-user-times'
     )
 

@@ -62,8 +62,8 @@ This file explains:
 ## 2. Face Verification Flow (How Verification Is Done)
 
 ### Step A: Open verification page
-- Page/route: `GET /face_verification`
-- Requires login session.
+- Page/route: `GET /admin_face_verification` (also available via `GET /face_verification`)
+- Requires admin session (`session['admin_logged_in'] = True`).
 - UI shows:
   - Camera selector
   - Threshold slider
@@ -73,16 +73,16 @@ This file explains:
 - Browser captures webcam frame to canvas.
 - It sends repeated `POST /api/face_authenticate` requests with:
   - `image` (base64 frame)
-  - `threshold` (user slider value)
+  - `threshold` (admin slider value)
 
 ### Step C: Backend verification logic
 - Route: `POST /api/face_authenticate`
 - Checks performed in order:
-  1. User authenticated by session
+  1. Admin authenticated by session
   2. Face model available
-  3. Current account has enrollment in `users`
-  4. Image payload valid and decodable
-  5. Face embedding generated from frame
+  3. Image payload valid and decodable
+  4. Face embedding generated from frame
+  5. At least one enrollment exists in `users`
 
 - Matching logic:
   1. Load all `users` rows.
@@ -91,29 +91,29 @@ This file explains:
      - If missing (legacy row) -> rebuild from stored 4 images using `ensure_stored_user_embedding(...)` and save it.
   3. Compute similarity score (`calculate_similarity(...)`).
   4. Pick highest score (`best_match`).
-  5. Success requires BOTH:
+  5. Success requires:
+     - `best_match` exists
      - score >= threshold
-     - `best_match.email == session['user_email']`
 
 - Result statuses:
   - `AUTH_SUCCESS`
   - `AUTH_FAILED`
-  - `AUTH_MISMATCH`
   - `NO_FACE_DETECTED`
 
 ### Step D: Logging and DB updates during verification
 - Every attempt stored in `auth_logs` using `log_auth_attempt(...)`:
-  - requested user email
+  - requesting admin email
   - detected/matched email
   - status
   - confidence
   - model type
   - snapshot image (if available)
 - On success:
-  - `users.last_verified_at` updated for the logged-in user
-  - activity logged (`face_auth_success`)
+  - `users.last_verified_at` updated for matched candidate
+  - activity logged for admin (`face_auth_success`)
+  - activity logged for candidate (`face_verified_by_admin`)
 - On failure:
-  - activity logged (`face_auth_failed`)
+  - activity logged for admin (`face_auth_failed`)
 
 ### Step E: Admin audit
 - Page/route: `GET /admin_face_logs`
@@ -152,27 +152,29 @@ Run all tests from `FYP-REGFACE`.
    - row created in `users`
    - `face_embedding` not null
 
-### Test Case 3: Verification success (same user)
-1. Go to `/face_verification`
-2. Start camera, keep enrolled face in frame
+### Test Case 3: Verification success (admin flow)
+1. Login admin at `/admin_login`
+2. Open `/admin_face_verification`
+3. Start camera, keep an enrolled candidate face in frame
 3. Expected:
    - response shows verified
    - `AUTH_SUCCESS` row added in `auth_logs`
-   - `users.last_verified_at` updated
+   - `users.last_verified_at` updated for matched candidate
 
-### Test Case 4: Verification fail (no enrollment)
-1. Login with a fresh account that has not done `/register`
-2. Call verification
+### Test Case 4: Verification blocked for normal user
+1. Login as regular user
+2. Open `/face_verification`
 3. Expected:
-   - backend returns 400
-   - reason: no enrollment found
+   - redirected to `/user_dashboard`
+   - warning that verification is admin-only
 
-### Test Case 5: Verification fail (wrong/mismatch face)
-1. Login as User A
-2. Present User B face
+### Test Case 5: Verification fail (unknown/unenrolled face)
+1. Login admin at `/admin_login`
+2. Open `/admin_face_verification`
+3. Present a face not enrolled in the system
 3. Expected:
    - not authenticated
-   - status `AUTH_MISMATCH` or `AUTH_FAILED` in `auth_logs`
+   - status `AUTH_FAILED` in `auth_logs`
 
 ### Test Case 6: Verification fail (no clear face)
 1. Hide face / blur camera / move out of frame
@@ -199,4 +201,3 @@ python -m py_compile app.py face_model.py
 Expected:
 - No syntax errors
 - Prints `ok`
-

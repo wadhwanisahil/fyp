@@ -27,3 +27,9 @@ instance/
 # Ignore compiled folders
 dist/
 build/
+
+# Ignore all JSON secret files
+client_secret_*.json
+
+# Ignore all PDF files
+*.pdf

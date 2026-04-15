@@ -1367,7 +1367,7 @@
                     <h5>Data Storage Approach:</h5>
                     <ul class="feature-list">
                         <li>Raw facial images stored in database for reference and verification</li>
-                        <li>AI generates 128-dimensional facial embeddings from images</li>
+                        <li>AI generates L2-normalized FaceNet embeddings from aligned face images</li>
                         <li>Embeddings enable fast and efficient face matching</li>
                         <li>Database stores user information, images, and embeddings together</li>
                         <li>Dual storage ensures system accuracy and flexibility</li>
@@ -1377,15 +1377,15 @@
                         <h5>AI Technology:</h5>
                         <div class="spec-item">
                             <span class="spec-label">Face Detection:</span>
-                            <span class="spec-value">MTCNN / Haar Cascade</span>
+                            <span class="spec-value">MTCNN + Eye-Based Alignment</span>
                         </div>
                         <div class="spec-item">
                             <span class="spec-label">Feature Extraction:</span>
-                            <span class="spec-value">Deep Learning Model</span>
+                            <span class="spec-value">FaceNet (512D Embeddings)</span>
                         </div>
                         <div class="spec-item">
                             <span class="spec-label">Processing Framework:</span>
-                            <span class="spec-value">Python + OpenCV</span>
+                            <span class="spec-value">Python + PyTorch + OpenCV</span>
                         </div>
                         <div class="spec-item">
                             <span class="spec-label">Database:</span>
@@ -1420,8 +1420,8 @@
                             <span class="spec-value">2-3 seconds</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Detection Method:</span>
-                            <span class="spec-value">Euclidean Distance</span>
+                            <span class="spec-label">Matching Method:</span>
+                            <span class="spec-value">Cosine Similarity + Margin Check</span>
                         </div>
                         <div class="spec-item">
                             <span class="spec-label">Matching Threshold:</span>
@@ -1592,7 +1592,7 @@
                                 </p>
                                 <ul>
                                     <li><strong>Backend Framework:</strong> Flask 3.1.2 (Python web framework) for lightweight and efficient web application</li>
-                                    <li><strong>Face Processing:</strong> OpenCV 4.12.0 for image capture, processing, and face detection capabilities</li>
+                                    <li><strong>Face Processing:</strong> MTCNN-based detection, eye alignment, and FaceNet embeddings for deep-learning recognition</li>
                                     <li><strong>Database:</strong> SQLite3 for reliable local data storage with automatic table initialization</li>
                                     <li><strong>Authentication:</strong> Google OAuth 2.0 integration with Flask-Mail for password recovery</li>
                                     <li><strong>Frontend:</strong> Bootstrap 5.3.3, modern HTML5/CSS3, and JavaScript for responsive interface</li>
@@ -1656,15 +1656,16 @@
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    RegFace uses OpenCV-powered face recognition with a streamlined verification workflow:
+                                    RegFace uses a thesis-aligned deep-learning verification workflow:
                                 </p>
                                 <ul>
                                     <li><strong>Image Capture:</strong> Live webcam/camera feed captured via web browser interface</li>
-                                    <li><strong>Face Detection:</strong> OpenCV Haar Cascade or DNN-based face detection algorithms</li>
-                                    <li><strong>Image Storage:</strong> 4 facial images per candidate stored as binary BLOB in SQLite</li>
-                                    <li><strong>Verification Mode:</strong> Real-time comparison of live capture against stored database images</li>
-                                    <li><strong>Result Display:</strong> Candidate details, match confidence, and verification status shown on dashboard</li>
-                                    <li><strong>Processing Time:</strong> 2-3 seconds average for detection and matching</li>
+                                    <li><strong>Face Detection:</strong> MTCNN detects exactly one face and provides eye landmarks for alignment</li>
+                                    <li><strong>Embedding Storage:</strong> Multiple enrollment captures are converted into one averaged FaceNet template per candidate</li>
+                                    <li><strong>Verification Mode:</strong> Real-time cosine matching compares live embeddings against stored templates</li>
+                                    <li><strong>Stability Logic:</strong> Multi-frame voting is used so identity is confirmed only after stable agreement</li>
+                                    <li><strong>Result Display:</strong> Dashboard shows Verified, Unknown, or Ambiguous status with confidence details</li>
+                                    <li><strong>Processing Time:</strong> Stable verification is designed to complete within a few seconds under normal conditions</li>
                                 </ul>
                                 <p>The system is optimized for examination center environments with high-resolution (HD 1280x720 minimum) image requirements.</p>
                             </div>

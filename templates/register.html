@@ -1331,7 +1331,7 @@
                     try {
                         const predictions = await faceDetectionModel.estimateFaces(video, false);
                         
-                        if (predictions.length > 0) {
+                        if (predictions.length === 1) {
                             // Face detected
                             const face = predictions[0];
                             
@@ -1410,6 +1410,20 @@
                                 progressBarFill.style.width = '0%';
                                 progressBarContainer.style.display = 'none';
                             }
+                        } else if (predictions.length > 1) {
+                            faceGuide.classList.remove('face-detected');
+                            const statusMessage = document.getElementById('faceStatusMessage');
+                            const statusText = document.getElementById('statusText');
+                            const progressBarContainer = document.getElementById('progressBarContainer');
+                            const progressBarFill = document.getElementById('progressBarFill');
+
+                            statusMessage.classList.remove('face-in-position');
+                            statusMessage.classList.remove('holding');
+                            statusText.innerHTML = '<i class="fas fa-users"></i> Only one face should be visible';
+                            isHolding = false;
+                            holdCounter = 0;
+                            progressBarFill.style.width = '0%';
+                            progressBarContainer.style.display = 'none';
                         } else {
                             // No face detected
                             faceGuide.classList.remove('face-detected');
@@ -1438,12 +1452,16 @@
             const video = document.getElementById('video');
             const canvas = document.getElementById('canvas');
             const context = canvas.getContext('2d');
+            const statusMessage = document.getElementById('faceStatusMessage');
+            const statusText = document.getElementById('statusText');
+            const progressBarContainer = document.getElementById('progressBarContainer');
+            const progressBarFill = document.getElementById('progressBarFill');
 
             try {
                 // Detect face again to get exact position for cropping
                 const predictions = await faceDetectionModel.estimateFaces(video, false);
-                
-                if (predictions.length > 0) {
+
+                if (predictions.length === 1) {
                     const face = predictions[0];
                     
                     // Get face bounding box
@@ -1516,48 +1534,31 @@
                     capturedImages.appendChild(imageDiv);
                     
                 } else {
-                    // Fallback: if face detection fails during capture, use full frame
-                    console.warn('Face not detected during capture, using full frame');
-                    canvas.width = video.videoWidth;
-                    canvas.height = video.videoHeight;
-                    context.drawImage(video, 0, 0);
-                    
-                    const imageData = canvas.toDataURL('image/jpeg', 0.95);
-                    capturedImagesCount++;
-                    document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
-                    
-                    const capturedImages = document.getElementById('capturedImages');
-                    const imageDiv = document.createElement('div');
-                    imageDiv.className = 'captured-image';
-                    const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
-                                          captureSequence[currentCaptureIndex].slice(1);
-                    imageDiv.innerHTML = `
-                        <img src="${imageData}" alt="Captured ${capturedImagesCount}">
-                        <div class="image-label">${directionLabel}</div>
-                    `;
-                    capturedImages.appendChild(imageDiv);
+                    statusMessage.classList.remove('holding');
+                    statusMessage.classList.remove('face-in-position');
+                    progressBarFill.style.width = '0%';
+                    progressBarContainer.style.display = 'none';
+                    if (predictions.length > 1) {
+                        statusText.innerHTML = '<i class="fas fa-users"></i> Only one face should be visible';
+                    } else {
+                        statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Face lost during capture. Hold still and try again';
+                    }
+                    isHolding = false;
+                    holdCounter = 0;
+                    isCapturing = false;
+                    return;
                 }
             } catch (error) {
                 console.error('Error during face capture:', error);
-                // Fallback to full frame capture
-                canvas.width = video.videoWidth;
-                canvas.height = video.videoHeight;
-                context.drawImage(video, 0, 0);
-                
-                const imageData = canvas.toDataURL('image/jpeg', 0.95);
-                capturedImagesCount++;
-                document.getElementById(`image${capturedImagesCount}Data`).value = imageData;
-                
-                const capturedImages = document.getElementById('capturedImages');
-                const imageDiv = document.createElement('div');
-                imageDiv.className = 'captured-image';
-                const directionLabel = captureSequence[currentCaptureIndex].charAt(0).toUpperCase() + 
-                                      captureSequence[currentCaptureIndex].slice(1);
-                imageDiv.innerHTML = `
-                    <img src="${imageData}" alt="Captured ${capturedImagesCount}">
-                    <div class="image-label">${directionLabel}</div>
-                `;
-                capturedImages.appendChild(imageDiv);
+                statusMessage.classList.remove('holding');
+                statusMessage.classList.remove('face-in-position');
+                progressBarFill.style.width = '0%';
+                progressBarContainer.style.display = 'none';
+                statusText.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Capture failed. Please hold steady and retry';
+                isHolding = false;
+                holdCounter = 0;
+                isCapturing = false;
+                return;
             }
             
             // Reset hold counter

@@ -16,6 +16,7 @@ import json
 import numpy as np
 
 from face_model import FaceRecognitionModel
+from verification_state import FrameObservation, TemporalVerificationBuffer
 
 # ------------------- App Configuration -------------------
 app = Flask(__name__)
@@ -23,9 +24,13 @@ app.secret_key = "regface_secret_key"
 DB_NAME = "database.db"
 FACE_MODEL_TYPE = os.getenv("FACE_MODEL_TYPE", "FaceNet")
 FACE_MATCH_THRESHOLD = float(os.getenv("FACE_MATCH_THRESHOLD", "0.65"))
+FACE_MATCH_MARGIN = float(os.getenv("FACE_MATCH_MARGIN", "0.10"))
+FACE_STABILITY_WINDOW = int(os.getenv("FACE_STABILITY_WINDOW", "5"))
+FACE_STABILITY_REQUIRED = int(os.getenv("FACE_STABILITY_REQUIRED", "4"))
 
 _face_model = None
 _face_model_error = None
+_verification_buffers = {}
 
 # Flask-Mail Configuration (Gmail)
 app.config['MAIL_SERVER'] = 'smtp.gmail.com'
@@ -199,6 +204,26 @@ def get_face_model():
     return _face_model
 
 
+def get_model_signature(model):
+    """Return the model tag stored with embeddings for consistency checks."""
+    if model is None:
+        return None
+    model_info = model.get_model_info()
+    return model_info.get('model_tag') or model_info.get('model_type')
+
+
+def get_temporal_buffer(buffer_key):
+    """Return per-session temporal state for stable multi-frame verification."""
+    buffer_state = _verification_buffers.get(buffer_key)
+    if buffer_state is None:
+        buffer_state = TemporalVerificationBuffer(
+            window_size=FACE_STABILITY_WINDOW,
+            required_votes=FACE_STABILITY_REQUIRED,
+        )
+        _verification_buffers[buffer_key] = buffer_state
+    return buffer_state
+
+
 def decode_base64_image(image_data):
     """Decode a base64 data URL to raw bytes."""
     if not image_data:
@@ -248,12 +273,15 @@ def aggregate_embeddings(embeddings):
     if not vectors:
         return None
 
-    min_len = min(len(v) for v in vectors)
-    if min_len <= 0:
+    reference_length = len(vectors[0])
+    if reference_length <= 0:
         return None
 
-    cropped = [v[:min_len] for v in vectors]
-    averaged = np.mean(np.stack(cropped), axis=0)
+    consistent_vectors = [vector for vector in vectors if len(vector) == reference_length]
+    if not consistent_vectors:
+        return None
+
+    averaged = np.mean(np.stack(consistent_vectors), axis=0)
     norm = np.linalg.norm(averaged)
     if norm == 0:
         return None
@@ -262,30 +290,62 @@ def aggregate_embeddings(embeddings):
 
 
 def generate_embedding_from_bytes(image_bytes, model):
-    """Generate embedding vector from image bytes."""
+    """Generate one validated deep embedding from image bytes."""
     if model is None:
-        return None
+        return {
+            'embedding': None,
+            'status': 'MODEL_UNAVAILABLE',
+            'message': 'Face recognition engine is unavailable.',
+        }
 
     frame = image_bytes_to_frame(image_bytes)
     if frame is None:
-        return None
+        return {
+            'embedding': None,
+            'status': 'INVALID_IMAGE',
+            'message': 'Captured image could not be decoded.',
+        }
 
-    embedding = model.generate_embedding(frame)
-    if embedding is None:
-        return None
+    result = model.process_image(frame, require_single_face=True)
+    embedding = None
+    if result.embedding is not None:
+        embedding = np.asarray(result.embedding, dtype=np.float32).flatten()
 
-    return np.asarray(embedding, dtype=np.float32).flatten()
+    return {
+        'embedding': embedding,
+        'status': result.status,
+        'message': result.message,
+    }
 
 
-def build_enrollment_embedding(image_bytes_list, model):
-    """Build one robust enrollment embedding from multiple captures."""
+def build_enrollment_embedding(image_bytes_list, model, minimum_required=3):
+    """Build one robust enrollment embedding from multiple validated captures."""
     embeddings = []
-    for image_bytes in image_bytes_list:
-        embedding = generate_embedding_from_bytes(image_bytes, model)
-        if embedding is not None:
-            embeddings.append(embedding)
+    image_results = []
 
-    return aggregate_embeddings(embeddings)
+    for index, image_bytes in enumerate(image_bytes_list, start=1):
+        result = generate_embedding_from_bytes(image_bytes, model)
+        if result['embedding'] is not None:
+            embeddings.append(result['embedding'])
+        image_results.append(
+            {
+                'image_index': index,
+                'status': result['status'],
+                'message': result['message'],
+                'valid': result['embedding'] is not None,
+            }
+        )
+
+    enrollment_embedding = None
+    if len(embeddings) >= minimum_required:
+        enrollment_embedding = aggregate_embeddings(embeddings)
+
+    return {
+        'embedding': enrollment_embedding,
+        'valid_count': len(embeddings),
+        'minimum_required': minimum_required,
+        'results': image_results,
+    }
 
 
 def resolve_user_context():
@@ -311,16 +371,35 @@ def resolve_user_context():
     return user_name, profile_picture_url
 
 
+def build_identity_label(user_row):
+    """Build a display label for a matched user row."""
+    if user_row is None:
+        return None
+
+    full_name = " ".join(
+        part for part in [user_row['name'], user_row['lastname']] if part
+    ).strip()
+    if full_name:
+        return full_name
+
+    email = user_row['email'] if 'email' in user_row.keys() else None
+    return email.split('@')[0] if email else 'Unknown'
+
+
 def ensure_stored_user_embedding(cur, user_row, model):
-    """Return user embedding and persist one if missing but images exist."""
+    """Return a model-consistent embedding, rebuilding legacy rows when needed."""
+    model_signature = get_model_signature(model)
     existing_embedding = blob_to_embedding(user_row['face_embedding'])
-    if existing_embedding is not None:
+    existing_model = (user_row['embedding_model'] or '').strip() if 'embedding_model' in user_row.keys() else ''
+    if existing_embedding is not None and existing_model == model_signature:
         return existing_embedding
 
-    enrollment_embedding = build_enrollment_embedding(
+    enrollment_result = build_enrollment_embedding(
         [user_row['image1'], user_row['image2'], user_row['image3'], user_row['image4']],
         model,
+        minimum_required=3,
     )
+    enrollment_embedding = enrollment_result['embedding']
     if enrollment_embedding is None:
         return None
 
@@ -330,7 +409,7 @@ def ensure_stored_user_embedding(cur, user_row, model):
            WHERE id = ?""",
         (
             embedding_to_blob(enrollment_embedding),
-            model.get_model_info().get('model_type'),
+            model_signature,
             datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
             user_row['id'],
         ),
@@ -341,7 +420,7 @@ def ensure_stored_user_embedding(cur, user_row, model):
 def log_auth_attempt(user_email, status, confidence, image_bytes=None, detected_email=None):
     """Persist face-authentication attempt in auth_logs."""
     model = get_face_model()
-    model_name = model.get_model_info().get('model_type') if model else 'Unavailable'
+    model_name = get_model_signature(model) if model else 'Unavailable'
 
     with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
         cur = conn.cursor()
@@ -1691,12 +1770,20 @@ def submit_registration():
             flash('Face recognition engine is unavailable. Please try again shortly.', 'error')
             return redirect(url_for('register'))
 
-        enrollment_embedding = build_enrollment_embedding(
+        enrollment_result = build_enrollment_embedding(
             [image1_binary, image2_binary, image3_binary, image4_binary],
-            model
+            model,
+            minimum_required=3,
         )
+        enrollment_embedding = enrollment_result['embedding']
         if enrollment_embedding is None:
-            flash('No valid face could be extracted from the captured photos. Please recapture with better lighting.', 'error')
+            flash(
+                (
+                    'Enrollment requires at least 3 valid single-face captures with clear detection '
+                    f'and alignment. Only {enrollment_result["valid_count"]} valid capture(s) were accepted.'
+                ),
+                'error'
+            )
             return redirect(url_for('register'))
         
         # Insert into database
@@ -1709,7 +1796,7 @@ def submit_registration():
                        (name, lastname, nic, email, program, contact, 
                         image1_binary, image2_binary, image3_binary, image4_binary,
                         embedding_to_blob(enrollment_embedding),
-                        model.get_model_info().get('model_type'),
+                        get_model_signature(model),
                         datetime.now().strftime('%Y-%m-%d %H:%M:%S')))
             conn.commit()
 
@@ -1795,25 +1882,36 @@ def face_verification():
         admin_email=session.get('admin_email', 'admin@regface.com'),
         model_type=model_info.get('model_type', 'Unavailable'),
         threshold=FACE_MATCH_THRESHOLD,
+        margin_threshold=FACE_MATCH_MARGIN,
+        stability_window=FACE_STABILITY_WINDOW,
+        stability_required=FACE_STABILITY_REQUIRED,
     )
 
 
 @app.route('/api/face_authenticate', methods=['POST'])
 def api_face_authenticate():
-    """Authenticate a captured face against enrolled users (admin-only)."""
+    """Authenticate a captured face against enrolled users with stable multi-frame verification."""
     if not session.get('admin_logged_in'):
         return jsonify({
             'authenticated': False,
+            'status': 'Unknown',
             'error': 'Admin authorization required'
         }), 403
 
     admin_email = session.get('admin_email', 'admin@regface.com')
+    buffer_state = get_temporal_buffer(admin_email)
+
+    if request.form.get('reset') == '1':
+        buffer_state.reset()
 
     model = get_face_model()
     if model is None:
         return jsonify({
             'authenticated': False,
-            'error': 'Face recognition engine unavailable on server'
+            'status': 'Unknown',
+            'identity': None,
+            'confidence': 0.0,
+            'error': _face_model_error or 'Face recognition engine unavailable on server'
         }), 503
 
     threshold = request.form.get('threshold', type=float)
@@ -1825,6 +1923,8 @@ def api_face_authenticate():
     if image_bytes is None:
         return jsonify({
             'authenticated': False,
+            'status': 'Unknown',
+            'identity': None,
             'confidence': 0.0,
             'error': 'Invalid image payload'
         }), 400
@@ -1833,143 +1933,254 @@ def api_face_authenticate():
     if frame is None:
         return jsonify({
             'authenticated': False,
+            'status': 'Unknown',
+            'identity': None,
             'confidence': 0.0,
             'error': 'Could not decode image'
         }), 400
 
-    query_embedding = model.generate_embedding(frame)
-    if query_embedding is None:
-        log_auth_attempt(admin_email, 'NO_FACE_DETECTED', 0.0, image_bytes=image_bytes)
-        log_user_activity(
-            admin_email,
-            'face_auth_failed',
-            'Admin verification failed: no face detected',
-            'fa-user-times'
-        )
+    query_result = model.process_image(frame, require_single_face=True)
+    if query_result.status != 'SUCCESS':
+        buffer_state.reset()
+        response_status = 'Unknown'
+        if query_result.status == 'MULTIPLE_FACES':
+            response_status = 'Ambiguous'
         return jsonify({
             'authenticated': False,
+            'stable': False,
+            'status': response_status,
+            'identity': None,
             'confidence': 0.0,
-            'reason': 'No face detected. Please align your face inside the frame.'
+            'threshold': float(threshold),
+            'margin_threshold': float(FACE_MATCH_MARGIN),
+            'frame_status': query_result.status,
+            'reason': query_result.message,
+            'stability': {
+                'votes': 0,
+                'required': FACE_STABILITY_REQUIRED,
+                'window': FACE_STABILITY_WINDOW,
+            }
         })
 
-    query_embedding = np.asarray(query_embedding, dtype=np.float32).flatten()
-
-    best_match = None
-    best_score = 0.0
+    query_embedding = np.asarray(query_result.embedding, dtype=np.float32).flatten()
 
     with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
         conn.row_factory = sqlite3.Row
         cur = conn.cursor()
         users = cur.execute(
-            """SELECT id, email, name, lastname, face_embedding, image1, image2, image3, image4
+            """SELECT id, email, name, lastname, face_embedding, embedding_model, image1, image2, image3, image4
                FROM users"""
         ).fetchall()
 
         if not users:
-            log_auth_attempt(admin_email, 'AUTH_FAILED', 0.0, image_bytes=image_bytes)
-            log_user_activity(
-                admin_email,
-                'face_auth_failed',
-                'Admin verification failed: no enrolled candidates found',
-                'fa-user-times'
-            )
+            buffer_state.reset()
             return jsonify({
                 'authenticated': False,
+                'stable': False,
+                'status': 'Unknown',
+                'identity': None,
                 'confidence': 0.0,
                 'threshold': float(threshold),
+                'margin_threshold': float(FACE_MATCH_MARGIN),
                 'reason': 'No enrolled users found. Complete user face registration first.'
             }), 400
 
+        candidate_scores = []
         for user in users:
             stored_embedding = ensure_stored_user_embedding(cur, user, model)
             if stored_embedding is None:
                 continue
 
             score = model.calculate_similarity(query_embedding, stored_embedding)
-            if score > best_score:
-                best_score = score
-                best_match = user
+            candidate_scores.append({
+                'user': user,
+                'score': float(score),
+            })
 
         conn.commit()
 
-    matched_email = best_match['email'] if best_match else None
-    matched_name = None
-    if best_match:
-        matched_name = " ".join(
-            part for part in [best_match['name'], best_match['lastname']] if part
-        ).strip()
-        if not matched_name:
-            matched_name = matched_email.split('@')[0] if matched_email else 'Unknown'
+    if not candidate_scores:
+        buffer_state.reset()
+        return jsonify({
+            'authenticated': False,
+            'stable': False,
+            'status': 'Unknown',
+            'identity': None,
+            'confidence': 0.0,
+            'threshold': float(threshold),
+            'margin_threshold': float(FACE_MATCH_MARGIN),
+            'reason': 'No valid enrolled embeddings are available for the current deep-learning model.'
+        }), 400
 
-    authenticated = bool(best_match and best_score >= threshold)
+    candidate_scores.sort(key=lambda item: item['score'], reverse=True)
+    top1 = candidate_scores[0]
+    top2 = candidate_scores[1] if len(candidate_scores) > 1 else None
 
-    if authenticated:
-        with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
-            cur = conn.cursor()
-            cur.execute(
-                "UPDATE users SET last_verified_at = ? WHERE email = ?",
-                (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), matched_email)
+    top1_user = top1['user']
+    top1_email = top1_user['email']
+    top1_name = build_identity_label(top1_user)
+    top1_score = float(top1['score'])
+    top2_score = float(top2['score']) if top2 else 0.0
+    top2_user = top2['user'] if top2 else None
+    top2_name = build_identity_label(top2_user) if top2_user else None
+    margin = top1_score - top2_score if top2 else top1_score
+
+    if top1_score >= threshold and margin >= FACE_MATCH_MARGIN:
+        frame_status = 'Verified'
+        observation = FrameObservation(
+            status='Verified',
+            identity=top1_name,
+            email=top1_email,
+            confidence=top1_score,
+            margin=margin,
+        )
+    elif top1_score >= threshold:
+        frame_status = 'Ambiguous'
+        observation = FrameObservation(
+            status='Ambiguous',
+            identity=top1_name,
+            email=top1_email,
+            confidence=top1_score,
+            margin=margin,
+        )
+    else:
+        frame_status = 'Unknown'
+        observation = FrameObservation(
+            status='Unknown',
+            identity=None,
+            email=None,
+            confidence=top1_score,
+            margin=margin,
+        )
+
+    buffer_state.add(observation)
+    summary = buffer_state.summarize()
+
+    closest_match = {
+        'email': top1_email,
+        'name': top1_name,
+        'confidence': top1_score,
+        'margin': float(margin),
+    }
+    second_match = {
+        'email': top2_user['email'],
+        'name': top2_name,
+        'confidence': top2_score,
+    } if top2_user else None
+
+    stable_reason = 'Collecting stable frames before finalizing verification.'
+    identity = None
+    matched_user = None
+    authenticated = False
+    response_status = 'Pending'
+    confidence = top1_score
+
+    if summary['stable']:
+        response_status = summary['status']
+        identity = summary['identity']
+        confidence = float(summary['confidence'])
+
+        if summary['status'] == 'Verified':
+            authenticated = True
+            matched_user = {
+                'email': summary['email'],
+                'name': summary['identity'],
+            }
+            stable_reason = 'Identity verified from stable multi-frame consensus.'
+        elif summary['status'] == 'Ambiguous':
+            identity = top1_name
+            stable_reason = (
+                'Ambiguous identity: the best match exceeded the threshold, '
+                'but separation from the second-best match stayed below the margin.'
             )
-            conn.commit()
+        else:
+            stable_reason = 'Unknown face: no stable verified identity passed the threshold.'
+    else:
+        if frame_status == 'Verified':
+            stable_reason = f'Collecting stable frames before confirming {top1_name}.'
+        elif frame_status == 'Ambiguous':
+            stable_reason = 'High similarity but low margin. Collecting more frames to avoid identity switching.'
+        else:
+            stable_reason = 'No verified identity yet. Continue presenting one clear face to the camera.'
 
-        log_auth_attempt(
-            admin_email,
-            'AUTH_SUCCESS',
-            best_score,
-            image_bytes=image_bytes,
-            detected_email=matched_email
-        )
-        log_user_activity(
-            admin_email,
-            'face_auth_success',
-            f'Admin verified {matched_email} with confidence {best_score:.3f}',
-            'fa-user-check'
-        )
-        if matched_email:
+    if buffer_state.should_emit(summary):
+        if summary['status'] == 'Verified':
+            with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "UPDATE users SET last_verified_at = ? WHERE email = ?",
+                    (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), summary['email'])
+                )
+                conn.commit()
+
+            log_auth_attempt(
+                admin_email,
+                'AUTH_SUCCESS',
+                summary['confidence'],
+                image_bytes=image_bytes,
+                detected_email=summary['email']
+            )
             log_user_activity(
-                matched_email,
-                'face_verified_by_admin',
-                f'Identity verified by admin with confidence {best_score:.3f}',
+                admin_email,
+                'face_auth_success',
+                f'Admin verified {summary["email"]} with stable confidence {summary["confidence"]:.3f}',
                 'fa-user-check'
             )
-        return jsonify({
-            'authenticated': True,
-            'confidence': float(best_score),
-            'threshold': float(threshold),
-            'matched_user': {
-                'email': matched_email,
-                'name': matched_name
-            },
-        })
-
-    fail_status = 'AUTH_FAILED'
-    fail_reason = 'No enrolled face passed the confidence threshold.'
-    if best_match:
-        fail_reason = 'Detected face matched an enrolled user below the confidence threshold.'
-
-    log_auth_attempt(
-        admin_email,
-        fail_status,
-        best_score,
-        image_bytes=image_bytes,
-        detected_email=matched_email
-    )
-    log_user_activity(
-        admin_email,
-        'face_auth_failed',
-        f'Admin verification failed ({fail_status.lower()})',
-        'fa-user-times'
-    )
+            if summary['email']:
+                log_user_activity(
+                    summary['email'],
+                    'face_verified_by_admin',
+                    f'Identity verified by admin with stable confidence {summary["confidence"]:.3f}',
+                    'fa-user-check'
+                )
+        elif summary['status'] == 'Ambiguous':
+            log_auth_attempt(
+                admin_email,
+                'AMBIGUOUS_IDENTITY',
+                summary['confidence'],
+                image_bytes=image_bytes,
+                detected_email=top1_email
+            )
+            log_user_activity(
+                admin_email,
+                'face_auth_failed',
+                'Admin verification flagged an ambiguous identity match',
+                'fa-user-times'
+            )
+        elif summary['status'] == 'Unknown':
+            log_auth_attempt(
+                admin_email,
+                'AUTH_FAILED',
+                summary['confidence'],
+                image_bytes=image_bytes
+            )
+            log_user_activity(
+                admin_email,
+                'face_auth_failed',
+                'Admin verification failed: unknown identity',
+                'fa-user-times'
+            )
 
     return jsonify({
-        'authenticated': False,
-        'confidence': float(best_score),
+        'authenticated': authenticated,
+        'stable': bool(summary['stable']),
+        'status': response_status,
+        'identity': identity,
+        'confidence': float(confidence),
         'threshold': float(threshold),
-        'reason': fail_reason,
-        'matched_user': {
-            'email': matched_email,
-            'name': matched_name
-        } if best_match else None,
+        'margin_threshold': float(FACE_MATCH_MARGIN),
+        'reason': stable_reason,
+        'frame_status': frame_status,
+        'frame_confidence': float(top1_score),
+        'frame_margin': float(margin),
+        'matched_user': matched_user,
+        'closest_match': closest_match,
+        'second_match': second_match,
+        'stability': {
+            'votes': int(summary['votes']),
+            'required': int(summary['required_votes']),
+            'window': int(summary['window_size']),
+        },
     })
 
 

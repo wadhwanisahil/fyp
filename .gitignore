@@ -23,6 +23,7 @@ Thumbs.db
 *.sqlite3
 *.db
 instance/
+.model_cache/
 
 # Ignore compiled folders
 dist/

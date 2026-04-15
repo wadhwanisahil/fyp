@@ -232,6 +232,8 @@
             <div class="status-row">
                 <div class="status-chip"><strong>Admin:</strong> {{ admin_email }}</div>
                 <div class="status-chip"><strong>Model:</strong> {{ model_type }}</div>
+                <div class="status-chip"><strong>Margin:</strong> {{ "%.2f"|format(margin_threshold) }}</div>
+                <div class="status-chip"><strong>Stability:</strong> {{ stability_required }}/{{ stability_window }} frames</div>
             </div>
         </div>
 
@@ -283,6 +285,7 @@
         let stream = null;
         let running = false;
         let frameCounter = 0;
+        let resetBuffer = true;
 
         thresholdInput.addEventListener('input', (event) => {
             thresholdLabel.textContent = Number(event.target.value).toFixed(2);
@@ -359,17 +362,22 @@
                 return;
             }
             running = true;
+            resetBuffer = true;
             startBtn.disabled = true;
             stopBtn.disabled = false;
             frameCounter = 0;
             framesCount.textContent = '0';
-            liveStatus.textContent = 'Verifying';
-            setResultState('warn', 'Verification started. Keep the face centered.');
+            liveStatus.textContent = 'Stabilizing';
+            setResultState(
+                'warn',
+                'Verification started. Keep exactly one face centered while the system collects stable frames.'
+            );
             verifyLoop();
         });
 
         stopBtn.addEventListener('click', () => {
             running = false;
+            resetBuffer = true;
             startBtn.disabled = false;
             stopBtn.disabled = true;
             liveStatus.textContent = 'Stopped';
@@ -389,6 +397,10 @@
                 const formData = new FormData();
                 formData.append('image', imageData);
                 formData.append('threshold', thresholdInput.value);
+                if (resetBuffer) {
+                    formData.append('reset', '1');
+                    resetBuffer = false;
+                }
 
                 const response = await fetch('/api/face_authenticate', {
                     method: 'POST',
@@ -412,34 +424,62 @@
                 framesCount.textContent = frameCounter;
 
                 const confidence = Number(payload.confidence || 0).toFixed(3);
-                if (payload.authenticated) {
-                    const userName = payload.matched_user ? payload.matched_user.name : 'Unknown';
+                const frameConfidence = Number(payload.frame_confidence || 0).toFixed(3);
+                const frameMargin = Number(payload.frame_margin || 0).toFixed(3);
+                const stableVotes = payload.stability ? payload.stability.votes : 0;
+                const requiredVotes = payload.stability ? payload.stability.required : {{ stability_required }};
+                const closestMatch = payload.closest_match
+                    ? `<br>Closest match: ${payload.closest_match.name} (${payload.closest_match.email})`
+                    : '';
+
+                if (payload.authenticated && payload.status === 'Verified') {
+                    const userName = payload.identity || (payload.matched_user ? payload.matched_user.name : 'Unknown');
                     const userEmail = payload.matched_user ? payload.matched_user.email : 'N/A';
                     setResultState(
                         'success',
                         '<i class="fas fa-circle-check me-2"></i>Verified candidate: <strong>' +
-                            userName + '</strong> (' + userEmail + ')<br>Confidence: ' + confidence
+                            userName + '</strong> (' + userEmail + ')' +
+                            '<br>Stable cosine similarity: ' + confidence +
+                            '<br>Stable votes: ' + stableVotes + '/' + requiredVotes
                     );
                     liveStatus.textContent = 'Verified';
+                } else if (payload.status === 'Pending') {
+                    setResultState(
+                        'warn',
+                        '<i class="fas fa-spinner me-2"></i>' +
+                            (payload.reason || 'Collecting stable frames...') +
+                            closestMatch +
+                            '<br>Frame similarity: ' + frameConfidence +
+                            '<br>Frame margin: ' + frameMargin +
+                            '<br>Stable votes: ' + stableVotes + '/' + requiredVotes
+                    );
+                    liveStatus.textContent = 'Stabilizing';
+                } else if (payload.status === 'Ambiguous') {
+                    setResultState(
+                        'warn',
+                        '<i class="fas fa-triangle-exclamation me-2"></i>' +
+                            (payload.reason || 'Ambiguous identity detected.') +
+                            closestMatch +
+                            '<br>Similarity: ' + confidence +
+                            '<br>Margin: ' + frameMargin
+                    );
+                    liveStatus.textContent = 'Ambiguous';
                 } else {
-                    const reason = payload.reason || payload.error || 'Face not verified';
-                    let maybeMatch = '';
-                    if (payload.matched_user) {
-                        maybeMatch = '<br>Closest match: ' + payload.matched_user.name + ' (' + payload.matched_user.email + ')';
-                    }
                     setResultState(
                         'fail',
                         '<i class="fas fa-triangle-exclamation me-2"></i>' +
-                            reason + maybeMatch + '<br>Confidence: ' + confidence
+                            (payload.reason || payload.error || 'Face not verified') +
+                            closestMatch +
+                            '<br>Similarity: ' + confidence
                     );
-                    liveStatus.textContent = 'Not verified';
+                    liveStatus.textContent = 'Unknown';
                 }
             } catch (error) {
                 setResultState('fail', 'Request failed: ' + error.message);
                 liveStatus.textContent = 'Network error';
             }
 
-            setTimeout(verifyLoop, 800);
+            setTimeout(verifyLoop, 400);
         }
 
         window.addEventListener('beforeunload', () => {

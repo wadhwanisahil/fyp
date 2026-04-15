@@ -1,4 +1,8 @@
+import os
+import math
 import warnings
+from dataclasses import dataclass, field
+from typing import List, Optional
 
 import cv2
 import numpy as np
@@ -22,56 +26,83 @@ try:
 
     FACENET_AVAILABLE = True
 except Exception:
+    InceptionResnetV1 = None
+    MTCNN = None
     FACENET_AVAILABLE = False
 
-try:
-    from insightface.app import FaceAnalysis
 
-    INSIGHTFACE_AVAILABLE = True
-except Exception:
-    INSIGHTFACE_AVAILABLE = False
+@dataclass
+class DetectedFace:
+    bbox: np.ndarray
+    probability: float
+    landmarks: np.ndarray
+    alignment_angle: float = 0.0
 
-try:
-    from deepface import DeepFace
+    @property
+    def area(self) -> float:
+        x1, y1, x2, y2 = self.bbox
+        return max(0.0, float(x2 - x1)) * max(0.0, float(y2 - y1))
 
-    DEEPFACE_AVAILABLE = True
-except Exception:
-    DEEPFACE_AVAILABLE = False
+
+@dataclass
+class FaceEmbeddingResult:
+    status: str
+    message: str
+    embedding: Optional[np.ndarray] = None
+    faces: List[DetectedFace] = field(default_factory=list)
+    aligned_face: Optional[np.ndarray] = None
 
 
 class FaceRecognitionModel:
-    """Multi-backend face embedding model with automatic fallback."""
+    """FaceNet-based facial recognition pipeline with MTCNN detection."""
 
-    def __init__(self, model_type="FaceNet", device="cpu", confidence_threshold=0.90):
-        self.model_type = model_type
-        self.confidence_threshold = confidence_threshold
+    def __init__(self, model_type="FaceNet", device="cpu", confidence_threshold=0.80):
+        normalized = (model_type or "FaceNet").strip().lower()
+        if normalized != "facenet":
+            raise ValueError(
+                "RegFace now supports only the deep-learning FaceNet pipeline. "
+                "Set FACE_MODEL_TYPE=FaceNet and install the required dependencies."
+            )
+
+        if not (TORCH_AVAILABLE and FACENET_AVAILABLE and Image is not None and transforms is not None):
+            raise RuntimeError(
+                "FaceNet dependencies are not installed. "
+                "Install torch, torchvision, pillow, and facenet-pytorch."
+            )
 
         if device == "auto":
-            self.device = (
-                "cuda"
-                if TORCH_AVAILABLE and torch.cuda.is_available()
-                else "cpu"
-            )
+            self.device = "cuda" if torch.cuda.is_available() else "cpu"
         else:
             self.device = device
 
-        self.embedding_size = 128
-        self.preprocess = None
+        self.model_type = "FaceNet"
+        self.detector_name = "MTCNN"
+        self.alignment_name = "Eye-Based Alignment"
+        self.embedding_size = 512
+        self.confidence_threshold = float(confidence_threshold)
 
-        normalized = (model_type or "FaceNet").strip().lower()
-        if normalized == "arcface":
-            self.setup_arcface()
-        elif normalized == "deepface":
-            self.setup_deepface()
-        else:
-            self.setup_facenet()
+        cache_root = os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            ".model_cache",
+            "torch",
+        )
+        os.makedirs(cache_root, exist_ok=True)
+        os.environ["TORCH_HOME"] = cache_root
+        torch.hub.set_dir(cache_root)
 
-        if self.model_type == "FaceNet":
-            self.setup_preprocessing()
-
-    def setup_preprocessing(self):
-        if not TORCH_AVAILABLE or transforms is None:
-            return
+        self.detector = MTCNN(
+            keep_all=True,
+            device=self.device,
+            min_face_size=40,
+            thresholds=[0.6, 0.7, 0.8],
+            post_process=False,
+            select_largest=False,
+        )
+        self.recognizer = InceptionResnetV1(
+            pretrained="vggface2",
+            classify=False,
+            device=self.device,
+        ).eval()
 
         self.preprocess = transforms.Compose(
             [
@@ -81,179 +112,195 @@ class FaceRecognitionModel:
             ]
         )
 
-    def setup_facenet(self):
-        if not (TORCH_AVAILABLE and FACENET_AVAILABLE):
-            self.setup_arcface()
-            return
+    def prepare_image(self, image):
+        if image is None or not hasattr(image, "shape"):
+            return None
 
-        try:
-            self.detector = MTCNN(
-                keep_all=True,
-                device=self.device,
-                min_face_size=40,
-                thresholds=[0.6, 0.7, 0.7],
-                post_process=True,
-            )
-            self.recognizer = InceptionResnetV1(
-                pretrained="vggface2",
-                classify=False,
-                device=self.device,
-            ).eval()
-            self.embedding_size = 512
-            self.model_type = "FaceNet"
-        except Exception:
-            self.setup_arcface()
+        if len(image.shape) == 2:
+            image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+        elif image.shape[2] == 4:
+            image = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
 
-    def setup_arcface(self):
-        if not INSIGHTFACE_AVAILABLE:
-            self.setup_opencv()
-            return
-
-        try:
-            self.app = FaceAnalysis(
-                name="buffalo_l",
-                providers=["CPUExecutionProvider"],
-            )
-            self.app.prepare(ctx_id=-1, det_size=(640, 640))
-            self.embedding_size = 512
-            self.model_type = "ArcFace"
-        except Exception:
-            self.setup_opencv()
-
-    def setup_deepface(self):
-        if not DEEPFACE_AVAILABLE:
-            self.setup_arcface()
-            return
-
-        try:
-            self.deepface = DeepFace
-            self.embedding_size = 2622
-            self.model_type = "DeepFace"
-        except Exception:
-            self.setup_arcface()
-
-    def setup_opencv(self):
-        self.face_cascade = cv2.CascadeClassifier(
-            cv2.data.haarcascades + "haarcascade_frontalface_default.xml"
-        )
-        self.embedding_size = 128
-        self.model_type = "OpenCV"
+        return image
 
     def detect_faces(self, image):
-        if self.model_type == "ArcFace":
-            faces = self.app.get(image)
-            return faces if faces else []
+        prepared = self.prepare_image(image)
+        if prepared is None:
+            return []
 
-        if self.model_type == "FaceNet" and hasattr(self, "detector"):
-            boxes, probs = self.detector.detect(image)
-            if boxes is not None:
-                return boxes, probs
-            return None, None
+        rgb_image = cv2.cvtColor(prepared, cv2.COLOR_BGR2RGB)
+        boxes, probs, landmarks = self.detector.detect(rgb_image, landmarks=True)
+        if boxes is None or probs is None or landmarks is None:
+            return []
 
-        if self.model_type == "OpenCV":
-            gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-            gray = cv2.equalizeHist(gray)
-            return self.face_cascade.detectMultiScale(
-                gray,
-                scaleFactor=1.05,
-                minNeighbors=3,
-                minSize=(50, 50),
-                maxSize=(500, 500),
+        detections = []
+        for box, prob, keypoints in zip(boxes, probs, landmarks):
+            if box is None or keypoints is None:
+                continue
+            score = float(prob) if prob is not None else 0.0
+            if score < self.confidence_threshold:
+                continue
+
+            detections.append(
+                DetectedFace(
+                    bbox=np.asarray(box, dtype=np.float32),
+                    probability=score,
+                    landmarks=np.asarray(keypoints, dtype=np.float32),
+                )
             )
 
-        return []
+        return sorted(detections, key=lambda face: face.area, reverse=True)
 
-    def extract_face(self, image, face_info):
-        if self.model_type != "FaceNet" or self.preprocess is None:
+    def crop_square(self, image, center, size):
+        if image is None or size <= 0:
             return None
 
-        x1, y1, x2, y2 = [int(coord) for coord in face_info]
-        x1 = max(0, x1)
-        y1 = max(0, y1)
-        x2 = min(image.shape[1], x2)
-        y2 = min(image.shape[0], y2)
+        size = max(1, int(round(size)))
+        cx, cy = float(center[0]), float(center[1])
+        half = size / 2.0
 
-        face_img = image[y1:y2, x1:x2]
-        if face_img.size == 0:
+        x1 = int(round(cx - half))
+        y1 = int(round(cy - half))
+        x2 = x1 + size
+        y2 = y1 + size
+
+        pad_left = max(0, -x1)
+        pad_top = max(0, -y1)
+        pad_right = max(0, x2 - image.shape[1])
+        pad_bottom = max(0, y2 - image.shape[0])
+
+        if any((pad_left, pad_top, pad_right, pad_bottom)):
+            image = cv2.copyMakeBorder(
+                image,
+                pad_top,
+                pad_bottom,
+                pad_left,
+                pad_right,
+                borderType=cv2.BORDER_REFLECT,
+            )
+            x1 += pad_left
+            x2 += pad_left
+            y1 += pad_top
+            y2 += pad_top
+
+        face_crop = image[y1:y2, x1:x2]
+        return face_crop if face_crop.size else None
+
+    def align_face(self, image, face_info, padding_ratio=0.30):
+        prepared = self.prepare_image(image)
+        if prepared is None:
+            return None, 0.0
+
+        landmarks = np.asarray(face_info.landmarks, dtype=np.float32)
+        if landmarks.shape[0] < 2:
+            return None, 0.0
+
+        left_eye = landmarks[0]
+        right_eye = landmarks[1]
+        eye_center = tuple(((left_eye + right_eye) / 2.0).tolist())
+
+        dy = float(right_eye[1] - left_eye[1])
+        dx = float(right_eye[0] - left_eye[0])
+        angle = math.degrees(math.atan2(dy, dx))
+
+        rotation_matrix = cv2.getRotationMatrix2D(eye_center, -angle, 1.0)
+        rotated = cv2.warpAffine(
+            prepared,
+            rotation_matrix,
+            (prepared.shape[1], prepared.shape[0]),
+            flags=cv2.INTER_CUBIC,
+            borderMode=cv2.BORDER_REFLECT,
+        )
+
+        x1, y1, x2, y2 = face_info.bbox.astype(np.float32)
+        corners = np.array(
+            [[x1, y1], [x2, y1], [x2, y2], [x1, y2]],
+            dtype=np.float32,
+        )
+        rotated_corners = cv2.transform(corners[None, :, :], rotation_matrix)[0]
+
+        min_xy = rotated_corners.min(axis=0)
+        max_xy = rotated_corners.max(axis=0)
+        width = float(max_xy[0] - min_xy[0])
+        height = float(max_xy[1] - min_xy[1])
+        face_center = rotated_corners.mean(axis=0)
+
+        crop_size = max(width, height) * (1.0 + (padding_ratio * 2.0))
+        aligned_face = self.crop_square(rotated, face_center, crop_size)
+        if aligned_face is None:
+            return None, angle
+
+        return aligned_face, angle
+
+    def extract_embedding_from_crop(self, face_crop):
+        if face_crop is None or face_crop.size == 0:
             return None
 
-        face_pil = Image.fromarray(cv2.cvtColor(face_img, cv2.COLOR_BGR2RGB))
-        face_tensor = self.preprocess(face_pil).unsqueeze(0)
-        if TORCH_AVAILABLE:
-            face_tensor = face_tensor.to(self.device)
+        rgb_face = cv2.cvtColor(face_crop, cv2.COLOR_BGR2RGB)
+        face_pil = Image.fromarray(rgb_face)
+        face_tensor = self.preprocess(face_pil).unsqueeze(0).to(self.device)
 
         with torch.no_grad():
             embedding = self.recognizer(face_tensor)
 
-        return embedding.cpu().numpy().flatten()
-
-    def generate_embedding(self, image):
-        try:
-            if image is None or not hasattr(image, "shape"):
-                return None
-
-            if len(image.shape) == 2:
-                image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
-            elif image.shape[2] == 4:
-                image = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
-
-            if self.model_type == "ArcFace":
-                faces = self.app.get(image)
-                if faces:
-                    largest_face = max(
-                        faces,
-                        key=lambda f: (f.bbox[2] - f.bbox[0]) * (f.bbox[3] - f.bbox[1]),
-                    )
-                    return largest_face.embedding.astype(np.float32)
-                return None
-
-            if self.model_type == "FaceNet":
-                boxes, probs = self.detector.detect(image)
-                if boxes is not None and len(boxes) > 0:
-                    probs = np.array(probs)
-                    best_idx = int(np.argmax(probs))
-                    best_prob = probs[best_idx] if probs.size else 0.0
-                    if best_prob >= self.confidence_threshold:
-                        return self.extract_face(image, boxes[best_idx])
-                    # Best-effort fallback when confidence is low.
-                    return self.extract_face(image, boxes[best_idx])
-                return None
-
-            if self.model_type == "DeepFace":
-                embeddings = self.deepface.represent(
-                    image,
-                    model_name="Facenet",
-                    enforce_detection=False,
-                    detector_backend="opencv",
-                )
-                if embeddings:
-                    return np.array(embeddings[0]["embedding"], dtype=np.float32)
-                return None
-
-            if self.model_type == "OpenCV":
-                faces = self.detect_faces(image)
-                if len(faces) == 0:
-                    return None
-
-                largest = max(faces, key=lambda f: f[2] * f[3])
-                x, y, w, h = largest
-                face_img = image[y : y + h, x : x + w]
-                if face_img.size == 0:
-                    return None
-
-                face_resized = cv2.resize(face_img, (128, 128))
-                hist = cv2.calcHist(
-                    [face_resized],
-                    [0, 1, 2],
-                    None,
-                    [8, 8, 8],
-                    [0, 256, 0, 256, 0, 256],
-                )
-                return cv2.normalize(hist, None).flatten().astype(np.float32)
-
+        vector = embedding.cpu().numpy().flatten().astype(np.float32)
+        norm = np.linalg.norm(vector)
+        if norm == 0:
             return None
-        except Exception:
-            return None
+        return vector / norm
+
+    def process_image(self, image, require_single_face=True):
+        prepared = self.prepare_image(image)
+        if prepared is None:
+            return FaceEmbeddingResult(
+                status="INVALID_IMAGE",
+                message="Image payload could not be processed.",
+            )
+
+        faces = self.detect_faces(prepared)
+        if not faces:
+            return FaceEmbeddingResult(
+                status="NO_FACE_DETECTED",
+                message="No face detected. Please keep one clear face inside the frame.",
+            )
+
+        if require_single_face and len(faces) != 1:
+            return FaceEmbeddingResult(
+                status="MULTIPLE_FACES",
+                message="Multiple faces detected. Present exactly one face for recognition.",
+                faces=faces,
+            )
+
+        primary_face = faces[0]
+        aligned_face, angle = self.align_face(prepared, primary_face)
+        if aligned_face is None:
+            return FaceEmbeddingResult(
+                status="ALIGNMENT_FAILED",
+                message="Face was detected but could not be aligned correctly.",
+                faces=faces,
+            )
+
+        primary_face.alignment_angle = float(angle)
+        embedding = self.extract_embedding_from_crop(aligned_face)
+        if embedding is None:
+            return FaceEmbeddingResult(
+                status="EMBEDDING_FAILED",
+                message="Face was detected but embedding generation failed.",
+                faces=faces,
+                aligned_face=aligned_face,
+            )
+
+        return FaceEmbeddingResult(
+            status="SUCCESS",
+            message="Face embedding generated successfully.",
+            embedding=embedding,
+            faces=faces,
+            aligned_face=aligned_face,
+        )
+
+    def generate_embedding(self, image, require_single_face=True):
+        result = self.process_image(image, require_single_face=require_single_face)
+        return result.embedding
 
     def calculate_similarity(self, embedding1, embedding2):
         if embedding1 is None or embedding2 is None:
@@ -261,25 +308,23 @@ class FaceRecognitionModel:
 
         emb1 = np.asarray(embedding1, dtype=np.float32).flatten()
         emb2 = np.asarray(embedding2, dtype=np.float32).flatten()
-        min_len = min(len(emb1), len(emb2))
-        if min_len == 0:
+        if emb1.size == 0 or emb2.size == 0 or emb1.shape != emb2.shape:
             return 0.0
-
-        emb1 = emb1[:min_len]
-        emb2 = emb2[:min_len]
 
         norm1 = np.linalg.norm(emb1)
         norm2 = np.linalg.norm(emb2)
         if norm1 == 0 or norm2 == 0:
             return 0.0
 
-        similarity = float(np.dot(emb1, emb2) / (norm1 * norm2))
-        return (similarity + 1.0) / 2.0
+        return float(np.dot(emb1, emb2) / (norm1 * norm2))
 
     def get_model_info(self):
         return {
             "model_type": self.model_type,
+            "model_tag": "FaceNet-MTCNN-Aligned-512D",
             "embedding_size": self.embedding_size,
             "device": self.device,
             "confidence_threshold": self.confidence_threshold,
+            "detector": self.detector_name,
+            "alignment": self.alignment_name,
         }

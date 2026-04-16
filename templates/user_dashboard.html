@@ -83,7 +83,9 @@
             font-weight: 600;
             color: white;
             text-align: center;
-            word-wrap: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
             max-width: 100%;
         }
 
@@ -417,7 +419,6 @@
         @media (max-width: 992px) {
             .sidebar {
                 width: 70px;
-                overflow: hidden;
             }
             
             .sidebar-brand span, .sidebar-item span {
@@ -454,7 +455,8 @@
         @media (max-width: 768px) {
             .sidebar {
                 position: fixed;
-                left: -250px;
+                left: -260px;
+                width: 260px;
                 transition: left 0.3s ease;
                 z-index: 1000;
             }
@@ -479,19 +481,20 @@
 
             .main-content {
                 margin-left: 0;
-                padding: 20px 15px;
+                padding: 15px;
+                padding-top: 65px;
             }
 
             .stats-grid {
                 grid-template-columns: 1fr 1fr;
                 gap: 15px;
             }
-            
+
             .top-nav {
                 flex-direction: column;
-                gap: 15px;
+                gap: 12px;
                 align-items: flex-start;
-                padding: 20px 15px;
+                padding: 15px;
             }
 
             .welcome-text h1 {

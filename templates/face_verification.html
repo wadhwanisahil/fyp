@@ -194,18 +194,77 @@
         }
 
         @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -76px;
+                width: 76px;
+                transition: left 0.3s ease;
+            }
+
+            .sidebar.mobile-open {
+                left: 0;
+            }
+
             .main-content {
+                margin-left: 0;
                 padding: 16px;
+                padding-top: 65px;
             }
 
             .card-block {
                 padding: 16px;
             }
+
+            .status-row {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+
+        /* Mobile sidebar toggle */
+        .mobile-menu-toggle {
+            display: none;
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 1001;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+
+        @media (max-width: 768px) {
+            .mobile-menu-toggle {
+                display: block;
+            }
+        }
+
+        /* Sidebar overlay on mobile */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.4);
+            z-index: 999;
+        }
+
+        .sidebar-overlay.active {
+            display: block;
         }
     </style>
 </head>
 <body>
-    <div class="sidebar">
+    <!-- Mobile sidebar toggle -->
+    <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation">
+        <i class="fas fa-bars"></i>
+    </button>
+    <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+    <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
             <div class="sidebar-username">Administrator</div>
@@ -489,6 +548,14 @@
         });
 
         loadCameras();
+
+        // Mobile sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            sidebar.classList.toggle('mobile-open');
+            overlay.classList.toggle('active');
+        }
     </script>
 </body>
 </html>

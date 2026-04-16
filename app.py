@@ -1593,14 +1593,6 @@ def admin_analytics():
                           speed_distribution=speed_distribution,
                           clarity_distribution=clarity_distribution)
 
-@app.route('/admin_ai_engine')
-def admin_ai_engine():
-    """Admin AI Engine page"""
-    if not session.get('admin_logged_in'):
-        flash('Please log in as admin first.', 'error')
-        return redirect(url_for('admin_login'))
-    
-    return render_template('admin_ai_engine.html')
 
 @app.route('/admin_security')
 def admin_security():

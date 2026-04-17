@@ -1993,6 +1993,27 @@ def api_face_authenticate():
         }), 400
 
     query_result = model.process_image(frame, require_single_face=True)
+    detection_debug = dict(query_result.detection_debug or {})
+    valid_face_count = int(detection_debug.get('valid_count', len(query_result.faces)))
+    raw_face_count = int(detection_debug.get('raw_count', valid_face_count))
+    detection_debug.setdefault('valid_count', valid_face_count)
+    detection_debug.setdefault('raw_count', raw_face_count)
+
+    detected_faces_payload = []
+    for face in query_result.faces:
+        x1, y1, x2, y2 = [float(v) for v in face.bbox]
+        detected_faces_payload.append({
+            'bbox': [x1, y1, x2, y2],
+            'confidence': float(face.probability),
+        })
+
+    print(
+        '[FACE_AUTH DEBUG] raw_detections=', raw_face_count,
+        'valid_detections=', valid_face_count,
+        'raw_confidences=', detection_debug.get('raw_confidences', []),
+        'valid_confidences=', detection_debug.get('valid_confidences', []),
+    )
+
     if query_result.status != 'SUCCESS':
         buffer_state.reset()
         response_status = 'Unknown'
@@ -2008,6 +2029,11 @@ def api_face_authenticate():
             'margin_threshold': float(FACE_MATCH_MARGIN),
             'frame_status': query_result.status,
             'reason': query_result.message,
+            'multiple_valid_faces': bool(valid_face_count > 1),
+            'raw_face_count': int(raw_face_count),
+            'valid_face_count': int(valid_face_count),
+            'detected_faces': detected_faces_payload,
+            'detection_debug': detection_debug,
             'stability': {
                 'votes': 0,
                 'required': FACE_STABILITY_REQUIRED,
@@ -2236,6 +2262,11 @@ def api_face_authenticate():
         'frame_status': frame_status,
         'frame_confidence': float(top1_score),
         'frame_margin': float(margin),
+        'multiple_valid_faces': bool(valid_face_count > 1),
+        'raw_face_count': int(raw_face_count),
+        'valid_face_count': int(valid_face_count),
+        'detected_faces': detected_faces_payload,
+        'detection_debug': detection_debug,
         'matched_user': matched_user,
         'closest_match': closest_match,
         'second_match': second_match,

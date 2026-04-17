@@ -221,11 +221,12 @@ def build_gallery_and_probes(users: list) -> tuple:
 
         enrollment_emb = aggregate(enroll_embs)
         gallery.append({
-            "id":         uid,
-            "name":       name,
-            "email":      email,
-            "embedding":  enrollment_emb,
-            "n_enrolled": len(enroll_embs),
+            "id":                    uid,
+            "name":                  name,
+            "email":                 email,
+            "embedding":             enrollment_emb,
+            "n_enrolled":            len(enroll_embs),
+            "individual_embeddings": list(enroll_embs),  # kept for training-accuracy eval
         })
 
         # ── Probe: image 4 (index 3) ──────────────────────────────────────────
@@ -465,6 +466,96 @@ def compute_metrics(genuine_records: list, impostor_records: list) -> dict:
 
 
 # ═════════════════════════════════════════════════════════════════════════════
+# TRAINING ACCURACY  (evaluates on enrollment images themselves)
+# ═════════════════════════════════════════════════════════════════════════════
+
+def build_train_samples(gallery: list) -> list:
+    """
+    Collect the individual enrollment embeddings (image1, image2, image3) stored
+    in each gallery entry during build_gallery_and_probes.
+
+    Each (user, image_index) pair becomes one training sample — measuring how
+    well the aggregated template can re-identify its own source images.
+    """
+    train_samples = []
+    for g in gallery:
+        for img_idx, emb in enumerate(g.get("individual_embeddings", []), 1):
+            if emb is not None:
+                train_samples.append({
+                    "user_id":    g["id"],
+                    "user_name":  g["name"],
+                    "user_email": g["email"],
+                    "image_idx":  img_idx,
+                    "embedding":  emb,
+                })
+    return train_samples
+
+
+def run_training_tests(train_samples: list, gallery: list) -> list:
+    """
+    Apply the production dual-threshold decision rule to each individual
+    enrollment embedding compared against the full gallery of averaged templates.
+
+    Outcome codes (same semantics as run_genuine_tests):
+        TRUE_ACCEPT    – Verified as the correct user
+        FALSE_REJECT   – Unknown  (system rejected its own enrollment image)
+        AMBIGUOUS      – Threshold met, margin insufficient
+        WRONG_IDENTITY – Verified as a different user
+    """
+    records = []
+    for s in train_samples:
+        verdict = apply_decision(s["embedding"], gallery)
+
+        correct_accept = (
+            verdict["decision"] == "Verified"
+            and verdict["top1"] is not None
+            and verdict["top1"]["email"] == s["user_email"]
+        )
+
+        if correct_accept:
+            outcome = "TRUE_ACCEPT"
+        elif verdict["decision"] == "Unknown":
+            outcome = "FALSE_REJECT"
+        elif verdict["decision"] == "Ambiguous":
+            outcome = "AMBIGUOUS"
+        else:
+            outcome = "WRONG_IDENTITY"
+
+        records.append({
+            "split":           "train",
+            "user_name":       s["user_name"],
+            "user_email":      s["user_email"],
+            "image_idx":       s["image_idx"],
+            "decision":        verdict["decision"],
+            "predicted_name":  verdict["top1"]["name"]  if verdict["top1"] else None,
+            "predicted_email": verdict["top1"]["email"] if verdict["top1"] else None,
+            "top1_score":      verdict["top1_score"],
+            "top2_score":      verdict["top2_score"],
+            "margin":          verdict["margin_val"],
+            "outcome":         outcome,
+        })
+    return records
+
+
+def compute_training_metrics(train_records: list) -> dict:
+    """Compute accuracy statistics from training-set evaluation records."""
+    total     = len(train_records)
+    correct   = sum(1 for r in train_records if r["outcome"] == "TRUE_ACCEPT")
+    ambiguous = sum(1 for r in train_records if r["outcome"] == "AMBIGUOUS")
+    wrong     = sum(1 for r in train_records if r["outcome"] == "WRONG_IDENTITY")
+    rejected  = sum(1 for r in train_records if r["outcome"] == "FALSE_REJECT")
+    accuracy  = correct / total if total else 0.0
+    return {
+        "total":     total,
+        "correct":   correct,
+        "ambiguous": ambiguous,
+        "wrong":     wrong,
+        "rejected":  rejected,
+        "accuracy":  accuracy,
+    }
+
+
+# ═════════════════════════════════════════════════════════════════════════════
 # TASK 4 — RESULT OUTPUT
 # ═════════════════════════════════════════════════════════════════════════════
 
@@ -595,6 +686,135 @@ def save_csv(genuine_records: list, impostor_records: list) -> None:
 
     print(f"  [CSV] {g_path}")
     print(f"  [CSV] {i_path}")
+
+
+def print_train_test_accuracy_banner(
+        train_metrics: dict,
+        test_metrics:  dict,
+        test_far:      float,
+        test_frr:      float,
+        n_users:       int,
+) -> None:
+    """Prints a side-by-side training vs. testing accuracy summary."""
+    print(SEP_MAJOR)
+    print("  TRAINING vs. TESTING ACCURACY  —  DETAILED SUMMARY")
+    print(f"  Run date  : {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+    print(f"  Model     : FaceNet / InceptionResnetV1 (VGGFace2)  ·  512-D cosine")
+    print(f"  Threshold : {THRESHOLD}   |   Margin : {MARGIN}")
+    print(f"  Users     : {n_users}   |   "
+          f"Train samples : {train_metrics['total']}   |   "
+          f"Test samples  : {test_metrics['total_genuine']}")
+    print(SEP_MAJOR)
+    col_w = 18
+    print(f"  {'Metric':<46} {'Training':>{col_w}} {'Testing':>{col_w}}")
+    print(SEP_MINOR)
+    print(f"  {'Total Samples':<46} "
+          f"{train_metrics['total']:>{col_w}} "
+          f"{test_metrics['total_genuine']:>{col_w}}")
+    print(f"  {'True Accepts (correct)':<46} "
+          f"{train_metrics['correct']:>{col_w}} "
+          f"{test_metrics['true_accepts']:>{col_w}}")
+    print(f"  {'Ambiguous Cases':<46} "
+          f"{train_metrics['ambiguous']:>{col_w}} "
+          f"{test_metrics['ambiguous_count']:>{col_w}}")
+    print(f"  {'Wrong-Identity Accepts':<46} "
+          f"{train_metrics['wrong']:>{col_w}} "
+          f"{test_metrics['wrong_identity']:>{col_w}}")
+    print(f"  {'False Rejects (Unknown)':<46} "
+          f"{train_metrics['rejected']:>{col_w}} "
+          f"{test_metrics['false_rejects']:>{col_w}}")
+    print(SEP_MINOR)
+    print(f"  {'Accuracy  (TA / Total Samples)':<46} "
+          f"{fmt_pct(train_metrics['accuracy']):>{col_w}} "
+          f"{fmt_pct(test_metrics['accuracy']):>{col_w}}")
+    print(f"  {'FAR  (test set only)':<46} "
+          f"{'—':>{col_w}} "
+          f"{fmt_pct(test_far):>{col_w}}")
+    print(f"  {'FRR  (test set only)':<46} "
+          f"{'—':>{col_w}} "
+          f"{fmt_pct(test_frr):>{col_w}}")
+    print(SEP_MAJOR)
+    print()
+
+
+def save_detailed_summary_json(
+        train_metrics: dict,
+        test_metrics:  dict,
+        test_far:      float,
+        test_frr:      float,
+        eer:           float,
+        eer_thresh:    float,
+        n_users:       int,
+) -> None:
+    """Save eval_detailed_summary.json — structured academic output."""
+    payload = {
+        "timestamp": datetime.now().isoformat(),
+        "configuration": {
+            "threshold":     THRESHOLD,
+            "margin":        MARGIN,
+            "model":         "FaceNet InceptionResnetV1 (VGGFace2 pretrained)",
+            "embedding_dim": 512,
+        },
+        "dataset": {
+            "total_users":         n_users,
+            "total_train_samples": train_metrics["total"],
+            "total_test_samples":  test_metrics["total_genuine"],
+        },
+        "training_accuracy": round(train_metrics["accuracy"] * 100, 4),
+        "testing_accuracy":  round(test_metrics["accuracy"]  * 100, 4),
+        "far":               round(test_far  * 100, 4),
+        "frr":               round(test_frr  * 100, 4),
+        "eer":               round(eer       * 100, 4),
+        "eer_threshold":     round(eer_thresh,       4),
+        "train_detail": {
+            "total":     train_metrics["total"],
+            "correct":   train_metrics["correct"],
+            "ambiguous": train_metrics["ambiguous"],
+            "wrong":     train_metrics["wrong"],
+            "rejected":  train_metrics["rejected"],
+        },
+        "test_detail": {
+            "total_genuine":   test_metrics["total_genuine"],
+            "total_impostor":  test_metrics["total_impostor"],
+            "true_accepts":    test_metrics["true_accepts"],
+            "false_rejects":   test_metrics["false_rejects"],
+            "ambiguous_count": test_metrics["ambiguous_count"],
+            "wrong_identity":  test_metrics["wrong_identity"],
+            "false_accepts":   test_metrics["false_accepts"],
+            "true_rejects":    test_metrics["true_rejects"],
+        },
+    }
+    path = os.path.join(RESULTS_DIR, "eval_detailed_summary.json")
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, indent=2)
+    print(f"  [JSON] {path}")
+
+
+def save_train_test_csv(train_records: list, test_records: list) -> None:
+    """Save per-case CSVs for training and testing splits separately."""
+    train_path = os.path.join(RESULTS_DIR, "train_results.csv")
+    train_fields = [
+        "user_name", "user_email", "image_idx",
+        "decision", "predicted_name", "predicted_email",
+        "top1_score", "top2_score", "margin", "outcome",
+    ]
+    with open(train_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=train_fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(train_records)
+    print(f"  [CSV]  {train_path}")
+
+    test_path  = os.path.join(RESULTS_DIR, "test_results.csv")
+    test_fields = [
+        "true_name", "true_email",
+        "decision", "predicted_name", "predicted_email",
+        "top1_score", "top2_score", "margin", "outcome",
+    ]
+    with open(test_path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=test_fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(test_records)
+    print(f"  [CSV]  {test_path}")
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -750,6 +970,56 @@ def plot_similarity_heatmap(probes: list, gallery: list) -> None:
     # Draw threshold contour line indicator in colorbar region
     ax.axhline(-0.5, color="white", linewidth=0.5)
     _save(fig, "similarity_heatmap.png")
+
+
+def plot_train_vs_test_accuracy(
+        train_acc: float,
+        test_acc:  float,
+        test_far:  float,
+        test_frr:  float,
+) -> None:
+    """Side-by-side bar chart: Training Accuracy vs Testing Accuracy, and FAR/FRR."""
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5))
+
+    # Left panel — accuracy comparison
+    ax1 = axes[0]
+    labels1 = ["Training\nAccuracy", "Testing\nAccuracy"]
+    values1 = [train_acc * 100, test_acc * 100]
+    colors1 = ["#2ecc71", "#3498db"]
+    bars1 = ax1.bar(labels1, values1, color=colors1, width=0.45, edgecolor="white")
+    for bar, val in zip(bars1, values1):
+        ax1.text(bar.get_x() + bar.get_width() / 2,
+                 bar.get_height() + 1.2,
+                 f"{val:.2f}%",
+                 ha="center", va="bottom", fontsize=13, fontweight="bold")
+    ax1.set_ylim(0, 115)
+    ax1.set_ylabel("Accuracy (%)", fontsize=12)
+    ax1.set_title("Training vs. Testing Accuracy", fontsize=13, fontweight="bold")
+    ax1.axhline(100, linestyle="--", color="grey", linewidth=0.8, alpha=0.4)
+    ax1.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    # Right panel — test-set error rates
+    ax2 = axes[1]
+    labels2 = ["FAR\n(Test Set)", "FRR\n(Test Set)"]
+    values2 = [test_far * 100, test_frr * 100]
+    colors2 = ["#e74c3c", "#9b59b6"]
+    bars2 = ax2.bar(labels2, values2, color=colors2, width=0.45, edgecolor="white")
+    for bar, val in zip(bars2, values2):
+        label_y = bar.get_height() + 1.0 if bar.get_height() > 2 else 1.0
+        ax2.text(bar.get_x() + bar.get_width() / 2,
+                 label_y,
+                 f"{val:.2f}%",
+                 ha="center", va="bottom", fontsize=13, fontweight="bold")
+    max_err = max(values2) if max(values2) > 0 else 10
+    ax2.set_ylim(0, max(max_err * 1.35 + 4, 15))
+    ax2.set_ylabel("Error Rate (%)", fontsize=12)
+    ax2.set_title("Test-Set FAR & FRR", fontsize=13, fontweight="bold")
+    ax2.grid(True, axis="y", linestyle="--", alpha=0.4)
+
+    fig.suptitle("FYP-REGFACE  ·  Split Evaluation Summary  "
+                 f"(threshold={THRESHOLD}, margin={MARGIN})",
+                 fontsize=13, fontweight="bold", y=1.02)
+    _save(fig, "train_vs_test_accuracy.png")
 
 
 # ═════════════════════════════════════════════════════════════════════════════
@@ -1098,6 +1368,16 @@ def main() -> None:
 
     metrics = compute_metrics(genuine_records, impostor_records)
 
+    print("  Building training samples from enrollment embeddings …")
+    train_samples = build_train_samples(gallery)
+    print(f"    {len(train_samples)} individual enrollment image(s) to evaluate\n")
+
+    print("  Running training accuracy tests …")
+    train_records = run_training_tests(train_samples, gallery)
+    train_metrics = compute_training_metrics(train_records)
+    print(f"    Training Accuracy : {fmt_pct(train_metrics['accuracy'])}"
+          f"  ({train_metrics['correct']}/{train_metrics['total']} correct)\n")
+
     print("  Computing EER via threshold sweep …")
     thresholds, far_vals, frr_vals, eer, eer_thresh = compute_far_frr_sweep(
         genuine_scores, impostor_scores
@@ -1113,8 +1393,14 @@ def main() -> None:
     print_per_case_table(genuine_records, impostor_records)
     print_failure_log(genuine_records, impostor_records)
 
+    n_users_eval = len(set(g["email"] for g in gallery))
+    print_train_test_accuracy_banner(
+        train_metrics, metrics, metrics["far"], metrics["frr"], n_users_eval
+    )
+
     print("  Saving CSV logs …")
     save_csv(genuine_records, impostor_records)
+    save_train_test_csv(train_records, genuine_records)
     print()
 
     # ── Task 5: Visualisations ─────────────────────────────────────────────────
@@ -1128,6 +1414,10 @@ def main() -> None:
         plot_accuracy_chart(metrics, eer)
         plot_per_user_accuracy(genuine_records)
         plot_similarity_heatmap(probes, gallery)
+        plot_train_vs_test_accuracy(
+            train_metrics["accuracy"], metrics["accuracy"],
+            metrics["far"], metrics["frr"],
+        )
     else:
         print("  Skipped (matplotlib not installed).")
     print()
@@ -1148,7 +1438,7 @@ def main() -> None:
         f.write(analysis_text)
     print(f"  [File] {analysis_path}")
 
-    # ── JSON summary ───────────────────────────────────────────────────────────
+    # ── JSON summary (original) ────────────────────────────────────────────────
     summary = {
         "timestamp":       datetime.now().isoformat(),
         "threshold":       THRESHOLD,
@@ -1163,6 +1453,14 @@ def main() -> None:
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
     print(f"  [File] {json_path}")
+
+    # ── JSON detailed summary (training vs. testing split) ─────────────────────
+    save_detailed_summary_json(
+        train_metrics, metrics,
+        metrics["far"], metrics["frr"],
+        eer, eer_thresh,
+        n_users_eval,
+    )
 
     print()
     print(SEP_MAJOR)

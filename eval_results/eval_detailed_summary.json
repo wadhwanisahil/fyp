@@ -1,0 +1,37 @@
+{
+  "timestamp": "2026-04-17T16:33:14.254181",
+  "configuration": {
+    "threshold": 0.65,
+    "margin": 0.1,
+    "model": "FaceNet InceptionResnetV1 (VGGFace2 pretrained)",
+    "embedding_dim": 512
+  },
+  "dataset": {
+    "total_users": 20,
+    "total_train_samples": 59,
+    "total_test_samples": 20
+  },
+  "training_accuracy": 98.3051,
+  "testing_accuracy": 100.0,
+  "far": 0.7895,
+  "frr": 0.0,
+  "eer": 0.0,
+  "eer_threshold": 0.6985,
+  "train_detail": {
+    "total": 59,
+    "correct": 58,
+    "ambiguous": 0,
+    "wrong": 0,
+    "rejected": 1
+  },
+  "test_detail": {
+    "total_genuine": 20,
+    "total_impostor": 380,
+    "true_accepts": 20,
+    "false_rejects": 0,
+    "ambiguous_count": 0,
+    "wrong_identity": 0,
+    "false_accepts": 3,
+    "true_rejects": 377
+  }
+}

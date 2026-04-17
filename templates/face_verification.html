@@ -159,14 +159,6 @@
             height: auto;
         }
 
-        #overlayCanvas {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-        }
-
         /* ---- Controls ---- */
         .controls-row {
             display: flex;
@@ -493,7 +485,6 @@
 
                     <div class="video-wrap" id="videoWrap">
                         <video id="video" autoplay playsinline muted></video>
-                        <canvas id="overlayCanvas" width="640" height="480"></canvas>
                         <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
                     </div>
 
@@ -625,7 +616,6 @@
         // ---- DOM refs ----
         const video          = document.getElementById('video');
         const canvas         = document.getElementById('canvas');
-        const overlayCanvas  = document.getElementById('overlayCanvas');
         const cameraSelect   = document.getElementById('cameraSelect');
         const thresholdInput = document.getElementById('threshold');
         const thresholdLabel = document.getElementById('thresholdLabel');
@@ -692,43 +682,6 @@
             const h = Math.max(1, video.videoHeight || 480);
             canvas.width = w;
             canvas.height = h;
-            overlayCanvas.width = w;
-            overlayCanvas.height = h;
-        }
-
-        function renderDetections(detectedFaces) {
-            const ctx = overlayCanvas.getContext('2d');
-            ctx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
-
-            if (!Array.isArray(detectedFaces) || detectedFaces.length === 0) {
-                return;
-            }
-
-            detectedFaces.forEach((face, idx) => {
-                if (!Array.isArray(face.bbox) || face.bbox.length !== 4) {
-                    return;
-                }
-
-                const [x1, y1, x2, y2] = face.bbox.map(Number);
-                const w = Math.max(0, x2 - x1);
-                const h = Math.max(0, y2 - y1);
-                const score = Number(face.confidence || 0);
-
-                ctx.lineWidth = 2;
-                ctx.strokeStyle = '#22c55e';
-                ctx.fillStyle = 'rgba(34, 197, 94, 0.15)';
-                ctx.strokeRect(x1, y1, w, h);
-                ctx.fillRect(x1, y1, w, h);
-
-                const label = `Face ${idx + 1} (${score.toFixed(2)})`;
-                ctx.font = '13px Poppins, sans-serif';
-                const textW = ctx.measureText(label).width + 10;
-                const textY = Math.max(16, y1 - 8);
-                ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-                ctx.fillRect(x1, textY - 14, textW, 18);
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(label, x1 + 5, textY);
-            });
         }
 
         async function loadCameras() {
@@ -888,7 +841,6 @@
             recordingDot.style.display = 'none';
             setBorder('');
             multiFaceWarn.classList.remove('show');
-            renderDetections([]);
             showEmptyPanel('Verification stopped.');
             setStatus('', '<i class="fas fa-stop-circle me-2"></i>Verification stopped.');
         });
@@ -933,8 +885,6 @@
                 liveConf.textContent  = frameConf.toFixed(3);
                 liveVotes.textContent = stableVotes;
                 liveReq.textContent   = requiredVotes;
-
-                renderDetections(p.detected_faces || []);
 
                 if (p.detection_debug) {
                     const rawDetections = Number(p.raw_face_count || 0);
@@ -1005,7 +955,6 @@
             } catch (err) {
                 setStatus('fail', '<i class="fas fa-wifi me-2"></i>Request failed: ' + err.message);
                 liveStatus.textContent = 'Network error';
-                renderDetections([]);
             }
 
             setTimeout(verifyLoop, 400);

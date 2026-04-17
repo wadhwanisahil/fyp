@@ -771,7 +771,7 @@
         </span>
         <h1 class="about-title">About RegFace</h1>
         <p class="about-subtitle">
-          AI-Powered Automated Access System revolutionizing security and efficiency in examination centers through cutting-edge facial recognition technology.
+          An AI-assisted verification system for examination entry control, combining deep-learning recognition with accountable human supervision.
         </p>
       </div>
     </div>
@@ -821,7 +821,7 @@
     <div class="container">
       <div class="section-title">
         <h2>Our End-to-End Solution</h2>
-        <p>Revolutionizing examination security with AI-powered facial recognition technology</p>
+        <p>A practical identity verification approach aligned with real examination workflows</p>
       </div>
       <div class="row align-items-center">
         <div class="col-lg-6 mb-4">
@@ -839,7 +839,7 @@
               <i class="fas fa-door-open"></i>
             </div>
             <h3>Real-Time Verification</h3>
-            <p>AI-powered verification gates provide instant, contactless access using advanced FaceNet architecture with millisecond response times and --% accuracy rate.</p>
+            <p>The verification endpoint processes live frames using MTCNN + FaceNet, applies cosine similarity scoring, and stabilizes results through 4-of-5 frame consensus before presenting a decision.</p>
           </div>
         </div>
       </div>
@@ -860,7 +860,7 @@
               <i class="fab fa-python"></i>
             </div>
             <h3>Core Technology</h3>
-            <p>Built with Python, TensorFlow/Keras, and OpenCV for robust model development and real-time processing with optimized performance.</p>
+            <p>Built with Flask, Python, OpenCV, PyTorch, and facenet-pytorch. The face pipeline uses MTCNN for detection/alignment and FaceNet (InceptionResnetV1) for 512D embeddings.</p>
           </div>
         </div>
         <div class="col-lg-4 mb-4">
@@ -870,7 +870,7 @@
             </div>
             <h3>AI Architecture</h3>
             <!-- <p>Combines YOLOv5 for fast face detection with FaceNet-like models for high-accuracy recognition and verification.</p> -->
-            <p>Powered by advanced machine learning algorithms and deep learning models to deliver fast, accurate, and reliable facial recognition capabilities.</p> 
+            <p>Identity matching is performed using cosine similarity with threshold (0.65) and margin (0.10) decision logic, producing Verified, Ambiguous, or Unknown outcomes.</p>
           </div>
         </div>
         <div class="col-lg-4 mb-4">
@@ -879,7 +879,7 @@
               <i class="fas fa-user-shield"></i>
             </div>
             <h3>Privacy First</h3>
-            <p>All facial data, including raw images and numerical embeddings, is stored securely in our database, ensuring complete biometric data protection and regulatory compliance.</p>
+            <p>Enrollment stores raw capture images and one aggregated template embedding per user in SQLite. Access is restricted to authenticated workflows and admin-controlled operations.</p>
           </div>
         </div>
       </div>
@@ -955,7 +955,7 @@
             <i class="fas fa-robot"></i>RegFace
           </a>
           <div class="footer-about">
-            <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+            <p>RegFace is an AI-assisted facial verification system designed for supervised identity checks in examination centers and academic facilities.</p>
           </div>
         </div>
         <div class="col-lg-2">
@@ -991,7 +991,7 @@
               </li>
               <li>
                 <i class="fas fa-envelope"></i>
-                <span>info@regface.com</span>
+                <span>regface4@gmail.com</span>
               </li>
               <li>
                 <i class="fas fa-phone"></i>

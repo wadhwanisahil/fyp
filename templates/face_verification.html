@@ -425,10 +425,11 @@
         <!-- Page header -->
         <div class="card-block">
             <h1 class="page-title"><i class="fas fa-user-shield me-2" style="color:var(--secondary)"></i>Admin Face Verification</h1>
-            <p class="subtitle">Verify candidates at the gate in real time. Camera feed on the left, candidate details on the right.</p>
+            <p class="subtitle">AI-assisted verification console for supervised gate operations. Live stream is evaluated using threshold, margin, and temporal consensus.</p>
             <div class="status-row">
                 <div class="status-chip"><i class="fas fa-user-tie me-1"></i><strong>Admin:</strong> {{ admin_email }}</div>
                 <div class="status-chip"><i class="fas fa-microchip me-1"></i><strong>Model:</strong> {{ model_type }}</div>
+                <div class="status-chip"><i class="fas fa-sliders-h me-1"></i><strong>Default Threshold:</strong> {{ "%.2f"|format(threshold) }}</div>
                 <div class="status-chip"><i class="fas fa-sliders me-1"></i><strong>Margin:</strong> {{ "%.2f"|format(margin_threshold) }}</div>
                 <div class="status-chip"><i class="fas fa-layer-group me-1"></i><strong>Stability:</strong> {{ stability_required }}/{{ stability_window }} frames</div>
             </div>
@@ -490,13 +491,13 @@
                     <!-- Multi-face warning -->
                     <div id="multiFaceWarning">
                         <i class="fas fa-triangle-exclamation"></i>
-                        <span>Multiple faces detected — please ensure only one candidate is in frame.</span>
+                        <span>Multiple faces detected. Keep exactly one subject in frame before continuing.</span>
                     </div>
 
                     <!-- Live status bar -->
                     <div id="statusBar">
                         <i class="fas fa-circle-info"></i>
-                        <span id="statusText">Camera initializing…</span>
+                        <span id="statusText">Camera initializing...</span>
                     </div>
 
                     <!-- Frame counters -->
@@ -517,7 +518,7 @@
                     <div class="cand-panel-header" id="candHeader">
                         <i class="fas fa-user-circle" style="font-size:3.5rem;opacity:.35;"></i>
                         <div class="cand-name mt-2">Waiting for candidate</div>
-                        <div class="cand-email-tag">No face detected yet</div>
+                        <div class="cand-email-tag">No candidate detected yet</div>
                     </div>
 
                     <!-- Access banner (hidden until result) -->
@@ -526,7 +527,7 @@
                     <!-- Empty state -->
                     <div class="empty-state" id="emptyState">
                         <i class="fas fa-person-walking-dashed-line-arrow-right"></i>
-                        <p>Waiting for face detection…<br>Start the camera and present a candidate.</p>
+                        <p>Waiting for candidate detection...<br>Start the camera and present one face clearly.</p>
                     </div>
 
                     <!-- Candidate details (hidden until verified) -->
@@ -689,7 +690,7 @@
                     return;
                 }
                 await startCamera(cameras[0].deviceId);
-                setStatus('', '<i class="fas fa-circle-info me-2"></i>Camera ready. Click <strong>Start</strong> to begin verification.');
+                setStatus('', '<i class="fas fa-circle-info me-2"></i>Camera ready. Click <strong>Start</strong> to begin supervised verification.');
                 liveStatus.textContent = 'Ready';
             } catch (err) {
                 setStatus('fail', '<i class="fas fa-circle-xmark me-2"></i>Camera error: ' + err.message);
@@ -848,7 +849,7 @@
                 const res = await fetch('/api/face_authenticate', { method: 'POST', body: fd });
 
                 if (res.status === 401 || res.status === 403) {
-                    setStatus('fail', '<i class="fas fa-lock me-2"></i>Admin session expired. Redirecting…');
+                    setStatus('fail', '<i class="fas fa-lock me-2"></i>Admin session expired. Redirecting...');
                     running = false;
                     startBtn.disabled = false;
                     stopBtn.disabled = true;
@@ -896,7 +897,7 @@
                 } else if (p.status === 'Pending') {
                     setStatus('warn',
                         `<i class="fas fa-spinner fa-spin me-2"></i>` +
-                        (p.reason || 'Collecting stable frames…') +
+                        (p.reason || 'Collecting stable frames...') +
                         ` &nbsp;|&nbsp; frame sim: ${frameConf.toFixed(3)} &nbsp;|&nbsp; votes: ${stableVotes}/${requiredVotes}`
                     );
                     liveStatus.textContent = 'Stabilizing';
@@ -911,18 +912,18 @@
                     );
                     liveStatus.textContent = 'Ambiguous';
                     setBorder('active-border');
-                    showEmptyPanel('Identity ambiguous — ensure single clear face');
+                    showEmptyPanel('Ambiguous identity. Ensure one clear face and continue capture');
 
                 } else {
                     // Unknown / failed
                     setStatus('fail',
                         `<i class="fas fa-circle-xmark me-2"></i>` +
-                        (p.reason || p.error || 'Face not recognised') +
+                        (p.reason || p.error || 'Face not recognized') +
                         ` &nbsp;|&nbsp; sim: ${confidence.toFixed(3)}`
                     );
                     liveStatus.textContent = 'Unknown';
                     setBorder('denied-border');
-                    showAccessDenied(p.reason || 'No matching candidate found in database');
+                    showAccessDenied(p.reason || 'No matching enrolled identity found in database');
                 }
 
             } catch (err) {

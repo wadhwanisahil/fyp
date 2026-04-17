@@ -883,7 +883,7 @@
         <div class="top-nav">
             <div class="page-header">
                 <h1><i class="fas fa-user-plus me-2"></i>Candidate Registration</h1>
-                <p>Complete your face recognition enrollment</p>
+                <p>Complete multi-pose enrollment for AI-assisted verification</p>
             </div>
             <a href="/user_dashboard" class="back-btn">
                 <i class="fas fa-arrow-left"></i>
@@ -1010,11 +1010,12 @@
                             <div>
                                 <strong>Important Instructions:</strong>
                                 <ul>
-                                    <li>Position your face within the oval guide</li>
-                                    <li>Ensure good lighting on your face</li>
-                                    <li>Remove glasses and face coverings</li>
-                                    <li>Capture 4 images from different angles</li>
-                                    <li>Keep a neutral expression</li>
+                                    <li>Follow the pose sequence exactly: front, left, right, upward</li>
+                                    <li>Keep only one face visible inside the oval guide</li>
+                                    <li>Use clear frontal lighting and avoid heavy shadows</li>
+                                    <li>Remove masks, dark glasses, and facial obstructions</li>
+                                    <li>Maintain a neutral expression and hold still during capture</li>
+                                    <li>Camera guidance helps framing, while final enrollment validation is performed by the backend MTCNN + FaceNet pipeline</li>
                                 </ul>
                             </div>
                         </div>
@@ -1025,7 +1026,7 @@
                             <div class="camera-overlay">
                                 <div class="face-guide"></div>
                                 <div class="face-status-message" id="faceStatusMessage">
-                                    <span id="statusText"><i class="fas fa-exclamation-circle"></i> Place face inside oval</span>
+                                    <span id="statusText"><i class="fas fa-exclamation-circle"></i> Align your face inside the guide</span>
                                     <div class="progress-bar-container" id="progressBarContainer" style="display: none;">
                                         <div class="progress-bar-fill" id="progressBarFill"></div>
                                     </div>
@@ -1067,7 +1068,7 @@
 
                         <div class="alert alert-info">
                             <i class="fas fa-info-circle me-2"></i>
-                            Please review your information carefully before submitting. Once submitted, you cannot modify these details.
+                            Review all details before submission. Enrollment requires four captures, and backend validation accepts only high-quality single-face images.
                         </div>
 
                         <div id="reviewContent" class="mb-4">
@@ -1361,13 +1362,13 @@
                 // Show initial instruction
                 Swal.fire({
                     icon: 'info',
-                    title: 'Auto-Capture Mode',
-                    html: 'The camera will automatically capture 4 images:<br><br>' +
-                          '1️⃣ <strong>Straight</strong> - Look directly at camera<br>' +
-                          '2️⃣ <strong>Left</strong> - Turn your face left<br>' +
-                          '3️⃣ <strong>Right</strong> - Turn your face right<br>' +
-                          '4️⃣ <strong>Up</strong> - Tilt your face up slightly<br><br>' +
-                          'Hold still when the oval turns green!',
+                      title: 'Guided Auto-Capture',
+                      html: 'The system will collect 4 required registration poses:<br><br>' +
+                          '1. <strong>Front</strong> — look directly at the camera<br>' +
+                          '2. <strong>Left</strong> — turn slightly left<br>' +
+                          '3. <strong>Right</strong> — turn slightly right<br>' +
+                          '4. <strong>Upward</strong> — tilt your face upward<br><br>' +
+                          'Hold still when the oval turns green.',
                     confirmButtonColor: '#3498db',
                     confirmButtonText: 'Start'
                 }).then(() => {
@@ -1464,7 +1465,7 @@
                                     isCapturing = true;
                                     statusMessage.classList.remove('holding');
                                     statusMessage.classList.add('face-in-position');
-                                    statusText.innerHTML = '<i class="fas fa-check-circle"></i> Capturing...';
+                                    statusText.innerHTML = '<i class="fas fa-check-circle"></i> Capturing frame...';
                                     progressBarContainer.style.display = 'none';
                                     
                                     setTimeout(() => {
@@ -1473,7 +1474,7 @@
                                 } else {
                                     statusMessage.classList.remove('face-in-position');
                                     statusMessage.classList.add('holding');
-                                    statusText.innerHTML = `<i class="fas fa-hourglass-half"></i> Hold - ${getDirectionInstruction(currentDirection)}`;
+                                    statusText.innerHTML = `<i class="fas fa-hourglass-half"></i> Hold position - ${getDirectionInstruction(currentDirection)}`;
                                 }
                             } else {
                                 faceGuide.classList.remove('face-detected');
@@ -1494,7 +1495,7 @@
 
                             statusMessage.classList.remove('face-in-position');
                             statusMessage.classList.remove('holding');
-                            statusText.innerHTML = '<i class="fas fa-users"></i> Only one face should be visible';
+                            statusText.innerHTML = '<i class="fas fa-users"></i> Multiple faces detected. Keep only one face in frame';
                             isHolding = false;
                             holdCounter = 0;
                             progressBarFill.style.width = '0%';
@@ -1509,7 +1510,7 @@
                             
                             statusMessage.classList.remove('face-in-position');
                             statusMessage.classList.remove('holding');
-                            statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Place face inside oval';
+                            statusText.innerHTML = '<i class="fas fa-exclamation-circle"></i> Face not detected. Re-align inside the guide';
                             isHolding = false;
                             holdCounter = 0;
                             progressBarFill.style.width = '0%';

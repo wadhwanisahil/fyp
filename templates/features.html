@@ -764,9 +764,9 @@
         <span class="hero-badge">
           <i class="fas fa-star me-2"></i>Premium Features
         </span>
-        <h1 class="features-title">Advanced Features for Secure Access</h1>
+        <h1 class="features-title">Implemented Features for AI-Assisted Verification</h1>
         <p class="features-subtitle">
-          Discover the powerful capabilities of RegFace that make it the most reliable facial recognition system for examination centers.
+          Each feature below maps directly to the deployed RegFace pipeline and explains both function and operational value.
         </p>
       </div>
     </div>
@@ -778,26 +778,26 @@
       <div class="row">
         <div class="col-md-3 col-6">
           <div class="stat-item">
-            <span class="stat-number">--%</span>
-            <span class="stat-label">Accuracy Rate</span>
+            <span class="stat-number">MTCNN</span>
+            <span class="stat-label">Detection & Alignment</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
           <div class="stat-item">
-            <span class="stat-number">&lt;-s</span>
-            <span class="stat-label">Verification Time</span>
+            <span class="stat-number">FaceNet</span>
+            <span class="stat-label">512D Embeddings</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
           <div class="stat-item">
-            <span class="stat-number">--+</span>
-            <span class="stat-label">Users Registered</span>
+            <span class="stat-number">0.65 / 0.10</span>
+            <span class="stat-label">Threshold / Margin</span>
           </div>
         </div>
         <div class="col-md-3 col-6">
           <div class="stat-item">
-            <span class="stat-number">24/7</span>
-            <span class="stat-label">Support Available</span>
+            <span class="stat-number">4 / 5</span>
+            <span class="stat-label">Temporal Votes</span>
           </div>
         </div>
       </div>
@@ -808,37 +808,51 @@
   <section class="features-section">
     <div class="container">
       <div class="section-title">
-        <h2>Why Choose RegFace?</h2>
-        <p>Our advanced facial recognition system offers unparalleled security and convenience for examination centers and secure facilities.</p>
+        <h2>Core Verification Features</h2>
+        <p>Technical features used in production flow, with clear reasoning for each design choice.</p>
       </div>
       <div class="features-grid">
         <div class="feature-card">
           <div class="feature-icon">
+            <i class="fas fa-eye"></i>
+          </div>
+          <h3>Face Detection (MTCNN)</h3>
+          <p><strong>What:</strong> Detects a single face and key landmarks per frame. <strong>Why:</strong> Rejects no-face/multi-face inputs and enables stable alignment before embedding extraction.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-fingerprint"></i>
+          </div>
+          <h3>Face Embedding (FaceNet)</h3>
+          <p><strong>What:</strong> InceptionResnetV1 generates a normalized 512-dimensional template. <strong>Why:</strong> Compact embeddings support fast, scalable comparisons across enrolled users.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3>Cosine Similarity Matching</h3>
+          <p><strong>What:</strong> Compares live embedding vectors with stored enrollment templates. <strong>Why:</strong> Cosine similarity is robust for normalized vectors and supports interpretable confidence scoring.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-balance-scale"></i>
+          </div>
+          <h3>Threshold + Margin Logic</h3>
+          <p><strong>What:</strong> Uses threshold 0.65 and margin 0.10 to classify Verified/Ambiguous/Unknown. <strong>Why:</strong> Reduces false accepts when top matches are too close.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-layer-group"></i>
+          </div>
+          <h3>Temporal Multi-Frame Verification</h3>
+          <p><strong>What:</strong> Requires 4 matching decisions within a 5-frame window. <strong>Why:</strong> Improves stability and prevents frame-by-frame identity switching.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">
             <i class="fas fa-user-shield"></i>
           </div>
-          <h3>Enhanced Security</h3>
-          <p>Prevent impersonation and unauthorized access with our highly accurate facial recognition technology that identifies individuals in real-time.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <i class="fas fa-bolt"></i>
-          </div>
-          <h3>Fast Verification</h3>
-          <p>Process candidates in less than 5 seconds with our optimized algorithms, eliminating long queues during peak examination times.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <i class="fas fa-database"></i>
-          </div>
-          <h3>Secure Data Storage</h3>
-          <p>All facial data, including raw images and numerical embeddings, is stored securely in our database, ensuring complete biometric data protection and regulatory compliance.</p>
-        </div>
-        <div class="feature-card">
-          <div class="feature-icon">
-            <i class="fas fa-headset"></i>
-          </div>
-          <h3>Dedicated Support</h3>
-          <p>Our expert support team is available 24/7 to assist with implementation, training, and ongoing system maintenance.</p>
+          <h3>Admin Monitoring System</h3>
+          <p><strong>What:</strong> Admin console, logs, and candidate detail retrieval for supervised operation. <strong>Why:</strong> Ensures traceability and human oversight in high-stakes environments.</p>
         </div>
       </div>
     </div>
@@ -848,30 +862,30 @@
   <section class="tech-section">
     <div class="container">
       <div class="section-title">
-        <h2>Advanced Technology Stack</h2>
-        <p>Built on cutting-edge technologies for maximum performance and reliability</p>
+        <h2>Implementation Notes</h2>
+        <p>Key operational constraints and assumptions for real-world usage</p>
       </div>
       <div class="tech-grid">
         <div class="tech-card">
           <div class="tech-icon">
             <i class="fab fa-python"></i>
           </div>
-          <h4>Python & TensorFlow</h4>
-          <p>Advanced machine learning algorithms powered by Python and TensorFlow for accurate facial recognition.</p>
+          <h4>Python + Flask + PyTorch</h4>
+          <p>Backend services, enrollment workflows, and verification APIs are implemented in Flask with PyTorch-based facial modeling.</p>
         </div>
         <div class="tech-card">
           <div class="tech-icon">
             <i class="fas fa-brain"></i>
           </div>
-          <h4>Deep Learning</h4>
-          <p>State-of-the-art neural networks trained on diverse datasets for robust performance across different conditions.</p>
+          <h4>No Automated Liveness Detection</h4>
+          <p>The current release does not include automated liveness checks; authenticity is enforced through process controls and supervisor observation.</p>
         </div>
         <div class="tech-card">
           <div class="tech-icon">
             <i class="fas fa-shield-alt"></i>
           </div>
-          <h4>Security Protocols</h4>
-          <p>Enterprise-grade encryption and security measures to protect sensitive biometric data.</p>
+          <h4>Human Supervision Layer</h4>
+          <p>Final operational decisions are made by authorized staff, especially for Ambiguous and Unknown outcomes.</p>
         </div>
       </div>
     </div>
@@ -881,9 +895,9 @@
   <section class="cta-section">
     <div class="container">
       <div class="cta-content">
-        <h2 class="cta-title">Ready to Experience These Features?</h2>
+        <h2 class="cta-title">Ready to Use the Verification Workflow?</h2>
         <a href="/register" class="btn-primary-custom">
-          <i class="fas fa-user-plus me-2"></i>Start Free Trial
+          <i class="fas fa-user-plus me-2"></i>Start Registration
         </a>
       </div>
     </div>
@@ -898,7 +912,7 @@
             <i class="fas fa-robot"></i>RegFace
           </a>
           <div class="footer-about">
-            <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+            <p>RegFace is an AI-assisted facial verification system for supervised identity checks in examination centers and academic facilities.</p>
           </div>
         </div>
         <div class="col-lg-2">
@@ -934,7 +948,7 @@
               </li>
               <li>
                 <i class="fas fa-envelope"></i>
-                <span>info@regface.com</span>
+                <span>regface4@gmail.com</span>
               </li>
               <li>
                 <i class="fas fa-phone"></i>

@@ -732,7 +732,7 @@
         <div class="top-nav">
             <div class="welcome-text">
                 <h1><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h1>
-                <p>Monitor system activity, user accounts, and feedback analytics</p>
+                <p>Monitor enrollment, verification operations, security events, and user activity</p>
             </div>
         </div>
 
@@ -751,7 +751,7 @@
             <div class="stat-card pending">
                 <div class="stat-info">
                     <h3>{{ total_enrollments }}</h3>
-                    <p>Face Enrollments</p>
+                    <p>Completed Enrollments</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-id-card"></i>
@@ -761,7 +761,7 @@
             <div class="stat-card verified">
                 <div class="stat-info">
                     <h3>{{ total_feedback }}</h3>
-                    <p>Feedback Received</p>
+                    <p>Feedback Submissions</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-comments"></i>
@@ -771,7 +771,7 @@
             <div class="stat-card accuracy">
                 <div class="stat-info">
                     <h3>{{ failed_logins_today }}</h3>
-                    <p>Failed Logins Today</p>
+                    <p>Security Alerts Today</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-shield-alt"></i>
@@ -834,7 +834,7 @@
                     {% else %}
                     <div class="text-center py-4 text-muted">
                         <i class="fas fa-inbox fa-2x mb-2"></i>
-                        <p>No recent activity</p>
+                        <p>No recent activity recorded</p>
                     </div>
                     {% endif %}
                 </div>
@@ -869,7 +869,7 @@
                     {% else %}
                     <div class="text-center py-4 text-muted">
                         <i class="fas fa-user-slash fa-2x mb-2"></i>
-                        <p>No accounts yet</p>
+                        <p>No accounts available</p>
                     </div>
                     {% endif %}
                 </div>

@@ -723,7 +723,7 @@
         <div class="top-nav">
             <div class="welcome-text">
                 <h1>Welcome, {{ user_name or 'User' }}</h1>
-                <p>Manage your registration and account profile</p>
+                <p>Manage enrollment status, profile data, and support resources</p>
             </div>
             
             <div class="user-menu">
@@ -739,7 +739,7 @@
             <div class="stat-card registration">
                 <div class="stat-info">
                     <h3>{{ registration_count }}</h3>
-                    <p>Face Registration</p>
+                    <p>Enrollment Records</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-user-plus"></i>
@@ -749,7 +749,7 @@
             <div class="stat-card verification">
                 <div class="stat-info">
                     <h3>{{ verification_count or 0 }}</h3>
-                    <p>Admin-Verified Entries</p>
+                    <p>Verified Entry Logs</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-face-smile-beam"></i>
@@ -769,7 +769,7 @@
             <div class="stat-card support">
                 <div class="stat-info">
                     <h3>24/7</h3>
-                    <p>Support Available</p>
+                    <p>Support Channel</p>
                 </div>
                 <div class="stat-icon">
                     <i class="fas fa-headset"></i>
@@ -784,7 +784,7 @@
                     <i class="fas fa-user-plus"></i>
                 </div>
                 <h4>Face Registration</h4>
-                <p>Enroll your facial data</p>
+                <p>Capture required registration poses</p>
             </a>
             
             <a href="/user_profile" class="action-card">
@@ -792,7 +792,7 @@
                     <i class="fas fa-user-edit"></i>
                 </div>
                 <h4>Update Profile</h4>
-                <p>Edit your information</p>
+                <p>Maintain account details</p>
             </a>
             
             <a href="/feedback" class="action-card">
@@ -800,7 +800,7 @@
                     <i class="fas fa-comment-dots"></i>
                 </div>
                 <h4>Give Feedback</h4>
-                <p>Share your experience</p>
+                <p>Report usability and quality observations</p>
             </a>
 
             <a href="/help" class="action-card">
@@ -808,7 +808,7 @@
                     <i class="fas fa-question-circle"></i>
                 </div>
                 <h4>Help & Support</h4>
-                <p>Get assistance and resources</p>
+                <p>Access troubleshooting and guidance</p>
             </a>
         </div>
 
@@ -838,7 +838,7 @@
                         </div>
                         <div class="activity-details">
                             <h5>No Recent Activities</h5>
-                            <p>Start using the system to see your activities here</p>
+                            <p>Activity entries will appear after account and enrollment actions</p>
                         </div>
                     </li>
                 {% endif %}

@@ -457,6 +457,45 @@
             margin: 0;
         }
 
+        .responsibility-alert {
+            background: linear-gradient(135deg, #fff7e6 0%, #ffe7bf 100%);
+            border: 2px solid #f39c12;
+            border-left: 6px solid #e67e22;
+            border-radius: 14px;
+            padding: 24px 26px;
+            margin: 5px 0 30px;
+            box-shadow: 0 8px 22px rgba(243, 156, 18, 0.18);
+        }
+
+        .responsibility-alert h4 {
+            margin: 0 0 10px;
+            color: #7d4e00;
+            font-size: 1.08rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .responsibility-alert p {
+            margin: 0;
+            color: #6d4b00;
+            line-height: 1.75;
+            font-size: 0.94rem;
+        }
+
+        .guidance-list {
+            margin: 0;
+            padding-left: 18px;
+            color: #555;
+            line-height: 1.8;
+            font-size: 0.93rem;
+        }
+
+        .guidance-list li {
+            margin-bottom: 8px;
+        }
+
         /* Mobile Menu Toggle Button */
         .mobile-menu-toggle {
             display: none;
@@ -631,7 +670,7 @@
         <div class="top-nav">
             <div class="page-title">
                 <h1><i class="fas fa-life-ring"></i> Help & Support Center</h1>
-                <p>Find answers, get assistance, and explore resources</p>
+                <p>Operational support for AI-assisted face verification with human supervision</p>
             </div>
         </div>
 
@@ -649,50 +688,50 @@
         <!-- Quick Topics -->
         <div class="section-title-box">
             <h2>Quick Help Topics</h2>
-            <p>Select a topic to get started quickly</p>
+            <p>Jump directly to support sections used during enrollment and verification</p>
         </div>
         <div class="topics-grid">
-            <a href="#getting-started" class="topic-card">
+            <a href="#common-issues" class="topic-card">
                 <div class="topic-icon">
-                    <i class="fas fa-rocket"></i>
+                    <i class="fas fa-triangle-exclamation"></i>
                 </div>
-                <h4>Getting Started</h4>
-                <p>Learn the basics</p>
+                <h4>Common Issues</h4>
+                <p>Fast fixes for frequent problems</p>
             </a>
-            <a href="#account" class="topic-card">
-                <div class="topic-icon">
-                    <i class="fas fa-user-circle"></i>
-                </div>
-                <h4>Account</h4>
-                <p>Manage settings</p>
-            </a>
-            <a href="#registration" class="topic-card">
+            <a href="#registration-problems" class="topic-card">
                 <div class="topic-icon">
                     <i class="fas fa-id-card"></i>
                 </div>
-                <h4>Registration</h4>
-                <p>Enroll face data</p>
+                <h4>Registration Problems</h4>
+                <p>4-pose enrollment guidance</p>
             </a>
-            <a href="#troubleshooting" class="topic-card">
+            <a href="#verification-problems" class="topic-card">
                 <div class="topic-icon">
-                    <i class="fas fa-tools"></i>
+                    <i class="fas fa-video"></i>
                 </div>
-                <h4>Troubleshooting</h4>
-                <p>Fix issues</p>
+                <h4>Verification Problems</h4>
+                <p>Real-time matching support</p>
+            </a>
+            <a href="#system-limitations" class="topic-card">
+                <div class="topic-icon">
+                    <i class="fas fa-circle-info"></i>
+                </div>
+                <h4>System Limitations</h4>
+                <p>Scope and constraints</p>
+            </a>
+            <a href="#contact-guidance" class="topic-card">
+                <div class="topic-icon">
+                    <i class="fas fa-headset"></i>
+                </div>
+                <h4>Contact Guidance</h4>
+                <p>When and how to escalate</p>
             </a>
             <a href="#security" class="topic-card">
                 <div class="topic-icon">
                     <i class="fas fa-shield-alt"></i>
                 </div>
-                <h4>Security</h4>
-                <p>Privacy info</p>
-            </a>
-            <a href="#technical" class="topic-card">
-                <div class="topic-icon">
-                    <i class="fas fa-cog"></i>
-                </div>
-                <h4>Technical</h4>
-                <p>Requirements</p>
+                <h4>Security & Privacy</h4>
+                <p>Data handling and access</p>
             </a>
         </div>
 
@@ -700,197 +739,206 @@
         <div class="faq-section">
             <div class="section-title-box">
                 <h2>Frequently Asked Questions</h2>
-                <p>Find answers to common questions</p>
+                <p>Structured support for registration, verification, and operational limits</p>
             </div>
 
-            <!-- Getting Started FAQs -->
-            <div class="faq-category" id="getting-started">
+            <!-- Common Issues -->
+            <div class="faq-category" id="common-issues">
                 <h3 class="faq-category-title">
-                    <i class="fas fa-rocket"></i>Getting Started
+                    <i class="fas fa-triangle-exclamation"></i>Common Issues
                 </h3>
-                <div class="accordion" id="gettingStartedAccordion">
+                <div class="accordion" id="commonIssuesAccordion">
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#gs1">
-                                How do I create a new account?
+                            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ci1">
+                                Face not detected during registration or verification
                             </button>
                         </h2>
-                        <div id="gs1" class="accordion-collapse collapse show" data-bs-parent="#gettingStartedAccordion">
+                        <div id="ci1" class="accordion-collapse collapse show" data-bs-parent="#commonIssuesAccordion">
                             <div class="accordion-body">
-                                To create a new account:<br>
-                                1. Click on the "Login" button in the top right corner<br>
-                                2. Select "Create Account" or "Register"<br>
-                                3. Fill in your email, phone number, and create a strong password<br>
-                                4. Click "Register" to complete the process<br>
-                                5. You'll receive a confirmation and can immediately log in to access your dashboard
+                                Recommended fixes:<br>
+                                • Increase front lighting and avoid backlight shadows.<br>
+                                • Position your face fully inside the camera frame.<br>
+                                • Remove masks, dark glasses, hats, or hand obstructions.<br>
+                                • Keep still for 1-2 seconds so MTCNN can lock landmarks.<br>
+                                • Ensure only one person appears in the frame.
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gs2">
-                                What happens after I create an account?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ci2">
+                                Wrong identity or unstable result shown
                             </button>
                         </h2>
-                        <div id="gs2" class="accordion-collapse collapse" data-bs-parent="#gettingStartedAccordion">
+                        <div id="ci2" class="accordion-collapse collapse" data-bs-parent="#commonIssuesAccordion">
                             <div class="accordion-body">
-                                After account creation, you'll be able to:<br>
-                                • Access your personalized user dashboard<br>
-                                • Complete your profile information<br>
-                                • Enroll your facial data for verification<br>
-                                • View your registration status and history<br>
-                                • Submit feedback and request support
+                                This usually indicates enrollment quality mismatch. Try the following:<br>
+                                • Re-check that original registration used all four required poses (front, left, right, upward).<br>
+                                • Keep lighting and appearance close to registration conditions.<br>
+                                • Remove new accessories that were absent during registration.<br>
+                                • Continue presenting your face so the 4-of-5 temporal consensus can stabilize.<br>
+                                • If the issue persists, request supervised re-enrollment.
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#gs3">
-                                What should I do first after logging in?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ci3">
+                                Multiple faces detected warning
                             </button>
                         </h2>
-                        <div id="gs3" class="accordion-collapse collapse" data-bs-parent="#gettingStartedAccordion">
+                        <div id="ci3" class="accordion-collapse collapse" data-bs-parent="#commonIssuesAccordion">
                             <div class="accordion-body">
-                                Recommended first steps:<br>
-                                1. Complete your user profile with accurate personal information<br>
-                                2. Read the system guidelines and privacy policy<br>
-                                3. Complete the face registration process (required for verification)<br>
-                                4. Test your camera and lighting conditions
+                                The backend requires exactly one detectable face per frame.<br>
+                                • Ask other people to move out of frame.<br>
+                                • Avoid mirrors/posters showing faces behind you.<br>
+                                • Reposition the camera to isolate the subject.
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Account Management FAQs -->
-            <div class="faq-category" id="account">
+            <!-- Registration Problems -->
+            <div class="faq-category" id="registration-problems">
                 <h3 class="faq-category-title">
-                    <i class="fas fa-user-circle"></i>Account Management
+                    <i class="fas fa-id-card"></i>Registration Problems
                 </h3>
-                <div class="accordion" id="accountAccordion">
+                <div class="accordion" id="registrationProblemsAccordion">
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ac1">
-                                How do I update my profile information?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rp1">
+                                What is the correct 4-pose capture sequence?
                             </button>
                         </h2>
-                        <div id="ac1" class="accordion-collapse collapse" data-bs-parent="#accountAccordion">
+                        <div id="rp1" class="accordion-collapse collapse" data-bs-parent="#registrationProblemsAccordion">
                             <div class="accordion-body">
-                                To update your profile:<br>
-                                1. Log in to your account<br>
-                                2. Navigate to "My Profile" from the sidebar<br>
-                                3. Click "Edit Profile" button<br>
-                                4. Update any fields you want to change<br>
-                                5. Upload a new profile picture if desired<br>
-                                6. Click "Save Changes" to update
+                                Follow this exact order during enrollment:<br>
+                                1. Front-facing pose<br>
+                                2. Left angle pose<br>
+                                3. Right angle pose<br>
+                                4. Upward angle pose<br>
+                                All four images must be captured, and at least three must pass single-face detection and alignment.
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ac2">
-                                I forgot my password. How can I reset it?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rp2">
+                                Why did registration fail even after uploading 4 images?
                             </button>
                         </h2>
-                        <div id="ac2" class="accordion-collapse collapse" data-bs-parent="#accountAccordion">
+                        <div id="rp2" class="accordion-collapse collapse" data-bs-parent="#registrationProblemsAccordion">
                             <div class="accordion-body">
-                                To reset your password:<br>
-                                1. Go to the login page<br>
-                                2. Click "Forgot Password?"<br>
-                                3. Enter your registered email address<br>
-                                4. Check your email for the reset link<br>
-                                5. Click the link and create a new password
+                                The enrollment pipeline rejects captures when no face, multiple faces, or alignment failures occur.<br>
+                                Registration succeeds only when at least 3 captures produce valid FaceNet embeddings.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#rp3">
+                                How can I improve registration quality?
+                            </button>
+                        </h2>
+                        <div id="rp3" class="accordion-collapse collapse" data-bs-parent="#registrationProblemsAccordion">
+                            <div class="accordion-body">
+                                Quality checklist:<br>
+                                • Use clear frontal lighting with minimal shadows.<br>
+                                • Keep one face visible in every capture.<br>
+                                • Follow on-screen pose prompts exactly.<br>
+                                • Avoid blurred captures and fast head motion.
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Face Registration FAQs -->
-            <div class="faq-category" id="registration">
+            <!-- Verification Problems -->
+            <div class="faq-category" id="verification-problems">
                 <h3 class="faq-category-title">
-                    <i class="fas fa-id-card"></i>Face Registration
+                    <i class="fas fa-video"></i>Verification Problems
                 </h3>
-                <div class="accordion" id="registrationAccordion">
+                <div class="accordion" id="verificationProblemsAccordion">
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#reg1">
-                                How do I register my face?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vp1">
+                                How is identity decided during verification?
                             </button>
                         </h2>
-                        <div id="reg1" class="accordion-collapse collapse" data-bs-parent="#registrationAccordion">
+                        <div id="vp1" class="accordion-collapse collapse" data-bs-parent="#verificationProblemsAccordion">
                             <div class="accordion-body">
-                                Face registration process:<br>
-                                1. Log in and go to "Registration" from sidebar<br>
-                                2. Allow camera access when prompted<br>
-                                3. Position your face in the center of the frame<br>
-                                4. Capture 4 images from different angles<br>
-                                5. Fill in required information<br>
-                                6. Submit your registration<br>
-                                Make sure you're in a well-lit area with a plain background.
+                                Per frame, RegFace compares the live embedding against enrolled templates using cosine similarity:<br>
+                                • Verified: score &ge; 0.65 and top-1/top-2 margin &ge; 0.10<br>
+                                • Ambiguous: score &ge; 0.65 but margin &lt; 0.10<br>
+                                • Unknown: score &lt; 0.65
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#reg2">
-                                What are the best practices for capturing face images?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vp2">
+                                Why does the result stay pending for a few seconds?
                             </button>
                         </h2>
-                        <div id="reg2" class="accordion-collapse collapse" data-bs-parent="#registrationAccordion">
+                        <div id="vp2" class="accordion-collapse collapse" data-bs-parent="#verificationProblemsAccordion">
                             <div class="accordion-body">
-                                For optimal face recognition:<br>
-                                • Use good lighting - face the light source<br>
-                                • Remove glasses, hats, or face coverings<br>
-                                • Use a plain, neutral background<br>
-                                • Keep a neutral expression<br>
-                                • Ensure your face fills 60-70% of the frame<br>
-                                • Make sure your camera lens is clean
+                                The system applies temporal multi-frame verification to reduce false decisions.<br>
+                                A stable outcome is released only when 4 of 5 recent frames agree.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="accordion-item">
+                        <h2 class="accordion-header">
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#vp3">
+                                What should I do if I receive Ambiguous or Unknown?
+                            </button>
+                        </h2>
+                        <div id="vp3" class="accordion-collapse collapse" data-bs-parent="#verificationProblemsAccordion">
+                            <div class="accordion-body">
+                                • Stay in frame and keep your face steady for additional frames.<br>
+                                • Ensure only one person appears in view.<br>
+                                • Ask the supervisor to review the result and guide next action.<br>
+                                • If repeated, request controlled re-enrollment.
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Troubleshooting FAQs -->
-            <div class="faq-category" id="troubleshooting">
+            <!-- System Limitations -->
+            <div class="faq-category" id="system-limitations">
                 <h3 class="faq-category-title">
-                    <i class="fas fa-tools"></i>Troubleshooting
+                    <i class="fas fa-circle-info"></i>System Limitations
                 </h3>
-                <div class="accordion" id="troubleshootingAccordion">
+                <div class="accordion" id="limitationsAccordion">
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ts1">
-                                My camera is not working. What should I do?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lm1">
+                                Does RegFace include automated liveness detection?
                             </button>
                         </h2>
-                        <div id="ts1" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                        <div id="lm1" class="accordion-collapse collapse" data-bs-parent="#limitationsAccordion">
                             <div class="accordion-body">
-                                Camera troubleshooting steps:<br>
-                                1. Check if your browser has camera permission<br>
-                                2. Close other applications using the camera<br>
-                                3. Try a different browser (Chrome recommended)<br>
-                                4. Restart your browser<br>
-                                5. Check if camera drivers are up to date<br>
-                                6. Test your camera in another application
+                                No. The current implementation does not provide automated liveness detection.<br>
+                                Real-world authenticity checks are handled through user compliance rules and human supervision.
                             </div>
                         </div>
                     </div>
                     <div class="accordion-item">
                         <h2 class="accordion-header">
-                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ts2">
-                                I'm getting verification errors. Why?
+                            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#lm2">
+                                What user actions can reduce system accuracy?
                             </button>
                         </h2>
-                        <div id="ts2" class="accordion-collapse collapse" data-bs-parent="#troubleshootingAccordion">
+                        <div id="lm2" class="accordion-collapse collapse" data-bs-parent="#limitationsAccordion">
                             <div class="accordion-body">
-                                Verification errors can occur due to:<br>
-                                • Poor lighting conditions<br>
-                                • Significant appearance change since registration<br>
-                                • Camera quality or positioning issues<br>
-                                • Wearing accessories not present during registration<br>
-                                <br>
-                                To resolve, ensure proper lighting and camera positioning.
+                                Accuracy can degrade when users do not follow enrollment/verification instructions, including:<br>
+                                • Incorrect pose capture sequence<br>
+                                • Partial or obstructed face<br>
+                                • Using photos, mobile screens, or printed images instead of a live face<br>
+                                • Poor lighting or significant appearance changes since enrollment
                             </div>
                         </div>
                     </div>
@@ -961,18 +1009,12 @@
                     <div class="accordion-item">
                         <h2 class="accordion-header">
                             <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#sec4">
-                                Can I use Google Sign-In safely?
+                                Is biometric data shared with third parties?
                             </button>
                         </h2>
                         <div id="sec4" class="accordion-collapse collapse" data-bs-parent="#securityAccordion">
                             <div class="accordion-body">
-                                Yes, Google Sign-In is completely safe:<br>
-                                • We use Google's official OAuth 2.0 authentication<br>
-                                • Your Google password is never shared with RegFace<br>
-                                • We only receive your name and email from Google<br>
-                                • You can revoke RegFace's access anytime from your Google Account settings<br>
-                                • Google Sign-In eliminates the need to remember another password<br>
-                                • You'll receive a welcome email when creating an account via Google
+                                No. Facial images and embeddings remain in the institution deployment environment and are not shared with external parties.
                             </div>
                         </div>
                     </div>
@@ -1023,10 +1065,34 @@
             </div>
         </div>
 
+        <div class="responsibility-alert">
+            <h4><i class="fas fa-scale-balanced"></i>System Responsibility Disclaimer</h4>
+            <p>The system provides automated assistance for identity verification. However, users are responsible for following all instructions during registration and verification. Incorrect usage may lead to inaccurate results.</p>
+        </div>
+
+        <div class="section-title-box" id="contact-guidance">
+            <h2>Contact / Support Guidance</h2>
+            <p>Use this escalation path when issues cannot be resolved at the camera station</p>
+        </div>
+        <div class="resource-card" style="margin-bottom: 25px;">
+            <div class="resource-header">
+                <div class="resource-icon">
+                    <i class="fas fa-route"></i>
+                </div>
+                <h4>Recommended Escalation Flow</h4>
+            </div>
+            <ul class="guidance-list">
+                <li>Attempt on-screen troubleshooting first (lighting, framing, single-person frame).</li>
+                <li>Request supervisor observation for ambiguous or unknown outcomes.</li>
+                <li>If mismatch persists, report candidate email, timestamp, and issue type to support.</li>
+                <li>Schedule supervised re-enrollment when registration quality is insufficient.</li>
+            </ul>
+        </div>
+
         <!-- Support Channels -->
         <div class="section-title-box">
             <h2>Contact Support</h2>
-            <p>Multiple ways to reach our support team</p>
+            <p>Reach the team for technical or operational assistance</p>
         </div>
         <div class="support-channels">
             <div class="support-card">

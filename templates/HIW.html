@@ -483,12 +483,12 @@
         }
 
         @keyframes fadeIn {
-            from { 
-                opacity: 0; 
+            from {
+                opacity: 0;
                 transform: translateY(30px) scale(0.98);
             }
-            to { 
-                opacity: 1; 
+            to {
+                opacity: 1;
                 transform: translateY(0) scale(1);
             }
         }
@@ -721,6 +721,34 @@
             border-radius: 20px;
         }
 
+        /* Decision outcome badges */
+        .decision-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 18px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        .badge-verified { background: rgba(39,174,96,0.12); color: #27ae60; border: 1.5px solid #27ae60; }
+        .badge-ambiguous { background: rgba(243,156,18,0.12); color: #e67e22; border: 1.5px solid #e67e22; }
+        .badge-unknown { background: rgba(231,76,60,0.12); color: #e74c3c; border: 1.5px solid #e74c3c; }
+
+        .decision-rule {
+            background: white;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 14px;
+            border-left: 4px solid var(--secondary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .decision-rule.rule-verified { border-left-color: #27ae60; }
+        .decision-rule.rule-ambiguous { border-left-color: #e67e22; }
+        .decision-rule.rule-unknown { border-left-color: #e74c3c; }
+        .decision-rule p { margin: 0; color: #444; font-size: 0.95rem; line-height: 1.6; }
+
         /* FAQ Section */
         .faq-section {
             padding: 100px 0;
@@ -806,7 +834,7 @@
             margin-bottom: 8px;
             line-height: 1.6;
         }
-        
+
         .icon {
             font-size: 1.2em;
             transition: transform 0.3s ease;
@@ -816,9 +844,134 @@
         .faq-item.active .icon {
             transform: rotate(180deg);
         }
-        
+
         .faq-item.active .faq-answer {
-            max-height: 500px;
+            max-height: 600px;
+        }
+
+        /* User Guidelines Section */
+        .guidelines-section {
+            padding: 90px 0;
+            background: linear-gradient(135deg, #f0f4f8 0%, #fef9ec 100%);
+        }
+
+        .guideline-card {
+            background: white;
+            border-radius: 16px;
+            padding: 35px;
+            height: 100%;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.07);
+            border-top: 5px solid var(--secondary);
+            transition: all 0.3s ease;
+        }
+
+        .guideline-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        .guideline-card.orange-top {
+            border-top-color: var(--warning);
+        }
+
+        .guideline-card-icon {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            margin-bottom: 20px;
+        }
+
+        .guideline-card-icon.blue-icon {
+            background: rgba(52, 152, 219, 0.12);
+            color: var(--secondary);
+        }
+
+        .guideline-card-icon.orange-icon {
+            background: rgba(243, 156, 18, 0.12);
+            color: var(--warning);
+        }
+
+        .guideline-card h4 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .guideline-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .guideline-list li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+            border-bottom: 1px solid #f5f5f5;
+            color: #555;
+            line-height: 1.6;
+            font-size: 0.92rem;
+        }
+
+        .guideline-list li:last-child {
+            border-bottom: none;
+        }
+
+        .guideline-list.check-list li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            top: 11px;
+            color: var(--success);
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .guideline-list.warn-list li::before {
+            content: '⚠';
+            position: absolute;
+            left: 0;
+            top: 11px;
+            color: var(--warning);
+            font-size: 0.85rem;
+        }
+
+        .responsibility-disclaimer {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffeaa7 100%);
+            border: 2px solid #ffc107;
+            border-left: 6px solid #e67e22;
+            border-radius: 14px;
+            padding: 30px 35px;
+            margin-top: 45px;
+            display: flex;
+            align-items: flex-start;
+            gap: 22px;
+            box-shadow: 0 6px 22px rgba(243, 156, 18, 0.18);
+        }
+
+        .responsibility-disclaimer .disc-icon {
+            color: #e67e22;
+            font-size: 2.4rem;
+            flex-shrink: 0;
+            margin-top: 3px;
+        }
+
+        .responsibility-disclaimer .disc-body strong {
+            display: block;
+            font-size: 1.1rem;
+            color: #7d4e00;
+            margin-bottom: 10px;
+        }
+
+        .responsibility-disclaimer .disc-body p {
+            margin: 0;
+            color: #664900;
+            line-height: 1.75;
+            font-size: 0.95rem;
         }
 
         /* CTA Section */
@@ -973,22 +1126,22 @@
             .navbar-nav .nav-link {
                 margin: 5px 0;
             }
-            
+
             .process-steps {
                 flex-direction: column;
                 gap: 40px;
             }
-            
+
             .process-steps::before {
                 display: none;
             }
-            
+
             .step {
                 display: flex;
                 align-items: center;
                 text-align: left;
             }
-            
+
             .step-number {
                 margin: 0 20px 0 0;
                 flex-shrink: 0;
@@ -1003,7 +1156,7 @@
             .hero-title {
                 font-size: 2.2rem;
             }
-            
+
             .hero-subtitle {
                 font-size: 1.1rem;
             }
@@ -1012,19 +1165,19 @@
                 font-size: 0.85rem;
                 padding: 8px 16px;
             }
-            
+
             .cta-buttons {
                 flex-direction: column;
                 align-items: center;
                 gap: 15px;
             }
-            
+
             .btn-primary-custom, .btn-secondary-custom {
                 width: 200px;
                 text-align: center;
                 justify-content: center;
             }
-            
+
             .section-title h2 {
                 font-size: 2rem;
             }
@@ -1040,7 +1193,7 @@
             .step p {
                 font-size: 0.9rem;
             }
-            
+
             .process-details {
                 padding: 25px;
             }
@@ -1060,7 +1213,7 @@
             .spec-value {
                 font-size: 0.9rem;
             }
-            
+
             .category-section {
                 padding: 25px;
             }
@@ -1068,12 +1221,12 @@
             .category-title {
                 font-size: 1.3rem;
             }
-            
+
             .faq-question {
                 padding: 15px 20px;
                 font-size: 0.95rem;
             }
-            
+
             .faq-answer {
                 padding: 0 20px;
             }
@@ -1081,13 +1234,19 @@
             .faq-answer-content {
                 font-size: 0.9rem;
             }
+
+            .responsibility-disclaimer {
+                flex-direction: column;
+                gap: 15px;
+                padding: 25px 20px;
+            }
         }
 
         @media (max-width: 576px) {
             .hero-section {
                 padding: 100px 10px 60px;
             }
-            
+
             .hero-title {
                 font-size: 1.8rem;
             }
@@ -1183,7 +1342,7 @@
             .faq-answer-content {
                 font-size: 0.85rem;
             }
-            
+
             .cta-title {
                 font-size: 1.8rem;
             }
@@ -1266,16 +1425,16 @@
                 <div class="col-lg-8 mx-auto text-center">
                     <div class="hero-content">
                         <span class="hero-badge">
-                            <i class="fas fa-cogs me-2"></i>Step-by-Step Guide
+                            <i class="fas fa-cogs me-2"></i>Technical System Guide
                         </span>
                         <h1 class="hero-title">How RegFace Works</h1>
-                        <p class="hero-subtitle">Discover our streamlined process for secure, AI-powered facial recognition and verification from registration to access control.</p>
+                        <p class="hero-subtitle">A complete walkthrough of the AI-assisted facial recognition pipeline — from multi-pose registration to real-time identity verification with human supervision.</p>
                         <div class="cta-buttons">
                             <a href="/register" class="btn-primary-custom">
-                                <i class="fas fa-user-plus me-2"></i>Get Started
+                                <i class="fas fa-user-plus me-2"></i>Register Now
                             </a>
-                            <a href="#faq-section" class="btn-secondary-custom">
-                                <i class="fas fa-question-circle me-2"></i>View FAQs
+                            <a href="#guidelines-section" class="btn-secondary-custom">
+                                <i class="fas fa-exclamation-circle me-2"></i>User Guidelines
                             </a>
                         </div>
                     </div>
@@ -1288,8 +1447,8 @@
     <section class="how-it-works-section">
         <div class="container">
             <div class="section-title">
-                <h2>Our 4-Step Process</h2>
-                <p>From registration to access control, our system ensures secure and efficient verification</p>
+                <h2>The Verification Pipeline</h2>
+                <p>Four structured stages — from face enrollment to final identity decision — powered by deep learning and supervised by authorized personnel</p>
             </div>
 
             <!-- Process Steps -->
@@ -1297,173 +1456,285 @@
                 <div class="step active" data-step="1">
                     <div class="step-number">1</div>
                     <h4>Registration</h4>
-                    <p>Secure candidate enrollment with live face capture</p>
+                    <p>Multi-pose face enrollment: front, left, right, and upward angles captured live</p>
                 </div>
                 <div class="step" data-step="2">
                     <div class="step-number">2</div>
-                    <h4>Data Processing</h4>
-                    <p>AI converts images to secure facial embeddings</p>
+                    <h4>Face Processing</h4>
+                    <p>MTCNN detection, eye-based alignment, and FaceNet 512D embedding generation</p>
                 </div>
                 <div class="step" data-step="3">
                     <div class="step-number">3</div>
                     <h4>Verification</h4>
-                    <p>Real-time identity matching at entry points</p>
+                    <p>Temporal multi-frame cosine similarity matching across all enrolled identities</p>
                 </div>
                 <div class="step" data-step="4">
                     <div class="step-number">4</div>
-                    <h4>Access Control</h4>
-                    <p>Instant grant or deny access with security alerts</p>
+                    <h4>Decision &amp; Validation</h4>
+                    <p>AI-assisted outcome (Verified / Ambiguous / Unknown) with human supervision</p>
                 </div>
             </div>
 
             <!-- Process Details -->
             <div class="process-details">
+
                 <!-- Step 1: Registration -->
                 <div class="detail-content active" id="step1-detail">
                     <div class="detail-image">
                         <i class="fas fa-user-plus" style="font-size: 5rem; color: var(--secondary);"></i>
                     </div>
-                    <h3 class="detail-title">Step 1: Secure Registration Process</h3>
+                    <h3 class="detail-title">Step 1: Face Registration Process</h3>
                     <p class="detail-text">
-                        The registration process is designed for user convenience and system efficiency. Candidates use the web-based portal to register with live facial image capture through their device's camera, ensuring standardized and high-quality photos for accurate recognition.
+                        Users register through the web-based portal using their device's live camera. Unlike a simple photo upload, the system requires four distinct facial poses to build a comprehensive enrollment profile. This multi-angle approach improves recognition robustness across varying head orientations during verification. Each capture is validated in real-time — only images where exactly one face is detected and successfully aligned are accepted.
                     </p>
-                    
-                    <h5>Key Features:</h5>
+
+                    <h5>Four Required Capture Poses:</h5>
                     <ul class="feature-list">
-                        <li>Live face capture using device webcam or camera</li>
-                        <li>Web-based registration portal accessible from anywhere</li>
-                        <li>User-friendly interface with on-screen guidance</li>
-                        <li>Instant image capture and upload to database</li>
-                        <li>Immediate confirmation of successful registration</li>
+                        <li><strong>Pose 1 — Front-Facing:</strong> Look directly at the camera with a neutral expression. This is the primary enrollment image.</li>
+                        <li><strong>Pose 2 — Left Angle:</strong> Gently turn your head to the left to capture the left lateral profile view.</li>
+                        <li><strong>Pose 3 — Right Angle:</strong> Gently turn your head to the right to capture the right lateral profile view.</li>
+                        <li><strong>Pose 4 — Upward Angle:</strong> Slightly tilt your head upward so the system captures your face from below the eye level.</li>
+                        <li>At least 3 out of 4 poses must produce a valid face detection and alignment result for enrollment to proceed.</li>
+                        <li>A confirmation email is sent to the registered address upon successful enrollment.</li>
                     </ul>
-                    
+
                     <div class="tech-specs">
-                        <h5>Technical Specifications:</h5>
+                        <h5>Registration Specifications:</h5>
                         <div class="spec-item">
-                            <span class="spec-label">Image Resolution:</span>
-                            <span class="spec-value">HD (1280x720 minimum)</span>
+                            <span class="spec-label">Required Poses</span>
+                            <span class="spec-value">4 (Front, Left, Right, Upward)</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Capture Time:</span>
-                            <span class="spec-value">3-5 seconds</span>
+                            <span class="spec-label">Minimum Valid Captures</span>
+                            <span class="spec-value">3 of 4</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Supported Devices:</span>
-                            <span class="spec-value">Webcams, smartphones, tablets</span>
+                            <span class="spec-label">Capture Method</span>
+                            <span class="spec-value">Live WebRTC Camera Feed</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Supported Devices</span>
+                            <span class="spec-value">Webcams, Smartphones, Tablets</span>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Step 2: Data Processing -->
+
+                <!-- Step 2: Face Processing -->
                 <div class="detail-content" id="step2-detail">
                     <div class="detail-image">
-                        <i class="fas fa-cogs" style="font-size: 5rem; color: var(--secondary);"></i>
+                        <i class="fas fa-brain" style="font-size: 5rem; color: var(--secondary);"></i>
                     </div>
-                    <h3 class="detail-title">Step 2: Advanced Data Processing</h3>
+                    <h3 class="detail-title">Step 2: Face Detection &amp; Embedding Generation</h3>
                     <p class="detail-text">
-                        Our AI-powered system processes captured facial images to generate unique numerical representations called facial embeddings. Both the original images and embeddings are stored in our secure database for comprehensive identity verification and system reliability.
+                        Each captured image is processed through a multi-stage deep learning pipeline. First, MTCNN (Multi-task Cascaded Convolutional Networks) detects the face region and locates five facial landmarks — the two eyes, nose tip, and two mouth corners. These landmarks are used to geometrically align the face, correcting for head tilt and rotation. The aligned face is then passed to FaceNet (InceptionResnetV1) to generate a 512-dimensional numerical embedding, which is L2-normalized to a unit vector. All valid per-pose embeddings are averaged and re-normalized to produce a single enrollment template per user, which is stored in the database alongside the raw captured images.
                     </p>
-                    
-                    <h5>Data Storage Approach:</h5>
+
+                    <h5>Processing Pipeline:</h5>
                     <ul class="feature-list">
-                        <li>Raw facial images stored in database for reference and verification</li>
-                        <li>AI generates L2-normalized FaceNet embeddings from aligned face images</li>
-                        <li>Embeddings enable fast and efficient face matching</li>
-                        <li>Database stores user information, images, and embeddings together</li>
-                        <li>Dual storage ensures system accuracy and flexibility</li>
+                        <li><strong>Face Detection:</strong> MTCNN detects exactly one face; multi-face or no-face frames are rejected.</li>
+                        <li><strong>Landmark Extraction:</strong> Five key landmarks identified for geometric alignment reference.</li>
+                        <li><strong>Eye-Based Alignment:</strong> Face rotated using inter-eye angle; cropped with 30% padding and resized to 160×160 pixels.</li>
+                        <li><strong>FaceNet Embedding:</strong> InceptionResnetV1 model extracts a 512-dimensional feature vector from the aligned image.</li>
+                        <li><strong>L2 Normalization:</strong> Embedding normalized to unit length for consistent cosine distance computation.</li>
+                        <li><strong>Enrollment Template:</strong> All valid per-pose embeddings are averaged and re-normalized into one stored template.</li>
                     </ul>
-                    
+
                     <div class="tech-specs">
-                        <h5>AI Technology:</h5>
+                        <h5>AI Technology Stack:</h5>
                         <div class="spec-item">
-                            <span class="spec-label">Face Detection:</span>
-                            <span class="spec-value">MTCNN + Eye-Based Alignment</span>
+                            <span class="spec-label">Face Detector</span>
+                            <span class="spec-value">MTCNN (Multi-task Cascaded CNN)</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Feature Extraction:</span>
-                            <span class="spec-value">FaceNet (512D Embeddings)</span>
+                            <span class="spec-label">Feature Extractor</span>
+                            <span class="spec-value">FaceNet — InceptionResnetV1</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Processing Framework:</span>
-                            <span class="spec-value">Python + PyTorch + OpenCV</span>
+                            <span class="spec-label">Embedding Dimension</span>
+                            <span class="spec-value">512-D (L2-Normalized)</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Database:</span>
-                            <span class="spec-value">SQLite</span>
+                            <span class="spec-label">Framework</span>
+                            <span class="spec-value">Python · PyTorch · OpenCV</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Database</span>
+                            <span class="spec-value">SQLite (images as BLOB + embedding)</span>
                         </div>
                     </div>
                 </div>
-                
+
                 <!-- Step 3: Verification -->
                 <div class="detail-content" id="step3-detail">
                     <div class="detail-image">
-                        <i class="fas fa-user-check" style="font-size: 5rem; color: var(--secondary);"></i>
+                        <i class="fas fa-video" style="font-size: 5rem; color: var(--secondary);"></i>
                     </div>
                     <h3 class="detail-title">Step 3: Real-Time Verification</h3>
                     <p class="detail-text">
-                        At examination entry points, our system performs rapid facial recognition by comparing live camera captures with stored facial embeddings in the database. The AI model quickly identifies candidates and displays their registration details for verification.
+                        During identity verification, the system processes a live camera feed in real-time. Each incoming frame passes through the same detection and embedding pipeline used during registration. The resulting live embedding is compared against all stored enrollment templates using cosine similarity. To prevent false decisions caused by momentary pose changes or image noise, a temporal stability mechanism is applied: frame results are accumulated in a sliding window of 5 consecutive frames, and a stable identity decision is only emitted when at least 4 out of 5 frames agree on the same outcome.
                     </p>
-                    
-                    <h5>Verification Process:</h5>
+
+                    <h5>Real-Time Processing Pipeline:</h5>
                     <ul class="feature-list">
-                        <li>Live camera feed captures candidate's face at entry point</li>
-                        <li>Real-time face detection and embedding generation</li>
-                        <li>Comparison with all registered embeddings in database</li>
-                        <li>System displays match results with candidate information</li>
-                        <li>Quick decision making for examination center entry</li>
+                        <li><strong>Live Frame Capture:</strong> Browser WebRTC streams camera frames to the verification endpoint.</li>
+                        <li><strong>Per-Frame Pipeline:</strong> Each frame is independently processed — detect → align → embed.</li>
+                        <li><strong>Cosine Similarity Matching:</strong> Live embedding compared against all stored templates; top-1 and top-2 scores recorded.</li>
+                        <li><strong>Temporal Stability Buffer:</strong> Frame observations accumulated over a 5-frame sliding window.</li>
+                        <li><strong>Consensus Requirement:</strong> 4 of 5 consecutive frames must agree on the same identity and status.</li>
+                        <li><strong>Jitter Prevention:</strong> Temporal logic eliminates flickering or transient mismatches from frame-to-frame noise.</li>
                     </ul>
-                    
+
                     <div class="tech-specs">
-                        <h5>Performance Metrics:</h5>
+                        <h5>Verification Parameters:</h5>
                         <div class="spec-item">
-                            <span class="spec-label">Verification Speed:</span>
-                            <span class="spec-value">2-3 seconds</span>
+                            <span class="spec-label">Similarity Measure</span>
+                            <span class="spec-value">Cosine Similarity</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Matching Method:</span>
-                            <span class="spec-value">Cosine Similarity + Margin Check</span>
+                            <span class="spec-label">Match Threshold</span>
+                            <span class="spec-value">0.65</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Matching Threshold:</span>
-                            <span class="spec-value">Configurable</span>
+                            <span class="spec-label">Margin Threshold</span>
+                            <span class="spec-value">0.10 (vs. second-best match)</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Temporal Window</span>
+                            <span class="spec-value">5 frames</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Required Consensus</span>
+                            <span class="spec-value">4 of 5 frames</span>
                         </div>
                     </div>
                 </div>
-                
-                <!-- Step 4: Access Control -->
+
+                <!-- Step 4: Decision Logic & Admin Validation -->
                 <div class="detail-content" id="step4-detail">
                     <div class="detail-image">
-                        <i class="fas fa-shield-alt" style="font-size: 5rem; color: var(--secondary);"></i>
+                        <i class="fas fa-user-shield" style="font-size: 5rem; color: var(--secondary);"></i>
                     </div>
-                    <h3 class="detail-title">Step 4: Results Display & Identification</h3>
+                    <h3 class="detail-title">Step 4: Decision Logic &amp; Admin Validation</h3>
                     <p class="detail-text">
-                        The system displays comprehensive verification results on screen, showing candidate details, match confidence scores, and registration information. This allows examination staff to quickly identify and verify candidates entering the testing center.
+                        Once the temporal stability buffer reaches consensus, the system emits one of three identity decisions based on the similarity score and the margin between the top two matched identities. Each decision is logged in the audit table with timestamp, confidence score, and captured image. Because the system does not implement automated liveness detection, a human supervisor is responsible for confirming the physical presence of the subject and making the final access decision.
                     </p>
-                    
-                    <h5>Display Features:</h5>
+
+                    <h5>Decision Outcomes:</h5>
+
+                    <div class="decision-rule rule-verified mb-3">
+                        <div class="decision-badge badge-verified mb-2">
+                            <i class="fas fa-check-circle"></i> VERIFIED
+                        </div>
+                        <p>Top similarity score &ge; 0.65 <strong>AND</strong> margin between top-1 and top-2 score &ge; 0.10. The presented face matches a registered identity with sufficient confidence and clear separation from all other enrolled identities.</p>
+                    </div>
+
+                    <div class="decision-rule rule-ambiguous mb-3">
+                        <div class="decision-badge badge-ambiguous mb-2">
+                            <i class="fas fa-exclamation-triangle"></i> AMBIGUOUS
+                        </div>
+                        <p>Top similarity score &ge; 0.65 <strong>BUT</strong> margin &lt; 0.10. A match was found, but two registered identities returned scores that are too close together. Human supervisor review is required.</p>
+                    </div>
+
+                    <div class="decision-rule rule-unknown mb-3">
+                        <div class="decision-badge badge-unknown mb-2">
+                            <i class="fas fa-times-circle"></i> UNKNOWN
+                        </div>
+                        <p>Top similarity score &lt; 0.65. No registered identity matched the presented face above the acceptance threshold. The subject is not recognized.</p>
+                    </div>
+
+                    <h5>Human Supervision &amp; Audit:</h5>
                     <ul class="feature-list">
-                        <li>Real-time display of verification results on screen</li>
-                        <li>Show candidate name, ID, and registration details</li>
-                        <li>Display match confidence and similarity scores</li>
-                        <li>Visual feedback for successful or failed matches</li>
-                        <li>Clear presentation of candidate profile information</li>
+                        <li>All verification attempts are recorded in the audit log with timestamp, detected identity, confidence, and captured image.</li>
+                        <li>Ambiguous and Unknown results are flagged for human supervisor review before any access decision is made.</li>
+                        <li>The system does not include automated liveness detection; a supervisor physically confirms the subject's presence.</li>
+                        <li>Final access grant or denial is determined by authorized administrative personnel, not by the system alone.</li>
+                        <li>Administrators can view full verification history and feedback through the admin dashboard.</li>
                     </ul>
-                    
+
                     <div class="tech-specs">
-                        <h5>System Features:</h5>
+                        <h5>Decision &amp; Audit Configuration:</h5>
                         <div class="spec-item">
-                            <span class="spec-label">Result Interface:</span>
-                            <span class="spec-value">Web Dashboard</span>
+                            <span class="spec-label">Decision States</span>
+                            <span class="spec-value">Verified / Ambiguous / Unknown</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">Display Type:</span>
-                            <span class="spec-value">Real-time Results</span>
+                            <span class="spec-label">Liveness Detection</span>
+                            <span class="spec-value">Not Automated — Human Supervision</span>
                         </div>
                         <div class="spec-item">
-                            <span class="spec-label">User Data Source:</span>
-                            <span class="spec-value">SQLite Database</span>
+                            <span class="spec-label">Audit Logging</span>
+                            <span class="spec-value">Full trail (auth_logs table)</span>
+                        </div>
+                        <div class="spec-item">
+                            <span class="spec-label">Final Decision Authority</span>
+                            <span class="spec-value">Authorized Admin Personnel</span>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Guidelines and Responsibility Section -->
+    <section class="guidelines-section" id="guidelines-section">
+        <div class="container">
+            <div class="section-title">
+                <h2>User Guidelines and Responsibility</h2>
+                <p>Please read these guidelines carefully. Accurate system performance depends on correct user compliance during both registration and verification.</p>
+            </div>
+
+            <div class="row g-4">
+                <!-- Registration Guidelines -->
+                <div class="col-lg-6">
+                    <div class="guideline-card">
+                        <div class="guideline-card-icon blue-icon">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                        <h4>Registration Guidelines</h4>
+                        <ul class="guideline-list check-list">
+                            <li>Follow all on-screen instructions carefully during the face registration process.</li>
+                            <li>All four required poses must be captured: <strong>front-facing, left angle, right angle, and upward angle</strong>.</li>
+                            <li>Ensure adequate, even lighting on your face — avoid strong backlighting or shadows.</li>
+                            <li>Your face must be fully visible within the camera frame with no obstructions.</li>
+                            <li>Remove hats, dark glasses, masks, or anything that obscures your facial features.</li>
+                            <li>Register in a location that reflects your typical appearance at the time of verification.</li>
+                            <li>Only one person should be present in the camera frame during registration.</li>
+                            <li>Provide genuine personal information — the system assumes all submitted data is accurate.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Verification Guidelines -->
+                <div class="col-lg-6">
+                    <div class="guideline-card orange-top">
+                        <div class="guideline-card-icon orange-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <h4>Verification Guidelines &amp; Restrictions</h4>
+                        <ul class="guideline-list warn-list">
+                            <li>Present your <strong>real, live face</strong> directly to the camera during identity verification.</li>
+                            <li><strong>Photographs, mobile screen captures, printed images, or digital displays are strictly not acceptable</strong> as substitutes for a live face.</li>
+                            <li>Ensure only one person is in the camera frame during verification.</li>
+                            <li>Maintain similar lighting conditions and appearance to your registration session for best accuracy.</li>
+                            <li>If the system fails to verify your identity, remain calm and await human supervisor assistance.</li>
+                            <li>Human supervision may be applied at any point to confirm authentic physical presence.</li>
+                            <li>If you failed to follow registration instructions (e.g., incorrect poses, partial face capture), the system may produce inaccurate results during verification.</li>
+                            <li>The system and its administrators <strong>bear no responsibility</strong> for verification errors caused by non-compliance with these instructions.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Responsibility Disclaimer -->
+            <div class="responsibility-disclaimer">
+                <div class="disc-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <div class="disc-body">
+                    <strong>System Responsibility Disclaimer</strong>
+                    <p>
+                        RegFace provides AI-assisted identity verification to support authorized personnel in making access decisions. The system does not act as an autonomous gatekeeper — all final decisions are subject to human supervision and review. Users are solely responsible for ensuring accurate, genuine, and instruction-compliant participation during both registration and verification. The system will not be held responsible for incorrect verification outcomes resulting from improper registration (e.g., incomplete poses, poor image quality), non-compliance with on-screen instructions, the use of photographs or digital images in place of a live face, or significant changes in appearance since the time of registration. For any disputes or issues, please contact the authorized system administrator.
+                    </p>
                 </div>
             </div>
         </div>
@@ -1474,33 +1745,35 @@
         <div class="container">
             <div class="section-title">
                 <h2>Frequently Asked Questions</h2>
-                <p>Find answers to common questions about RegFace registration and verification process</p>
+                <p>Technical and operational questions about the RegFace verification system</p>
             </div>
 
             <!-- Candidate Questions -->
             <div class="category-section">
                 <h3 class="category-title">
                     <i class="fas fa-user"></i>
-                    Candidate & User Questions
+                    Registration &amp; User Questions
                 </h3>
 
                 <div class="faq-list">
                     <div class="faq-item">
                         <div class="faq-question">
-                            How does the registration process work?
+                            How does the face registration process work?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    Registration is done through our secure "Web-Based Registration Portal". Instead of uploading a photo, the system uses your device's camera to capture a live, standardized image. This ensures a consistent, high-quality photo set for better recognition accuracy, following all privacy protocols.
+                                    Registration is performed through the web portal using a live camera feed. The system does not accept uploaded photos — all images must be captured live to ensure standardization and quality.
                                 </p>
-                                <p><strong>Key Steps:</strong></p>
+                                <p><strong>Step-by-step:</strong></p>
                                 <ul>
-                                    <li>Fill in your personal information</li>
-                                    <li>Position your face within the camera frame</li>
-                                    <li>System automatically captures multiple angles</li>
-                                    <li>Receive confirmation of successful registration</li>
+                                    <li>Log in and navigate to the Registration page.</li>
+                                    <li>Allow camera access when prompted by the browser.</li>
+                                    <li>Follow on-screen prompts to capture four distinct poses: <strong>front, left, right, and upward</strong>.</li>
+                                    <li>Each image is validated — only frames with exactly one detected and aligned face are accepted.</li>
+                                    <li>A minimum of 3 valid captures is required for enrollment to proceed.</li>
+                                    <li>A confirmation email is sent upon successful registration.</li>
                                 </ul>
                             </div>
                         </div>
@@ -1508,20 +1781,21 @@
 
                     <div class="faq-item">
                         <div class="faq-question">
-                            What are the requirements for the registration photo?
+                            What are the requirements for good registration images?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    The system provides on-screen guidance throughout the process. For optimal results:
+                                    The quality of registration images directly affects verification accuracy. Follow these guidelines for best results:
                                 </p>
                                 <ul>
-                                    <li><strong>Lighting:</strong> Ensure you are in good, even lighting without strong shadows</li>
-                                    <li><strong>Position:</strong> Face the camera directly with a neutral expression</li>
-                                    <li><strong>Background:</strong> Use a plain, neutral-colored background</li>
-                                    <li><strong>Visibility:</strong> Make sure your face is clearly visible within the on-screen frame</li>
-                                    <li><strong>Accessories:</strong> Remove hats, sunglasses, or anything obscuring your face</li>
+                                    <li><strong>Lighting:</strong> Use even, direct lighting on your face. Avoid strong backlighting or shadows across facial features.</li>
+                                    <li><strong>Position:</strong> Keep your face centered within the on-screen capture frame.</li>
+                                    <li><strong>Poses:</strong> Follow the specific pose instruction for each capture — do not substitute random angles.</li>
+                                    <li><strong>Visibility:</strong> Full face must be visible — no hands, masks, hats, or dark glasses.</li>
+                                    <li><strong>Background:</strong> A plain, uncluttered background reduces processing interference.</li>
+                                    <li><strong>Single person:</strong> Only the registering individual should be in the frame.</li>
                                 </ul>
                             </div>
                         </div>
@@ -1529,20 +1803,24 @@
 
                     <div class="faq-item">
                         <div class="faq-question">
-                            What happens if the system fails to recognize me at the entry gate?
+                            What happens if the system returns Ambiguous or Unknown during verification?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    If the AI-Powered Real-Time Verification fails, access is temporarily denied, and the system immediately sends an "Instant Security Alert" to staff. A security personnel member will then perform a manual check to verify your identity using alternative verification methods.
+                                    The system produces three possible outcomes:
                                 </p>
-                                <p><strong>What to do:</strong></p>
                                 <ul>
-                                    <li>Remain calm and wait for assistance</li>
-                                    <li>Have your identification documents ready</li>
-                                    <li>Follow instructions from security personnel</li>
-                                    <li>Report the issue to support for resolution</li>
+                                    <li><strong>Verified:</strong> Similarity &ge; 0.65 and margin between top-2 matches &ge; 0.10 — clear identity confirmed.</li>
+                                    <li><strong>Ambiguous:</strong> Similarity &ge; 0.65 but margin &lt; 0.10 — results are inconclusive between two registered identities. Human supervisor review is triggered.</li>
+                                    <li><strong>Unknown:</strong> Similarity &lt; 0.65 — no registered identity matched. This may be caused by poor registration, significant appearance change, or an unregistered individual.</li>
+                                </ul>
+                                <p><strong>What to do if not verified:</strong></p>
+                                <ul>
+                                    <li>Remain calm and wait for the on-site supervisor.</li>
+                                    <li>Present an alternative identification document if required.</li>
+                                    <li>Report the issue to support if the problem persists.</li>
                                 </ul>
                             </div>
                         </div>
@@ -1554,7 +1832,7 @@
             <div class="category-section">
                 <h3 class="category-title">
                     <i class="fas fa-shield-alt"></i>
-                    Technical & Security Questions
+                    Technical &amp; Security Questions
                 </h3>
 
                 <div class="faq-list">
@@ -1566,84 +1844,38 @@
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    <strong>Yes.</strong> RegFace stores both raw facial images and facial embeddings in the SQLite database for comprehensive verification. This dual-storage approach ensures:
+                                    <strong>Yes.</strong> RegFace stores both raw facial images and the aggregated facial embedding in the SQLite database. This dual-storage approach supports:
                                 </p>
                                 <ul>
-                                    <li><strong>Raw Images:</strong> 4 high-quality facial images stored as BLOB data for visual verification and reference</li>
-                                    <li><strong>Facial Embeddings:</strong> AI-generated numerical representations for fast matching</li>
-                                    <li><strong>Database Security:</strong> Protected with application-level access controls and Flask session management</li>
-                                    <li><strong>User Information:</strong> Linked with personal details (name, NIC, email, program) in a secure SQLite database</li>
-                                    <li><strong>Admin Controls:</strong> Only authorized administrators can access and manage stored data</li>
+                                    <li><strong>Raw Images:</strong> All four captured pose images are stored as BLOB data for visual reference and administrative review.</li>
+                                    <li><strong>Facial Embedding:</strong> A single averaged and L2-normalized 512D FaceNet embedding is stored for real-time matching.</li>
+                                    <li><strong>Access Control:</strong> Data is accessible only to authenticated administrators via the admin dashboard.</li>
+                                    <li><strong>No Third-Party Sharing:</strong> Biometric data is never shared with external parties.</li>
+                                    <li><strong>Local Storage:</strong> All data is stored on-premise within the institution's deployment environment.</li>
                                 </ul>
-                                <p>All data is stored locally on the server with secure authentication protecting database access.</p>
                             </div>
                         </div>
                     </div>
 
                     <div class="faq-item">
                         <div class="faq-question">
-                            What technology stack does RegFace use?
+                            What technology stack powers RegFace?
                             <span class="icon">&#9660;</span>
                         </div>
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    RegFace is built with modern, reliable technologies optimized for educational institutions:
+                                    RegFace is built on a Python-based stack optimized for on-premise deployment:
                                 </p>
                                 <ul>
-                                    <li><strong>Backend Framework:</strong> Flask 3.1.2 (Python web framework) for lightweight and efficient web application</li>
-                                    <li><strong>Face Processing:</strong> MTCNN-based detection, eye alignment, and FaceNet embeddings for deep-learning recognition</li>
-                                    <li><strong>Database:</strong> SQLite3 for reliable local data storage with automatic table initialization</li>
-                                    <li><strong>Authentication:</strong> Google OAuth 2.0 integration with Flask-Mail for password recovery</li>
-                                    <li><strong>Frontend:</strong> Bootstrap 5.3.3, modern HTML5/CSS3, and JavaScript for responsive interface</li>
-                                    <li><strong>Deployment:</strong> Can run on any Windows system with Python 3.7+ via simple batch scripts</li>
+                                    <li><strong>Web Framework:</strong> Flask (Python) — lightweight, session-managed web application.</li>
+                                    <li><strong>Face Detection:</strong> MTCNN (facenet-pytorch) — detects face region and 5 facial landmarks.</li>
+                                    <li><strong>Feature Extraction:</strong> FaceNet InceptionResnetV1 (facenet-pytorch) — 512D embedding generation.</li>
+                                    <li><strong>Matching:</strong> Cosine similarity computed on L2-normalized embedding vectors.</li>
+                                    <li><strong>Database:</strong> SQLite3 with automatic table initialization.</li>
+                                    <li><strong>Authentication:</strong> Email/password + Google OAuth 2.0, Flask session management.</li>
+                                    <li><strong>Frontend:</strong> Bootstrap 5.3.3, HTML5/CSS3, JavaScript with WebRTC camera API.</li>
                                 </ul>
-                                <p>The system is designed for easy setup with automated installation scripts (setup.bat) that handle all dependencies.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-question">
-                            How secure is the user authentication system?
-                            <span class="icon">&#9660;</span>
-                        </div>
-                        <div class="faq-answer">
-                            <div class="faq-answer-content">
-                                <p>
-                                    RegFace implements multiple security layers to protect user accounts and sensitive data:
-                                </p>
-                                <ul>
-                                    <li><strong>Dual Authentication:</strong> Support for both email/password and Google OAuth 2.0 login methods</li>
-                                    <li><strong>Session Management:</strong> Flask secure sessions with secret keys to prevent unauthorized access</li>
-                                    <li><strong>Password Recovery:</strong> Email-based reset system with time-limited 6-digit codes (15-minute expiry)</li>
-                                    <li><strong>Admin Portal:</strong> Separate admin authentication system isolated from user accounts</li>
-                                    <li><strong>Database Protection:</strong> SQLite with connection timeouts and thread-safe operations</li>
-                                    <li><strong>Google Integration:</strong> OAuth 2.0 token verification using official Google Auth libraries</li>
-                                </ul>
-                                <p>The system uses Flask-Mail with Gmail SMTP (TLS encryption) for secure password reset communications.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="faq-item">
-                        <div class="faq-question">
-                            What data is stored in the RegFace database?
-                            <span class="icon">&#9660;</span>
-                        </div>
-                        <div class="faq-answer">
-                            <div class="faq-answer-content">
-                                <p>
-                                    RegFace maintains four main database tables for comprehensive system functionality:
-                                </p>
-                                <ul>
-                                    <li><strong>Users Table:</strong> Candidate registration data including name, NIC, email, program, contact, and 4 facial images (BLOB)</li>
-                                    <li><strong>Accounts Table:</strong> Login credentials with email, phone, password/Google ID, and authentication method</li>
-                                    <li><strong>User Profiles:</strong> Extended profile information including full name, DOB, gender, address, bio, and profile picture</li>
-                                    <li><strong>Password Reset Tokens:</strong> Temporary 6-digit codes with timestamps for secure password recovery</li>
-                                    <li><strong>Feedback Table:</strong> User feedback with ratings, suggestions, role, and submission timestamps</li>
-                                </ul>
-                                <p>All tables are automatically created on first run with proper indexing and foreign key relationships for data integrity.</p>
                             </div>
                         </div>
                     </div>
@@ -1656,18 +1888,38 @@
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    RegFace uses a thesis-aligned deep-learning verification workflow:
+                                    The full technical verification workflow:
                                 </p>
                                 <ul>
-                                    <li><strong>Image Capture:</strong> Live webcam/camera feed captured via web browser interface</li>
-                                    <li><strong>Face Detection:</strong> MTCNN detects exactly one face and provides eye landmarks for alignment</li>
-                                    <li><strong>Embedding Storage:</strong> Multiple enrollment captures are converted into one averaged FaceNet template per candidate</li>
-                                    <li><strong>Verification Mode:</strong> Real-time cosine matching compares live embeddings against stored templates</li>
-                                    <li><strong>Stability Logic:</strong> Multi-frame voting is used so identity is confirmed only after stable agreement</li>
-                                    <li><strong>Result Display:</strong> Dashboard shows Verified, Unknown, or Ambiguous status with confidence details</li>
-                                    <li><strong>Processing Time:</strong> Stable verification is designed to complete within a few seconds under normal conditions</li>
+                                    <li><strong>Frame Capture:</strong> Browser sends base64-encoded camera frames to the <code>/api/face_authenticate</code> endpoint.</li>
+                                    <li><strong>MTCNN Detection:</strong> Detects exactly one face; frames with no face or multiple faces are rejected.</li>
+                                    <li><strong>Alignment:</strong> Eye-based geometric correction applied; face cropped and resized to 160&times;160 px.</li>
+                                    <li><strong>FaceNet Embedding:</strong> InceptionResnetV1 extracts a 512D vector; L2-normalized.</li>
+                                    <li><strong>Cosine Matching:</strong> Compared against all stored enrollment templates; top-1 and top-2 scores identified.</li>
+                                    <li><strong>Decision per frame:</strong> Verified if score &ge; 0.65 and margin &ge; 0.10; Ambiguous if score &ge; 0.65 but margin &lt; 0.10; Unknown if score &lt; 0.65.</li>
+                                    <li><strong>Temporal Buffer:</strong> 5-frame sliding window; stable result emitted when 4 of 5 frames agree.</li>
+                                    <li><strong>Audit Logging:</strong> All attempts stored in <code>auth_logs</code> table with full details.</li>
                                 </ul>
-                                <p>The system is optimized for examination center environments with high-resolution (HD 1280x720 minimum) image requirements.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="faq-item">
+                        <div class="faq-question">
+                            Does the system perform automated liveness detection?
+                            <span class="icon">&#9660;</span>
+                        </div>
+                        <div class="faq-answer">
+                            <div class="faq-answer-content">
+                                <p>
+                                    <strong>No.</strong> RegFace does not include automated liveness detection in its current implementation. Liveness (confirming that the subject is a real, physically present person and not a photograph or video) is handled through <strong>human supervision</strong>:
+                                </p>
+                                <ul>
+                                    <li>An authorized supervisor is present at the verification station to visually confirm the subject's physical presence.</li>
+                                    <li>Users are instructed not to use photographs, screen captures, or printed images — doing so is a violation of system usage terms.</li>
+                                    <li>The supervisor has the authority to override or escalate any decision made by the AI model.</li>
+                                    <li>Final access decisions are always subject to human review and are not made by the system autonomously.</li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -1680,17 +1932,17 @@
                         <div class="faq-answer">
                             <div class="faq-answer-content">
                                 <p>
-                                    The admin dashboard provides comprehensive management capabilities:
+                                    The admin portal provides comprehensive system management tools:
                                 </p>
                                 <ul>
-                                    <li><strong>User Management:</strong> View all registered candidates with full profile details and facial images</li>
-                                    <li><strong>Analytics:</strong> Track total registrations, active accounts, and profile completion statistics</li>
-                                    <li><strong>Database Management:</strong> Monitor database size, table statistics, and perform maintenance operations</li>
-                                    <li><strong>Feedback System:</strong> Review user feedback with speed/clarity ratings and suggestions</li>
-                                    <li><strong>Security Monitoring:</strong> Track login attempts, active sessions, and suspicious activities</li>
-                                    <li><strong>User Profiles:</strong> Detailed view of individual user data, enrollment status, and verification history</li>
+                                    <li><strong>User Management:</strong> View all registered candidates with full profiles, enrollment status, and facial images.</li>
+                                    <li><strong>Face Verification Console:</strong> Real-time camera-based verification interface used at entry points.</li>
+                                    <li><strong>Authentication Logs:</strong> Full audit log of all verification attempts with confidence scores, images, and timestamps.</li>
+                                    <li><strong>Analytics Dashboard:</strong> Registration statistics, verification trends, and system usage metrics.</li>
+                                    <li><strong>Security Monitoring:</strong> Login attempts, session tracking, and administrative activity logs.</li>
+                                    <li><strong>User Communication:</strong> Send targeted email messages to registered users.</li>
+                                    <li><strong>Feedback Review:</strong> View user-submitted feedback with ratings and suggestions.</li>
                                 </ul>
-                                <p>Admin access is protected with separate login credentials (admin@regface.com) and isolated session management.</p>
                             </div>
                         </div>
                     </div>
@@ -1703,13 +1955,14 @@
     <section class="cta-section">
         <div class="container">
             <div class="cta-content">
-                <h2 class="cta-title">Ready to Transform Your Security?</h2>
+                <h2 class="cta-title">Ready to Get Started?</h2>
+                <p class="cta-text">Register your face today and experience secure, AI-assisted identity verification at Sukkur IBA University.</p>
                 <div class="cta-buttons">
                     <a href="/login" class="btn-primary-custom">
-                        <i class="fas fa-user-plus me-2"></i>Start Free Trial
+                        <i class="fas fa-user-plus me-2"></i>Register Now
                     </a>
                     <a href="/contact" class="btn-secondary-custom">
-                        <i class="fas fa-calendar me-2"></i>Schedule Demo
+                        <i class="fas fa-envelope me-2"></i>Contact Support
                     </a>
                 </div>
             </div>
@@ -1725,7 +1978,7 @@
                 <i class="fas fa-robot"></i>RegFace
             </a>
             <div class="footer-about">
-                <p>RegFace is an AI-powered facial recognition system designed to revolutionize security and efficiency in examination centers and secure facilities.</p>
+                <p>RegFace is an AI-assisted facial recognition system designed for secure, supervised identity verification in examination centers and academic facilities.</p>
             </div>
             </div>
             <div class="col-lg-2">
@@ -1761,7 +2014,7 @@
                 </li>
                 <li>
                     <i class="fas fa-envelope"></i>
-                    <span>info@regface.com</span>
+                    <span>regface4@gmail.com</span>
                 </li>
                 <li>
                     <i class="fas fa-phone"></i>
@@ -1772,7 +2025,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari & Sahil Kumar </p>
+            <p>&copy; 2025 RegFace. All rights reserved. Developed by Muhammad Huzaifa, Sanjina Kumari &amp; Sahil Kumar</p>
         </div>
         </div>
     </footer>
@@ -1792,15 +2045,15 @@
         // Process step navigation
         const processSteps = document.querySelectorAll('.step');
         const detailContents = document.querySelectorAll('.detail-content');
-        
+
         processSteps.forEach(step => {
             step.addEventListener('click', function() {
                 const stepId = this.getAttribute('data-step');
-                
+
                 // Update active step
                 processSteps.forEach(s => s.classList.remove('active'));
                 this.classList.add('active');
-                
+
                 // Show corresponding detail
                 detailContents.forEach(content => content.classList.remove('active'));
                 document.getElementById(`step${stepId}-detail`).classList.add('active');
@@ -1815,7 +2068,7 @@
                 const question = item.querySelector('.faq-question');
                 question.addEventListener('click', () => {
                     const wasActive = item.classList.contains('active');
-                    
+
                     // Close all other active items
                     faqItems.forEach(i => i.classList.remove('active'));
 
@@ -1830,7 +2083,7 @@
             faqItems.forEach((item, index) => {
                 item.style.opacity = '0';
                 item.style.transform = 'translateY(20px)';
-                
+
                 setTimeout(() => {
                     item.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                     item.style.opacity = '1';
@@ -1842,19 +2095,19 @@
             processSteps.forEach((step, index) => {
                 step.style.opacity = '0';
                 step.style.transform = 'translateY(20px)';
-                
+
                 setTimeout(() => {
                     step.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                     step.style.opacity = '1';
                     step.style.transform = 'translateY(0)';
                 }, index * 200);
             });
-            
+
             // Add animation to detail contents
             detailContents.forEach(content => {
                 content.style.opacity = '0';
                 content.style.transform = 'translateY(20px)';
-                
+
                 setTimeout(() => {
                     content.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
                     content.style.opacity = '1';
@@ -1865,12 +2118,12 @@
 
         // Animation on scroll for process details
         function animateOnScroll() {
-            const elements = document.querySelectorAll('.detail-content, .category-section');
-            
+            const elements = document.querySelectorAll('.detail-content, .category-section, .guideline-card');
+
             elements.forEach(element => {
                 const elementTop = element.getBoundingClientRect().top;
                 const elementVisible = 150;
-                
+
                 if (elementTop < window.innerHeight - elementVisible) {
                     element.style.opacity = '1';
                     element.style.transform = 'translateY(0)';
@@ -1886,7 +2139,7 @@
                 element.style.transform = 'translateY(30px)';
                 element.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
             });
-            
+
             window.addEventListener('scroll', animateOnScroll);
             animateOnScroll(); // Initial check
         });
@@ -1899,7 +2152,7 @@
       const toggler = document.querySelector('.navbar-toggler');
       const isClickInsideNavbar = navbar.contains(event.target);
       const isClickOnToggler = toggler.contains(event.target);
-      
+
       // If navbar is open and click is outside navbar and not on toggler
       if (navbar.classList.contains('show') && !isClickInsideNavbar && !isClickOnToggler) {
         toggler.click(); // Close the navbar

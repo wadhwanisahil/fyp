@@ -182,6 +182,17 @@ def init_db():
             FOREIGN KEY (detected_email) REFERENCES accounts(email)
         )''')
 
+        # Table for gate verification events (thesis schema)
+        cur.execute('''CREATE TABLE IF NOT EXISTS verification_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_email TEXT,
+            admin_email TEXT,
+            verification_status TEXT NOT NULL,
+            similarity_score REAL,
+            remarks TEXT,
+            verified_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )''')
+
         conn.commit()
 
 # ------------------- Helper Functions -------------------
@@ -1880,6 +1891,56 @@ def face_verification():
     )
 
 
+@app.route('/api/get_candidate_details', methods=['GET'])
+def api_get_candidate_details():
+    """Return full registration data for a verified candidate (admin only)."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Admin authorization required'}), 403
+
+    email = request.args.get('email', '').strip()
+    if not email:
+        return jsonify({'error': 'Email required'}), 400
+
+    with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn:
+        conn.row_factory = sqlite3.Row
+        cur = conn.cursor()
+        user = cur.execute(
+            """SELECT id, name, lastname, nic, email, program, contact,
+                      last_verified_at, embedding_created_at, image1
+               FROM users WHERE email = ?""",
+            (email,)
+        ).fetchone()
+
+        if not user:
+            return jsonify({'found': False, 'error': 'Candidate not found'}), 404
+
+        profile = cur.execute(
+            "SELECT profile_picture FROM user_profiles WHERE user_email = ?",
+            (email,)
+        ).fetchone()
+
+        profile_image = None
+        if profile and profile['profile_picture']:
+            profile_image = base64.b64encode(profile['profile_picture']).decode('utf-8')
+        elif user['image1']:
+            profile_image = base64.b64encode(user['image1']).decode('utf-8')
+
+        return jsonify({
+            'found': True,
+            'id': user['id'],
+            'name': user['name'] or '',
+            'lastname': user['lastname'] or '',
+            'full_name': f"{user['name'] or ''} {user['lastname'] or ''}".strip(),
+            'nic': user['nic'] or 'N/A',
+            'email': user['email'],
+            'program': user['program'] or 'N/A',
+            'contact': user['contact'] or 'N/A',
+            'registration_date': user['embedding_created_at'] or 'N/A',
+            'last_verified_at': user['last_verified_at'] or 'Never',
+            'profile_image': profile_image,
+        })
+
+
 @app.route('/api/face_authenticate', methods=['POST'])
 def api_face_authenticate():
     """Authenticate a captured face against enrolled users with stable multi-frame verification."""
@@ -2104,6 +2165,16 @@ def api_face_authenticate():
                     (datetime.now().strftime('%Y-%m-%d %H:%M:%S'), summary['email'])
                 )
                 conn.commit()
+
+            with sqlite3.connect(DB_NAME, timeout=10, check_same_thread=False) as conn2:
+                conn2.cursor().execute(
+                    """INSERT INTO verification_logs
+                       (user_email, admin_email, verification_status, similarity_score, remarks)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (summary['email'], admin_email, 'Verified',
+                     round(float(summary['confidence']), 4), 'Access Granted')
+                )
+                conn2.commit()
 
             log_auth_attempt(
                 admin_email,

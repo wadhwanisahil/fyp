@@ -25,11 +25,12 @@
         }
 
         body {
-            background: #f8f9fa;
+            background: #f0f4f8;
             color: #333;
             overflow-x: hidden;
         }
 
+        /* ---- Sidebar ---- */
         .sidebar {
             position: fixed;
             top: 0;
@@ -39,11 +40,12 @@
             background: var(--primary);
             color: white;
             z-index: 1000;
+            overflow-y: auto;
         }
 
         .sidebar-header {
             padding: 25px 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            border-bottom: 1px solid rgba(255,255,255,0.12);
             text-align: center;
         }
 
@@ -52,21 +54,17 @@
             height: 80px;
             border-radius: 50%;
             object-fit: cover;
-            border: 3px solid rgba(255, 255, 255, 0.2);
+            border: 3px solid rgba(255,255,255,0.2);
             margin-bottom: 10px;
         }
 
-        .sidebar-username {
-            font-weight: 600;
-        }
+        .sidebar-username { font-weight: 600; }
 
-        .sidebar-menu {
-            padding: 16px 0;
-        }
+        .sidebar-menu { padding: 16px 0; }
 
         .sidebar-item {
             padding: 12px 20px;
-            color: rgba(255, 255, 255, 0.85);
+            color: rgba(255,255,255,0.85);
             text-decoration: none;
             display: flex;
             align-items: center;
@@ -74,18 +72,16 @@
             transition: 0.25s ease;
         }
 
-        .sidebar-item i {
-            width: 24px;
-            margin-right: 10px;
-        }
+        .sidebar-item i { width: 24px; margin-right: 10px; }
 
         .sidebar-item:hover,
         .sidebar-item.active {
             color: white;
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255,255,255,0.1);
             border-left-color: var(--secondary);
         }
 
+        /* ---- Main content ---- */
         .main-content {
             margin-left: var(--sidebar-width);
             min-height: 100vh;
@@ -95,32 +91,67 @@
         .card-block {
             background: white;
             border-radius: 14px;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
             padding: 24px;
             margin-bottom: 20px;
         }
 
         .page-title {
-            font-size: 1.7rem;
+            font-size: 1.6rem;
             font-weight: 600;
             color: var(--primary);
-            margin-bottom: 6px;
+            margin-bottom: 4px;
         }
 
-        .subtitle {
-            color: #667085;
-            margin-bottom: 0;
+        .subtitle { color: #667085; }
+
+        .status-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+            font-size: 0.88rem;
         }
 
+        .status-chip {
+            background: #eef2ff;
+            border-radius: 999px;
+            padding: 6px 14px;
+            color: #475467;
+        }
+
+        /* ---- Split-screen panel ---- */
+        .split-panel {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .camera-col {
+            flex: 0 0 60%;
+            max-width: 60%;
+        }
+
+        .details-col {
+            flex: 0 0 calc(40% - 20px);
+            max-width: calc(40% - 20px);
+            position: sticky;
+            top: 24px;
+        }
+
+        /* ---- Camera area ---- */
         .video-wrap {
             width: 100%;
-            max-width: 720px;
-            margin: 0 auto;
             border-radius: 14px;
             overflow: hidden;
-            background: #000;
+            background: #111;
             border: 3px solid #d9e2ec;
+            position: relative;
         }
+
+        .video-wrap.active-border { border-color: var(--secondary); }
+        .video-wrap.verified-border { border-color: var(--success); box-shadow: 0 0 0 3px rgba(39,174,96,0.25); }
+        .video-wrap.denied-border  { border-color: var(--danger);  box-shadow: 0 0 0 3px rgba(231,76,60,0.25);  }
 
         #video {
             display: block;
@@ -128,100 +159,180 @@
             height: auto;
         }
 
-        #resultBox {
-            border-radius: 12px;
-            padding: 16px;
-            font-weight: 500;
-            margin-top: 16px;
-            background: #eef2f7;
-            color: #334155;
-        }
-
-        #resultBox.success {
-            background: #dff5e8;
-            color: #146c43;
-            border: 1px solid #b3ebcc;
-        }
-
-        #resultBox.fail {
-            background: #fde8ea;
-            color: #9f1239;
-            border: 1px solid #facdd3;
-        }
-
-        #resultBox.warn {
-            background: #fff4df;
-            color: #8a5a00;
-            border: 1px solid #ffe0aa;
-        }
-
-        .status-row {
+        /* ---- Controls ---- */
+        .controls-row {
             display: flex;
             gap: 12px;
+            align-items: flex-end;
             flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+
+        .controls-row .ctrl-group { flex: 1; min-width: 140px; }
+
+        .controls-row .btn-group-ctrl {
+            display: flex;
+            gap: 8px;
+            flex: 0 0 auto;
+        }
+
+        /* ---- Live status bar ---- */
+        #statusBar {
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
             margin-top: 14px;
-            color: #475467;
-            font-size: 0.95rem;
+            background: #eef2f7;
+            color: #334155;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
-        .status-chip {
+        #statusBar.sb-success { background: #dff5e8; color: #146c43; border: 1px solid #b3ebcc; }
+        #statusBar.sb-fail    { background: #fde8ea; color: #9f1239; border: 1px solid #facdd3; }
+        #statusBar.sb-warn    { background: #fff4df; color: #8a5a00; border: 1px solid #ffe0aa; }
+
+        /* ---- Candidate detail panel ---- */
+        .cand-panel {
+            background: white;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.07);
+            overflow: hidden;
+        }
+
+        /* panel header colour band */
+        .cand-panel-header {
+            padding: 20px 20px 16px;
+            background: linear-gradient(135deg, #2c3e50 0%, #3d5166 100%);
+            color: white;
+            text-align: center;
+        }
+
+        .cand-panel-header.verified { background: linear-gradient(135deg, #1a7a45 0%, #27ae60 100%); }
+        .cand-panel-header.denied   { background: linear-gradient(135deg, #a93226 0%, #e74c3c 100%); }
+
+        .cand-avatar {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid rgba(255,255,255,0.4);
+            margin-bottom: 10px;
+        }
+
+        .cand-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .cand-email-tag {
+            font-size: 0.8rem;
+            opacity: 0.85;
+        }
+
+        /* access banner */
+        .access-banner {
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .access-banner.granted { background: #dff5e8; color: #146c43; }
+        .access-banner.denied  { background: #fde8ea; color: #9f1239; }
+
+        /* field grid */
+        .cand-fields {
+            padding: 16px 20px;
+        }
+
+        .cand-field {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .cand-field:last-child { border-bottom: none; }
+
+        .cand-field-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
             background: #eef2ff;
-            border-radius: 999px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .cand-field-label {
+            font-size: 0.73rem;
+            color: #94a3b8;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 2px;
+        }
+
+        .cand-field-value {
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: #1e293b;
+            word-break: break-word;
+        }
+
+        /* empty / waiting state */
+        .empty-state {
+            padding: 40px 20px;
+            text-align: center;
+            color: #94a3b8;
+        }
+
+        .empty-state i { font-size: 3rem; margin-bottom: 14px; opacity: 0.4; }
+        .empty-state p { font-size: 0.9rem; margin: 0; }
+
+        /* multi-face warning strip */
+        #multiFaceWarning {
+            display: none;
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            border-radius: 8px;
             padding: 8px 14px;
+            font-size: 0.85rem;
+            color: #664d03;
+            margin-top: 12px;
+            align-items: center;
+            gap: 8px;
         }
 
-        @media (max-width: 992px) {
-            .sidebar {
-                width: 76px;
-            }
+        #multiFaceWarning.show { display: flex; }
 
-            .sidebar-username,
-            .sidebar-item span {
-                display: none;
-            }
-
-            .sidebar-item {
-                justify-content: center;
-            }
-
-            .sidebar-item i {
-                margin-right: 0;
-            }
-
-            .main-content {
-                margin-left: 76px;
-            }
+        /* frame counter chips */
+        .frame-chips {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 0.82rem;
         }
 
-        @media (max-width: 768px) {
-            .sidebar {
-                position: fixed;
-                left: -76px;
-                width: 76px;
-                transition: left 0.3s ease;
-            }
-
-            .sidebar.mobile-open {
-                left: 0;
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 16px;
-                padding-top: 65px;
-            }
-
-            .card-block {
-                padding: 16px;
-            }
-
-            .status-row {
-                flex-direction: column;
-                gap: 8px;
-            }
+        .frame-chip {
+            background: #f1f5f9;
+            border-radius: 999px;
+            padding: 4px 12px;
+            color: #475467;
         }
 
-        /* Mobile sidebar toggle */
+        /* ---- Mobile sidebar ---- */
         .mobile-menu-toggle {
             display: none;
             position: fixed;
@@ -237,13 +348,6 @@
             box-shadow: 0 3px 8px rgba(0,0,0,0.15);
         }
 
-        @media (max-width: 768px) {
-            .mobile-menu-toggle {
-                display: block;
-            }
-        }
-
-        /* Sidebar overlay on mobile */
         .sidebar-overlay {
             display: none;
             position: fixed;
@@ -252,13 +356,47 @@
             z-index: 999;
         }
 
-        .sidebar-overlay.active {
-            display: block;
+        .sidebar-overlay.active { display: block; }
+
+        /* ---- Responsive breakpoints ---- */
+        @media (max-width: 1100px) {
+            .split-panel { flex-direction: column; }
+            .camera-col,
+            .details-col {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+            .details-col { position: static; }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar { width: 76px; }
+            .sidebar-username,
+            .sidebar-item span { display: none; }
+            .sidebar-item { justify-content: center; }
+            .sidebar-item i { margin-right: 0; }
+            .main-content { margin-left: 76px; }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: -76px;
+                width: 76px;
+                transition: left 0.3s ease;
+            }
+            .sidebar.mobile-open { left: 0; }
+            .main-content { margin-left: 0; padding: 16px; padding-top: 65px; }
+            .card-block { padding: 16px; }
+            .mobile-menu-toggle { display: block; }
+            .controls-row { flex-direction: column; }
+            .controls-row .btn-group-ctrl { width: 100%; }
+            .controls-row .btn-group-ctrl .btn { flex: 1; }
         }
     </style>
 </head>
 <body>
-    <!-- Mobile sidebar toggle -->
+
     <button class="mobile-menu-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation">
         <i class="fas fa-bars"></i>
     </button>
@@ -266,169 +404,416 @@
 
     <div class="sidebar" id="sidebar">
         <div class="sidebar-header">
-            <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true" alt="Profile" class="sidebar-profile-pic">
+            <img src="https://ui-avatars.com/api/?name=Admin&size=80&background=e74c3c&color=fff&bold=true"
+                 alt="Profile" class="sidebar-profile-pic">
             <div class="sidebar-username">Administrator</div>
         </div>
         <div class="sidebar-menu">
-            <a href="/admin_dashboard" class="sidebar-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
-            <a href="/admin_users" class="sidebar-item"><i class="fas fa-users"></i><span>User Management</span></a>
-            <a href="/admin_analytics" class="sidebar-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
-<a href="/view_feedback" class="sidebar-item"><i class="fas fa-comments"></i><span>Feedback</span></a>
-            <a href="/admin_security" class="sidebar-item"><i class="fas fa-shield-alt"></i><span>Security</span></a>
-            <a href="/admin_face_logs" class="sidebar-item"><i class="fas fa-camera"></i><span>Face Logs</span></a>
+            <a href="/admin_dashboard"       class="sidebar-item"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a>
+            <a href="/admin_users"           class="sidebar-item"><i class="fas fa-users"></i><span>User Management</span></a>
+            <a href="/admin_analytics"       class="sidebar-item"><i class="fas fa-chart-bar"></i><span>Analytics</span></a>
+            <a href="/view_feedback"         class="sidebar-item"><i class="fas fa-comments"></i><span>Feedback</span></a>
+            <a href="/admin_security"        class="sidebar-item"><i class="fas fa-shield-alt"></i><span>Security</span></a>
+            <a href="/admin_face_logs"       class="sidebar-item"><i class="fas fa-camera"></i><span>Face Logs</span></a>
             <a href="/admin_face_verification" class="sidebar-item active"><i class="fas fa-face-smile"></i><span>Face Verification</span></a>
-            <a href="/admin_logout" class="sidebar-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
+            <a href="/admin_logout"          class="sidebar-item"><i class="fas fa-sign-out-alt"></i><span>Logout</span></a>
         </div>
     </div>
 
     <div class="main-content">
+
+        <!-- Page header -->
         <div class="card-block">
-            <h1 class="page-title">Admin Face Verification</h1>
-            <p class="subtitle">
-                Verify candidates at the gate in real time. Face verification is restricted to admin accounts.
-            </p>
+            <h1 class="page-title"><i class="fas fa-user-shield me-2" style="color:var(--secondary)"></i>Admin Face Verification</h1>
+            <p class="subtitle">Verify candidates at the gate in real time. Camera feed on the left, candidate details on the right.</p>
             <div class="status-row">
-                <div class="status-chip"><strong>Admin:</strong> {{ admin_email }}</div>
-                <div class="status-chip"><strong>Model:</strong> {{ model_type }}</div>
-                <div class="status-chip"><strong>Margin:</strong> {{ "%.2f"|format(margin_threshold) }}</div>
-                <div class="status-chip"><strong>Stability:</strong> {{ stability_required }}/{{ stability_window }} frames</div>
+                <div class="status-chip"><i class="fas fa-user-tie me-1"></i><strong>Admin:</strong> {{ admin_email }}</div>
+                <div class="status-chip"><i class="fas fa-microchip me-1"></i><strong>Model:</strong> {{ model_type }}</div>
+                <div class="status-chip"><i class="fas fa-sliders me-1"></i><strong>Margin:</strong> {{ "%.2f"|format(margin_threshold) }}</div>
+                <div class="status-chip"><i class="fas fa-layer-group me-1"></i><strong>Stability:</strong> {{ stability_required }}/{{ stability_window }} frames</div>
             </div>
         </div>
 
-        <div class="card-block">
-            <div class="row g-3">
-                <div class="col-lg-4">
-                    <label for="cameraSelect" class="form-label">Camera</label>
-                    <select id="cameraSelect" class="form-select"></select>
+        <!-- Controls -->
+        <div class="card-block" style="padding-bottom: 18px;">
+            <div class="controls-row">
+                <div class="ctrl-group">
+                    <label for="cameraSelect" class="form-label fw-500" style="font-size:.85rem">
+                        <i class="fas fa-video me-1 text-secondary"></i>Camera
+                    </label>
+                    <select id="cameraSelect" class="form-select form-select-sm"></select>
                 </div>
-                <div class="col-lg-4">
-                    <label for="threshold" class="form-label">Threshold: <span id="thresholdLabel">{{ threshold }}</span></label>
-                    <input type="range" id="threshold" class="form-range" min="0.4" max="0.95" step="0.01" value="{{ threshold }}">
+                <div class="ctrl-group">
+                    <label for="threshold" class="form-label fw-500" style="font-size:.85rem">
+                        <i class="fas fa-sliders me-1 text-secondary"></i>Threshold:
+                        <span id="thresholdLabel">{{ threshold }}</span>
+                    </label>
+                    <input type="range" id="threshold" class="form-range"
+                           min="0.4" max="0.95" step="0.01" value="{{ threshold }}">
                 </div>
-                <div class="col-lg-4 d-flex align-items-end gap-2">
-                    <button type="button" id="startBtn" class="btn btn-success w-100">
-                        <i class="fas fa-play me-2"></i>Start
-                    </button>
-                    <button type="button" id="stopBtn" class="btn btn-outline-danger w-100" disabled>
-                        <i class="fas fa-stop me-2"></i>Stop
-                    </button>
+                <div class="ctrl-group" style="flex: 0 0 auto;">
+                    <label class="form-label" style="font-size:.85rem; visibility:hidden">–</label>
+                    <div class="btn-group-ctrl d-flex gap-2">
+                        <button type="button" id="startBtn" class="btn btn-success">
+                            <i class="fas fa-play me-1"></i>Start
+                        </button>
+                        <button type="button" id="stopBtn" class="btn btn-outline-danger" disabled>
+                            <i class="fas fa-stop me-1"></i>Stop
+                        </button>
+                    </div>
                 </div>
-            </div>
-
-            <div class="video-wrap mt-4">
-                <video id="video" autoplay playsinline muted></video>
-                <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
-            </div>
-
-            <div id="resultBox">Camera initializing...</div>
-            <div class="status-row">
-                <div class="status-chip"><strong>Frames:</strong> <span id="framesCount">0</span></div>
-                <div class="status-chip"><strong>Status:</strong> <span id="liveStatus">Idle</span></div>
             </div>
         </div>
-    </div>
+
+        <!-- Split screen -->
+        <div class="split-panel">
+
+            <!-- LEFT: camera feed -->
+            <div class="camera-col">
+                <div class="card-block" style="padding: 18px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <span class="fw-600" style="font-size:.95rem; color:var(--primary)">
+                            <i class="fas fa-camera me-2 text-secondary"></i>Live Camera Feed
+                        </span>
+                        <span id="recordingDot" style="display:none">
+                            <span style="display:inline-block;width:9px;height:9px;border-radius:50%;
+                                         background:#e74c3c;animation:blink 1s infinite;margin-right:6px;"></span>
+                            <span style="font-size:.8rem;color:#e74c3c;font-weight:500">LIVE</span>
+                        </span>
+                    </div>
+
+                    <div class="video-wrap" id="videoWrap">
+                        <video id="video" autoplay playsinline muted></video>
+                        <canvas id="canvas" width="640" height="480" style="display:none;"></canvas>
+                    </div>
+
+                    <!-- Multi-face warning -->
+                    <div id="multiFaceWarning">
+                        <i class="fas fa-triangle-exclamation"></i>
+                        <span>Multiple faces detected — please ensure only one candidate is in frame.</span>
+                    </div>
+
+                    <!-- Live status bar -->
+                    <div id="statusBar">
+                        <i class="fas fa-circle-info"></i>
+                        <span id="statusText">Camera initializing…</span>
+                    </div>
+
+                    <!-- Frame counters -->
+                    <div class="frame-chips">
+                        <div class="frame-chip"><i class="fas fa-film me-1"></i>Frames: <span id="framesCount">0</span></div>
+                        <div class="frame-chip"><i class="fas fa-signal me-1"></i>Status: <span id="liveStatus">Idle</span></div>
+                        <div class="frame-chip"><i class="fas fa-percent me-1"></i>Confidence: <span id="liveConf">—</span></div>
+                        <div class="frame-chip"><i class="fas fa-check-double me-1"></i>Votes: <span id="liveVotes">0</span>/<span id="liveReq">{{ stability_required }}</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: candidate details panel -->
+            <div class="details-col">
+                <div class="cand-panel" id="candPanel">
+
+                    <!-- Default (waiting) header -->
+                    <div class="cand-panel-header" id="candHeader">
+                        <i class="fas fa-user-circle" style="font-size:3.5rem;opacity:.35;"></i>
+                        <div class="cand-name mt-2">Waiting for candidate</div>
+                        <div class="cand-email-tag">No face detected yet</div>
+                    </div>
+
+                    <!-- Access banner (hidden until result) -->
+                    <div class="access-banner granted" id="accessBanner" style="display:none;"></div>
+
+                    <!-- Empty state -->
+                    <div class="empty-state" id="emptyState">
+                        <i class="fas fa-person-walking-dashed-line-arrow-right"></i>
+                        <p>Waiting for face detection…<br>Start the camera and present a candidate.</p>
+                    </div>
+
+                    <!-- Candidate details (hidden until verified) -->
+                    <div class="cand-fields" id="candFields" style="display:none;">
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-id-card"></i></div>
+                            <div>
+                                <div class="cand-field-label">Full Name</div>
+                                <div class="cand-field-value" id="cFieldName">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-envelope"></i></div>
+                            <div>
+                                <div class="cand-field-label">Email</div>
+                                <div class="cand-field-value" id="cFieldEmail">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-fingerprint"></i></div>
+                            <div>
+                                <div class="cand-field-label">CNIC / ID</div>
+                                <div class="cand-field-value" id="cFieldNic">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-phone"></i></div>
+                            <div>
+                                <div class="cand-field-label">Phone</div>
+                                <div class="cand-field-value" id="cFieldPhone">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-graduation-cap"></i></div>
+                            <div>
+                                <div class="cand-field-label">Program</div>
+                                <div class="cand-field-value" id="cFieldProgram">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-calendar-check"></i></div>
+                            <div>
+                                <div class="cand-field-label">Registration Date</div>
+                                <div class="cand-field-value" id="cFieldRegDate">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-clock-rotate-left"></i></div>
+                            <div>
+                                <div class="cand-field-label">Last Verified</div>
+                                <div class="cand-field-value" id="cFieldLastVerified">—</div>
+                            </div>
+                        </div>
+
+                        <div class="cand-field">
+                            <div class="cand-field-icon"><i class="fas fa-wave-square"></i></div>
+                            <div>
+                                <div class="cand-field-label">Similarity Score</div>
+                                <div class="cand-field-value" id="cFieldConfidence">—</div>
+                            </div>
+                        </div>
+
+                    </div><!-- /cand-fields -->
+                </div><!-- /cand-panel -->
+            </div><!-- /details-col -->
+
+        </div><!-- /split-panel -->
+
+    </div><!-- /main-content -->
+
+    <style>
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.2; }
+        }
+    </style>
 
     <script>
-        const video = document.getElementById('video');
-        const canvas = document.getElementById('canvas');
-        const cameraSelect = document.getElementById('cameraSelect');
+        // ---- DOM refs ----
+        const video          = document.getElementById('video');
+        const canvas         = document.getElementById('canvas');
+        const cameraSelect   = document.getElementById('cameraSelect');
         const thresholdInput = document.getElementById('threshold');
         const thresholdLabel = document.getElementById('thresholdLabel');
-        const startBtn = document.getElementById('startBtn');
-        const stopBtn = document.getElementById('stopBtn');
-        const resultBox = document.getElementById('resultBox');
-        const framesCount = document.getElementById('framesCount');
-        const liveStatus = document.getElementById('liveStatus');
+        const startBtn       = document.getElementById('startBtn');
+        const stopBtn        = document.getElementById('stopBtn');
+        const statusBar      = document.getElementById('statusBar');
+        const statusText     = document.getElementById('statusText');
+        const framesCount    = document.getElementById('framesCount');
+        const liveStatus     = document.getElementById('liveStatus');
+        const liveConf       = document.getElementById('liveConf');
+        const liveVotes      = document.getElementById('liveVotes');
+        const liveReq        = document.getElementById('liveReq');
+        const videoWrap      = document.getElementById('videoWrap');
+        const recordingDot   = document.getElementById('recordingDot');
+        const multiFaceWarn  = document.getElementById('multiFaceWarning');
 
-        let stream = null;
-        let running = false;
-        let frameCounter = 0;
-        let resetBuffer = true;
+        // candidate panel refs
+        const candHeader       = document.getElementById('candHeader');
+        const accessBanner     = document.getElementById('accessBanner');
+        const emptyState       = document.getElementById('emptyState');
+        const candFields       = document.getElementById('candFields');
+        const cFieldName       = document.getElementById('cFieldName');
+        const cFieldEmail      = document.getElementById('cFieldEmail');
+        const cFieldNic        = document.getElementById('cFieldNic');
+        const cFieldPhone      = document.getElementById('cFieldPhone');
+        const cFieldProgram    = document.getElementById('cFieldProgram');
+        const cFieldRegDate    = document.getElementById('cFieldRegDate');
+        const cFieldLastVerif  = document.getElementById('cFieldLastVerified');
+        const cFieldConfidence = document.getElementById('cFieldConfidence');
 
-        thresholdInput.addEventListener('input', (event) => {
-            thresholdLabel.textContent = Number(event.target.value).toFixed(2);
+        // ---- State ----
+        let stream          = null;
+        let running         = false;
+        let frameCounter    = 0;
+        let resetBuffer     = true;
+        let lastVerifEmail  = null;  // email currently shown in panel
+
+        // ---- Threshold slider ----
+        thresholdInput.addEventListener('input', e => {
+            thresholdLabel.textContent = Number(e.target.value).toFixed(2);
         });
 
-        function setResultState(kind, html) {
-            resultBox.classList.remove('success', 'fail', 'warn');
-            if (kind) {
-                resultBox.classList.add(kind);
-            }
-            resultBox.innerHTML = html;
-        }
-
+        // ---- Camera helpers ----
         async function startCamera(deviceId) {
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-            }
-
+            if (stream) stream.getTracks().forEach(t => t.stop());
             const constraints = {
                 video: {
-                    width: { ideal: 640 },
-                    height: { ideal: 480 },
+                    width: { ideal: 640 }, height: { ideal: 480 },
                     deviceId: deviceId ? { exact: deviceId } : undefined
                 }
             };
-
             stream = await navigator.mediaDevices.getUserMedia(constraints);
             video.srcObject = stream;
         }
 
         async function loadCameras() {
             try {
-                const tempStream = await navigator.mediaDevices.getUserMedia({ video: true });
-                tempStream.getTracks().forEach(track => track.stop());
-
+                const tmp = await navigator.mediaDevices.getUserMedia({ video: true });
+                tmp.getTracks().forEach(t => t.stop());
                 const devices = await navigator.mediaDevices.enumerateDevices();
-                const cameras = devices.filter(device => device.kind === 'videoinput');
-
+                const cameras = devices.filter(d => d.kind === 'videoinput');
                 cameraSelect.innerHTML = '';
-                cameras.forEach((camera, index) => {
-                    const option = document.createElement('option');
-                    option.value = camera.deviceId;
-                    option.textContent = camera.label || ('Camera ' + (index + 1));
-                    cameraSelect.appendChild(option);
+                cameras.forEach((cam, i) => {
+                    const opt = document.createElement('option');
+                    opt.value = cam.deviceId;
+                    opt.textContent = cam.label || `Camera ${i + 1}`;
+                    cameraSelect.appendChild(opt);
                 });
-
-                if (cameras.length === 0) {
-                    setResultState('fail', 'No camera detected on this device.');
-                    liveStatus.textContent = 'Camera unavailable';
+                if (!cameras.length) {
+                    setStatus('fail', '<i class="fas fa-circle-xmark me-2"></i>No camera detected on this device.');
+                    liveStatus.textContent = 'Unavailable';
                     return;
                 }
-
                 await startCamera(cameras[0].deviceId);
-                setResultState('', 'Camera ready. Click Start to begin verification.');
+                setStatus('', '<i class="fas fa-circle-info me-2"></i>Camera ready. Click <strong>Start</strong> to begin verification.');
                 liveStatus.textContent = 'Ready';
-            } catch (error) {
-                setResultState('fail', 'Camera error: ' + error.message);
-                liveStatus.textContent = 'Camera denied';
+            } catch (err) {
+                setStatus('fail', '<i class="fas fa-circle-xmark me-2"></i>Camera error: ' + err.message);
+                liveStatus.textContent = 'Denied';
             }
         }
 
-        cameraSelect.addEventListener('change', async (event) => {
+        cameraSelect.addEventListener('change', async e => {
             try {
-                await startCamera(event.target.value);
-                setResultState('', 'Camera switched successfully.');
-            } catch (error) {
-                setResultState('fail', 'Could not switch camera: ' + error.message);
+                await startCamera(e.target.value);
+                setStatus('', 'Camera switched successfully.');
+            } catch (err) {
+                setStatus('fail', 'Could not switch camera: ' + err.message);
             }
         });
 
+        // ---- Status bar helper ----
+        function setStatus(kind, html) {
+            statusBar.className = kind ? `sb-${kind}` : '';
+            statusBar.innerHTML = html;
+        }
+
+        // ---- Video wrap border ----
+        function setBorder(cls) {
+            videoWrap.classList.remove('active-border', 'verified-border', 'denied-border');
+            if (cls) videoWrap.classList.add(cls);
+        }
+
+        // ---- Candidate panel helpers ----
+        function showEmptyPanel(msg) {
+            candHeader.className = 'cand-panel-header';
+            candHeader.innerHTML = `
+                <i class="fas fa-user-circle" style="font-size:3.5rem;opacity:.35;"></i>
+                <div class="cand-name mt-2">Waiting for candidate</div>
+                <div class="cand-email-tag">${msg || 'No face detected yet'}</div>`;
+            accessBanner.style.display = 'none';
+            emptyState.style.display   = 'block';
+            candFields.style.display   = 'none';
+            lastVerifEmail = null;
+        }
+
+        function showAccessDenied(reason) {
+            candHeader.className = 'cand-panel-header denied';
+            candHeader.innerHTML = `
+                <i class="fas fa-user-slash" style="font-size:3rem;opacity:.85;"></i>
+                <div class="cand-name mt-2">Unauthorized Person</div>
+                <div class="cand-email-tag">${reason || 'Identity could not be verified'}</div>`;
+            accessBanner.className = 'access-banner denied';
+            accessBanner.textContent = '❌  Access Denied – Unauthorized Person';
+            accessBanner.style.display = 'block';
+            emptyState.style.display   = 'none';
+            candFields.style.display   = 'none';
+            lastVerifEmail = null;
+        }
+
+        async function showVerifiedCandidate(email, confidence) {
+            // avoid redundant fetches
+            if (email === lastVerifEmail) {
+                cFieldConfidence.textContent = Number(confidence).toFixed(4);
+                return;
+            }
+            lastVerifEmail = email;
+
+            try {
+                const res = await fetch(`/api/get_candidate_details?email=${encodeURIComponent(email)}`);
+                const data = await res.json();
+
+                if (!data.found) {
+                    showEmptyPanel('Candidate record not found in database');
+                    return;
+                }
+
+                // Build avatar
+                const avatarSrc = data.profile_image
+                    ? `data:image/jpeg;base64,${data.profile_image}`
+                    : `https://ui-avatars.com/api/?name=${encodeURIComponent(data.full_name)}&size=88&background=27ae60&color=fff&bold=true`;
+
+                candHeader.className = 'cand-panel-header verified';
+                candHeader.innerHTML = `
+                    <img src="${avatarSrc}" alt="Candidate" class="cand-avatar">
+                    <div class="cand-name">${data.full_name || email}</div>
+                    <div class="cand-email-tag">${data.email}</div>`;
+
+                accessBanner.className = 'access-banner granted';
+                accessBanner.textContent = '✅  Access Granted – Candidate Verified. You may proceed.';
+                accessBanner.style.display = 'block';
+
+                cFieldName.textContent       = data.full_name       || '—';
+                cFieldEmail.textContent      = data.email           || '—';
+                cFieldNic.textContent        = data.nic             || '—';
+                cFieldPhone.textContent      = data.contact         || '—';
+                cFieldProgram.textContent    = data.program         || '—';
+                cFieldRegDate.textContent    = data.registration_date || '—';
+                cFieldLastVerif.textContent  = data.last_verified_at || '—';
+                cFieldConfidence.textContent = Number(confidence).toFixed(4);
+
+                emptyState.style.display  = 'none';
+                candFields.style.display  = 'block';
+
+            } catch (err) {
+                showEmptyPanel('Error loading candidate details');
+            }
+        }
+
+        // ---- Start / Stop ----
         startBtn.addEventListener('click', () => {
             if (!video.srcObject) {
-                setResultState('fail', 'Camera stream is not ready.');
+                setStatus('fail', '<i class="fas fa-circle-xmark me-2"></i>Camera stream is not ready.');
                 return;
             }
             running = true;
             resetBuffer = true;
-            startBtn.disabled = true;
+            startBtn.disabled = false;
             stopBtn.disabled = false;
+            startBtn.disabled = true;
             frameCounter = 0;
             framesCount.textContent = '0';
             liveStatus.textContent = 'Stabilizing';
-            setResultState(
-                'warn',
-                'Verification started. Keep exactly one face centered while the system collects stable frames.'
+            recordingDot.style.display = 'inline';
+            setBorder('active-border');
+            showEmptyPanel('Waiting for face detection…');
+            setStatus('warn',
+                '<i class="fas fa-spinner fa-spin me-2"></i>' +
+                'Verification started. Keep exactly one face centred while the system collects stable frames.'
             );
             verifyLoop();
         });
@@ -439,101 +824,109 @@
             startBtn.disabled = false;
             stopBtn.disabled = true;
             liveStatus.textContent = 'Stopped';
-            setResultState('', 'Verification stopped.');
+            recordingDot.style.display = 'none';
+            setBorder('');
+            multiFaceWarn.classList.remove('show');
+            showEmptyPanel('Verification stopped.');
+            setStatus('', '<i class="fas fa-stop-circle me-2"></i>Verification stopped.');
         });
 
+        // ---- Main verify loop ----
         async function verifyLoop() {
-            if (!running) {
-                return;
-            }
+            if (!running) return;
 
             try {
-                const context = canvas.getContext('2d');
-                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
                 const imageData = canvas.toDataURL('image/jpeg', 0.92);
 
-                const formData = new FormData();
-                formData.append('image', imageData);
-                formData.append('threshold', thresholdInput.value);
-                if (resetBuffer) {
-                    formData.append('reset', '1');
-                    resetBuffer = false;
-                }
+                const fd = new FormData();
+                fd.append('image', imageData);
+                fd.append('threshold', thresholdInput.value);
+                if (resetBuffer) { fd.append('reset', '1'); resetBuffer = false; }
 
-                const response = await fetch('/api/face_authenticate', {
-                    method: 'POST',
-                    body: formData
-                });
+                const res = await fetch('/api/face_authenticate', { method: 'POST', body: fd });
 
-                if (response.status === 401 || response.status === 403) {
-                    setResultState('fail', 'Admin session required. Redirecting to admin login...');
+                if (res.status === 401 || res.status === 403) {
+                    setStatus('fail', '<i class="fas fa-lock me-2"></i>Admin session expired. Redirecting…');
                     running = false;
                     startBtn.disabled = false;
                     stopBtn.disabled = true;
                     liveStatus.textContent = 'Unauthorized';
-                    setTimeout(() => {
-                        window.location.href = '/admin_login';
-                    }, 1200);
+                    recordingDot.style.display = 'none';
+                    setTimeout(() => { window.location.href = '/admin_login'; }, 1200);
                     return;
                 }
 
-                const payload = await response.json();
-                frameCounter += 1;
+                const p = await res.json();
+                frameCounter++;
                 framesCount.textContent = frameCounter;
 
-                const confidence = Number(payload.confidence || 0).toFixed(3);
-                const frameConfidence = Number(payload.frame_confidence || 0).toFixed(3);
-                const frameMargin = Number(payload.frame_margin || 0).toFixed(3);
-                const stableVotes = payload.stability ? payload.stability.votes : 0;
-                const requiredVotes = payload.stability ? payload.stability.required : {{ stability_required }};
-                const closestMatch = payload.closest_match
-                    ? `<br>Closest match: ${payload.closest_match.name} (${payload.closest_match.email})`
-                    : '';
+                const confidence     = Number(p.confidence || 0);
+                const frameConf      = Number(p.frame_confidence || 0);
+                const frameMargin    = Number(p.frame_margin || 0);
+                const stableVotes    = p.stability ? p.stability.votes    : 0;
+                const requiredVotes  = p.stability ? p.stability.required : {{ stability_required }};
 
-                if (payload.authenticated && payload.status === 'Verified') {
-                    const userName = payload.identity || (payload.matched_user ? payload.matched_user.name : 'Unknown');
-                    const userEmail = payload.matched_user ? payload.matched_user.email : 'N/A';
-                    setResultState(
-                        'success',
-                        '<i class="fas fa-circle-check me-2"></i>Verified candidate: <strong>' +
-                            userName + '</strong> (' + userEmail + ')' +
-                            '<br>Stable cosine similarity: ' + confidence +
-                            '<br>Stable votes: ' + stableVotes + '/' + requiredVotes
+                liveConf.textContent  = frameConf.toFixed(3);
+                liveVotes.textContent = stableVotes;
+                liveReq.textContent   = requiredVotes;
+
+                // Multi-face detection heuristic: reason text mentions "multiple"
+                const reason = (p.reason || p.error || '').toLowerCase();
+                if (reason.includes('multiple') || reason.includes('multi')) {
+                    multiFaceWarn.classList.add('show');
+                } else {
+                    multiFaceWarn.classList.remove('show');
+                }
+
+                if (p.authenticated && p.status === 'Verified') {
+                    const email    = p.matched_user ? p.matched_user.email : p.identity;
+                    const userName = p.identity || (p.matched_user ? p.matched_user.name : email);
+
+                    setStatus('success',
+                        `<i class="fas fa-circle-check me-2"></i>` +
+                        `<strong>${userName}</strong> verified — similarity ${confidence.toFixed(4)} &nbsp;|&nbsp; ` +
+                        `votes ${stableVotes}/${requiredVotes}`
                     );
                     liveStatus.textContent = 'Verified';
-                } else if (payload.status === 'Pending') {
-                    setResultState(
-                        'warn',
-                        '<i class="fas fa-spinner me-2"></i>' +
-                            (payload.reason || 'Collecting stable frames...') +
-                            closestMatch +
-                            '<br>Frame similarity: ' + frameConfidence +
-                            '<br>Frame margin: ' + frameMargin +
-                            '<br>Stable votes: ' + stableVotes + '/' + requiredVotes
+                    setBorder('verified-border');
+                    await showVerifiedCandidate(email, confidence);
+
+                } else if (p.status === 'Pending') {
+                    setStatus('warn',
+                        `<i class="fas fa-spinner fa-spin me-2"></i>` +
+                        (p.reason || 'Collecting stable frames…') +
+                        ` &nbsp;|&nbsp; frame sim: ${frameConf.toFixed(3)} &nbsp;|&nbsp; votes: ${stableVotes}/${requiredVotes}`
                     );
                     liveStatus.textContent = 'Stabilizing';
-                } else if (payload.status === 'Ambiguous') {
-                    setResultState(
-                        'warn',
-                        '<i class="fas fa-triangle-exclamation me-2"></i>' +
-                            (payload.reason || 'Ambiguous identity detected.') +
-                            closestMatch +
-                            '<br>Similarity: ' + confidence +
-                            '<br>Margin: ' + frameMargin
+                    setBorder('active-border');
+                    if (lastVerifEmail) showEmptyPanel('Waiting for stable detection…');
+
+                } else if (p.status === 'Ambiguous') {
+                    setStatus('warn',
+                        `<i class="fas fa-triangle-exclamation me-2"></i>` +
+                        (p.reason || 'Ambiguous identity.') +
+                        ` &nbsp;|&nbsp; sim: ${confidence.toFixed(3)} &nbsp;|&nbsp; margin: ${frameMargin.toFixed(3)}`
                     );
                     liveStatus.textContent = 'Ambiguous';
+                    setBorder('active-border');
+                    showEmptyPanel('Identity ambiguous — ensure single clear face');
+
                 } else {
-                    setResultState(
-                        'fail',
-                        '<i class="fas fa-triangle-exclamation me-2"></i>' +
-                            (payload.reason || payload.error || 'Face not verified') +
-                            closestMatch +
-                            '<br>Similarity: ' + confidence
+                    // Unknown / failed
+                    setStatus('fail',
+                        `<i class="fas fa-circle-xmark me-2"></i>` +
+                        (p.reason || p.error || 'Face not recognised') +
+                        ` &nbsp;|&nbsp; sim: ${confidence.toFixed(3)}`
                     );
                     liveStatus.textContent = 'Unknown';
+                    setBorder('denied-border');
+                    showAccessDenied(p.reason || 'No matching candidate found in database');
                 }
-            } catch (error) {
-                setResultState('fail', 'Request failed: ' + error.message);
+
+            } catch (err) {
+                setStatus('fail', '<i class="fas fa-wifi me-2"></i>Request failed: ' + err.message);
                 liveStatus.textContent = 'Network error';
             }
 
@@ -541,19 +934,14 @@
         }
 
         window.addEventListener('beforeunload', () => {
-            if (stream) {
-                stream.getTracks().forEach(track => track.stop());
-            }
+            if (stream) stream.getTracks().forEach(t => t.stop());
         });
 
         loadCameras();
 
-        // Mobile sidebar toggle
         function toggleSidebar() {
-            const sidebar = document.getElementById('sidebar');
-            const overlay = document.getElementById('sidebarOverlay');
-            sidebar.classList.toggle('mobile-open');
-            overlay.classList.toggle('active');
+            document.getElementById('sidebar').classList.toggle('mobile-open');
+            document.getElementById('sidebarOverlay').classList.toggle('active');
         }
     </script>
 </body>
